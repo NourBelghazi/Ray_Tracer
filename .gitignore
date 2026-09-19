@@ -67,3 +67,38 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.VC.opendb
+*.aps
+*.tlog
+*.idb
+*.iobj
+*.ipdb
+*.exp
+Debug/
+Release/
+x64/
+ARM64/
+ARM64EC/
+
+# openFrameworks build output
+obj/
+bin/*
+!bin/data/
+!bin/dll/
+
+# Rendered output
+bin/data/render-*.png
+
+# macOS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.code-workspace

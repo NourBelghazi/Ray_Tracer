@@ -1,0 +1,161 @@
+// IFT3100A26_Triptyque/renderer.cpp
+// Classe responsable du rendu de l'application.
+
+#include "renderer.h"
+
+void Renderer::setup()
+{
+  ofSetFrameRate(0);
+
+  // couleur de l'arrière-plan
+  ofSetBackgroundColor(31);
+
+  // mode d'échantillonnage des coordonnées de texture
+  ofDisableArbTex();
+
+  // définir la valeur de l'espacement vertical et horizontal
+  offset_vertical = 32;
+  offset_horizontal = 32;
+
+  // définir la résolution des images de destination
+  image_width = 256;
+  image_height = 256;
+
+	//Remplir le vecteur de pochettes avec 9 images vides
+	pochettes.resize(9);
+	pochettes[0].load("bep.png");
+	pochettes[1].load("brocoli.jpg");
+	pochettes[2].load("colocs.jpg");
+	pochettes[3].load("creed.jpg");
+	pochettes[4].load("nirvana.jpg");
+	pochettes[5].load("queen.jpg");
+	pochettes[6].load("shrek.jpg");
+	pochettes[7].load("simple.jpg");
+	pochettes[8].load("weezer.png");
+
+
+	for (auto& pochette : pochettes) {
+		pochette.resize(image_width, image_height);
+	}
+
+  // ajuster la résolution de la fenêtre en fonction de la résolution de l'image source et des espacements
+  ofSetWindowShape(
+		(pochettes[0].getWidth() + offset_horizontal) * 3 + offset_horizontal,
+		(pochettes[0].getHeight() + offset_vertical) * 3 + offset_vertical);
+
+  // chargement du code source des shaders
+  shader.load(
+    "image_tint_330_vs.glsl",
+    "image_tint_330_fs.glsl");
+}
+
+void Renderer::draw()
+{
+  //shader.begin();
+
+  //shader.setUniformTexture("image", pochettes[0].getTexture(), 1);
+  //shader.setUniform4f("tint", 1.0f, 0.0f, 0.0f, 1.0f);
+
+  // dessiner l'image de gauche
+  pochettes[0].draw(
+    offset_horizontal,
+    offset_vertical,
+    image_width,
+    image_height);
+
+  //shader.setUniformTexture("image", pochettes[1].getTexture(), 1);
+  //shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
+
+  // dessiner l'image du centre
+  pochettes[1].draw(
+    image_width * 1 + offset_horizontal * 2,
+    offset_vertical,
+    image_width,
+    image_height);
+
+  //shader.setUniformTexture("image", pochettes[2].getTexture(), 1);
+  //shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
+
+  // dessiner l'image de droite
+  pochettes[2].draw(
+    image_width * 2 + offset_horizontal * 3,
+    offset_vertical,
+    image_width,
+    image_height);
+
+  //shader.setUniformTexture("image", pochettes[3].getTexture(), 1);
+  //shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
+
+  // dessiner l'image de droite
+  pochettes[3].draw(
+	  offset_horizontal,
+	  image_height + offset_vertical * 2,
+	  image_width,
+	  image_height);
+
+  //shader.setUniformTexture("image", pochettes[4].getTexture(), 1);
+  //shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
+
+  // dessiner l'image du centre
+  pochettes[4].draw(
+	  image_width * 1 + offset_horizontal * 2,
+	  image_height + offset_vertical * 2,
+	  image_width,
+	  image_height);
+
+  //shader.setUniformTexture("image", pochettes[5].getTexture(), 1);
+  //shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
+
+  // dessiner l'image de droite
+  pochettes[5].draw(
+	  image_width * 2 + offset_horizontal * 3,
+	  image_height + offset_vertical * 2,
+	  image_width,
+	  image_height);
+
+   //shader.setUniformTexture("image", pochettes[6].getTexture(), 1);
+  //shader.setUniform4f("tint", 1.0f, 0.0f, 0.0f, 1.0f);
+
+  // dessiner l'image de gauche
+  pochettes[6].draw(
+	  offset_horizontal,
+	  image_height * 2 + offset_vertical * 3,
+	  image_width,
+	  image_height);
+
+  //shader.setUniformTexture("image", pochettes[7].getTexture(), 1);
+  //shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
+
+  // dessiner l'image du centre
+  pochettes[7].draw(
+	  image_width * 1 + offset_horizontal * 2,
+	  image_height * 2 + offset_vertical * 3,
+	  image_width,
+	  image_height);
+
+  //shader.setUniformTexture("image", pochettes[8].getTexture(), 1);
+  //shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
+
+  // dessiner l'image de droite
+  pochettes[8].draw(
+	  image_width * 2 + offset_horizontal * 3,
+	  image_height * 2 + offset_vertical * 3,
+	  image_width,
+	  image_height);
+
+  //shader.end();
+
+  
+}
+
+void Renderer::image_export(const string name, const string extension) const {
+	ofImage image;
+
+	string time_stamp = ofGetTimestampString("-%y%m%d-%H%M%S-%i");
+	string file_name = name + time_stamp + "." + extension;
+
+	image.grabScreen(0, 0, ofGetWindowWidth(), ofGetWindowHeight());
+	image.save(file_name);
+
+	ofLog() << "<export image: " << file_name << ">";
+}
