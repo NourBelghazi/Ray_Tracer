@@ -5,7 +5,7 @@
 
 void Renderer::setup()
 {
-  ofSetFrameRate(0);
+  ofSetFrameRate(60);
 
   // couleur de l'arrière-plan
   ofSetBackgroundColor(31);
@@ -53,99 +53,18 @@ void Renderer::draw()
 {
   //shader.begin();
 
-  //shader.setUniformTexture("image", pochettes[0].getTexture(), 1);
-  //shader.setUniform4f("tint", 1.0f, 0.0f, 0.0f, 1.0f);
+  drawPochettes();
 
-  // dessiner l'image de gauche
-  pochettes[0].draw(
-    offset_horizontal,
-    offset_vertical,
-    image_width,
-    image_height);
+  if (draw_copied_image) {
+	  copied_image.draw(ofGetMouseX(), ofGetMouseY(),
+		  copied_image.getWidth() * copied_image_scale,
+		  copied_image.getHeight() * copied_image_scale);
+  }
 
-  //shader.setUniformTexture("image", pochettes[1].getTexture(), 1);
-  //shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
-
-  // dessiner l'image du centre
-  pochettes[1].draw(
-    image_width * 1 + offset_horizontal * 2,
-    offset_vertical,
-    image_width,
-    image_height);
-
-  //shader.setUniformTexture("image", pochettes[2].getTexture(), 1);
-  //shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
-
-  // dessiner l'image de droite
-  pochettes[2].draw(
-    image_width * 2 + offset_horizontal * 3,
-    offset_vertical,
-    image_width,
-    image_height);
-
-  //shader.setUniformTexture("image", pochettes[3].getTexture(), 1);
-  //shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
-
-  // dessiner l'image de droite
-  pochettes[3].draw(
-	  offset_horizontal,
-	  image_height + offset_vertical * 2,
-	  image_width,
-	  image_height);
-
-  //shader.setUniformTexture("image", pochettes[4].getTexture(), 1);
-  //shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
-
-  // dessiner l'image du centre
-  pochettes[4].draw(
-	  image_width * 1 + offset_horizontal * 2,
-	  image_height + offset_vertical * 2,
-	  image_width,
-	  image_height);
-
-  //shader.setUniformTexture("image", pochettes[5].getTexture(), 1);
-  //shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
-
-  // dessiner l'image de droite
-  pochettes[5].draw(
-	  image_width * 2 + offset_horizontal * 3,
-	  image_height + offset_vertical * 2,
-	  image_width,
-	  image_height);
-
-   //shader.setUniformTexture("image", pochettes[6].getTexture(), 1);
-  //shader.setUniform4f("tint", 1.0f, 0.0f, 0.0f, 1.0f);
-
-  // dessiner l'image de gauche
-  pochettes[6].draw(
-	  offset_horizontal,
-	  image_height * 2 + offset_vertical * 3,
-	  image_width,
-	  image_height);
-
-  //shader.setUniformTexture("image", pochettes[7].getTexture(), 1);
-  //shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
-
-  // dessiner l'image du centre
-  pochettes[7].draw(
-	  image_width * 1 + offset_horizontal * 2,
-	  image_height * 2 + offset_vertical * 3,
-	  image_width,
-	  image_height);
-
-  //shader.setUniformTexture("image", pochettes[8].getTexture(), 1);
-  //shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
-
-  // dessiner l'image de droite
-  pochettes[8].draw(
-	  image_width * 2 + offset_horizontal * 3,
-	  image_height * 2 + offset_vertical * 3,
-	  image_width,
-	  image_height);
-
+  for (auto& pasted : pasted_images) {
+	  pasted.image.draw(pasted.position);
+  }
   //shader.end();
-
-  
 }
 
 void Renderer::image_export(const string name, const string extension) const {
@@ -158,4 +77,129 @@ void Renderer::image_export(const string name, const string extension) const {
 	image.save(file_name);
 
 	ofLog() << "<export image: " << file_name << ">";
+}
+
+void Renderer::copyImage(int x, int y) {
+	int width = abs(x-crop_x);
+	int height = abs(y-crop_y);
+	copied_image.grabScreen(crop_x, crop_y, width, height);
+	draw_copied_image = true;
+	
+	ofLog() << "<copied image: " << crop_x << ", " << crop_y << ", " << width << ", " << height << ">";
+}
+
+void Renderer::pasteImage() {
+	if (!copied_image.isAllocated())
+		return;
+
+	int width = static_cast<int>(copied_image.getWidth() * copied_image_scale);
+	int height = static_cast<int>(copied_image.getHeight() * copied_image_scale);
+
+	if (width < 1 || height < 1)
+		return;
+
+	PastedImage pasted;
+	pasted.image = copied_image;
+	pasted.image.resize(width, height);
+	pasted.position = glm::vec2(ofGetMouseX(), ofGetMouseY());
+
+	pasted_images.push_back(pasted);
+}
+
+void Renderer::scaleCopiedImage(float amount) {
+	if (draw_copied_image) {
+		copied_image_scale += amount;
+	}
+}
+
+void Renderer::drawPochettes() {
+	//shader.setUniformTexture("image", pochettes[0].getTexture(), 1);
+	//shader.setUniform4f("tint", 1.0f, 0.0f, 0.0f, 1.0f);
+
+	// dessiner l'image de gauche
+	pochettes[0].draw(
+		offset_horizontal,
+		offset_vertical,
+		image_width,
+		image_height);
+
+	//shader.setUniformTexture("image", pochettes[1].getTexture(), 1);
+	//shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
+
+	// dessiner l'image du centre
+	pochettes[1].draw(
+		image_width * 1 + offset_horizontal * 2,
+		offset_vertical,
+		image_width,
+		image_height);
+
+	//shader.setUniformTexture("image", pochettes[2].getTexture(), 1);
+	//shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
+
+	// dessiner l'image de droite
+	pochettes[2].draw(
+		image_width * 2 + offset_horizontal * 3,
+		offset_vertical,
+		image_width,
+		image_height);
+
+	//shader.setUniformTexture("image", pochettes[3].getTexture(), 1);
+	//shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
+
+	// dessiner l'image de droite
+	pochettes[3].draw(
+		offset_horizontal,
+		image_height + offset_vertical * 2,
+		image_width,
+		image_height);
+
+	//shader.setUniformTexture("image", pochettes[4].getTexture(), 1);
+	//shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
+
+	// dessiner l'image du centre
+	pochettes[4].draw(
+		image_width * 1 + offset_horizontal * 2,
+		image_height + offset_vertical * 2,
+		image_width,
+		image_height);
+
+	//shader.setUniformTexture("image", pochettes[5].getTexture(), 1);
+	//shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
+
+	// dessiner l'image de droite
+	pochettes[5].draw(
+		image_width * 2 + offset_horizontal * 3,
+		image_height + offset_vertical * 2,
+		image_width,
+		image_height);
+
+	//shader.setUniformTexture("image", pochettes[6].getTexture(), 1);
+	//shader.setUniform4f("tint", 1.0f, 0.0f, 0.0f, 1.0f);
+
+	// dessiner l'image de gauche
+	pochettes[6].draw(
+		offset_horizontal,
+		image_height * 2 + offset_vertical * 3,
+		image_width,
+		image_height);
+
+	//shader.setUniformTexture("image", pochettes[7].getTexture(), 1);
+	//shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
+
+	// dessiner l'image du centre
+	pochettes[7].draw(
+		image_width * 1 + offset_horizontal * 2,
+		image_height * 2 + offset_vertical * 3,
+		image_width,
+		image_height);
+
+	//shader.setUniformTexture("image", pochettes[8].getTexture(), 1);
+	//shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
+
+	// dessiner l'image de droite
+	pochettes[8].draw(
+		image_width * 2 + offset_horizontal * 3,
+		image_height * 2 + offset_vertical * 3,
+		image_width,
+		image_height);
 }

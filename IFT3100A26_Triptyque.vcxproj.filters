@@ -17,6 +17,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\pasted_image.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="src\application.h">
       <Filter>src</Filter>
     </ClInclude>

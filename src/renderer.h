@@ -4,6 +4,7 @@
 #pragma once
 
 #include "ofMain.h"
+#include "pasted_image.h"
 
 class Renderer
 {
@@ -20,7 +21,20 @@ public:
 
   bool filter;
 
+  int crop_x;
+  int crop_y;
+  ofImage copied_image;
+  bool draw_copied_image = false;
+  float copied_image_scale = 1.0f;
+  std::vector<PastedImage> pasted_images;
+
   void setup();
   void draw();
   void image_export(const string name, const string extension) const;
+  void copyImage(int x, int y);
+  void pasteImage();
+  void scaleCopiedImage(float scale);
+
+  private:
+  void drawPochettes();
 };

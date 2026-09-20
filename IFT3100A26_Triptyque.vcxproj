@@ -232,6 +232,7 @@
     <ClCompile Include="src\renderer.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\pasted_image.h" />
     <ClInclude Include="src\application.h" />
     <ClInclude Include="src\renderer.h" />
   </ItemGroup>

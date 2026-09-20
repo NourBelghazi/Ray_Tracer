@@ -12,8 +12,16 @@ public:
 
   Renderer renderer;
 
+  bool is_ctrl_pressed = false;
+
+  bool is_copying_image = false;
+
   void setup();
   void draw();
   void exit();
   void keyReleased(int key);
+  void keyPressed(int key);
+  void mousePressed(int x, int y, int button);
+  void mouseReleased(int x, int y, int button);
+  void mouseScrolled(int x, int y, float scrollX, float scrollY);
 };

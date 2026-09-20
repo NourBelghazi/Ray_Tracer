@@ -22,7 +22,38 @@ void Application::exit()
   ofLog() << "<app::exit>";
 }
 
+void Application::keyPressed(int key) {
+	if (key == OF_KEY_LEFT_CONTROL || key == OF_KEY_RIGHT_CONTROL) {
+		is_ctrl_pressed = true;
+	}
+}
+
 void Application::keyReleased(int key) {
 	if (key == ' ')
 		renderer.image_export("render", "png");
+
+	if (is_ctrl_pressed && (key == 'v' || key == 'V' || key == 22)) {
+		renderer.pasteImage();
+	}
+
+	if (key == OF_KEY_LEFT_CONTROL || key == OF_KEY_RIGHT_CONTROL) {
+		is_ctrl_pressed = false;
+	}
+}
+
+void Application::mousePressed(int x, int y, int button) {
+	if (button == 0) {
+		renderer.crop_x = x;
+		renderer.crop_y = y;
+	}
+}
+
+void Application::mouseReleased(int x, int y, int button) {
+	if (button == 0) {
+		renderer.copyImage(x, y);
+	}
+}
+
+void Application::mouseScrolled(int x, int y, float scrollX, float scrollY) {
+	renderer.scaleCopiedImage(scrollY*0.05);
 }
