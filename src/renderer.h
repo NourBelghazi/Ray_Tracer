@@ -24,9 +24,11 @@ public:
   int crop_x;
   int crop_y;
   ofImage copied_image;
+  ofImage original_copied_image;
   bool pending_copy = false;
   bool draw_copied_image = false;
   float copied_image_scale = 1.0f;
+  float copied_image_saturation = 1.0f;
   std::vector<PastedImage> pasted_images;
 
   void setup();
@@ -36,6 +38,7 @@ public:
   void copyImage(int x, int y);
   void pasteImage();
   void scaleCopiedImage(float scale);
+  void ajustImageSaturation(float amount);
 
   private:
   void drawPochettes();

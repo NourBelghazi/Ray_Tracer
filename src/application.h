@@ -15,6 +15,7 @@ public:
   bool is_ctrl_pressed = false;
 
   bool is_copying_image = false;
+  bool s_key_pressed = false;
 
   void setup();
   void draw();

@@ -104,7 +104,10 @@ void Renderer::image_export(const string name, const string extension) const {
 void Renderer::copyImage(int x, int y) {
 	int width = abs(x-crop_x);
 	int height = abs(y-crop_y);
-	copied_image.grabScreen(crop_x, crop_y, width, height);
+	int x0 = std::min(x, crop_x);
+	int y0 = std::min(y, crop_y);
+	original_copied_image.grabScreen(x0, y0, width, height);
+	copied_image.grabScreen(x0, y0, width, height);
 	draw_copied_image = true;
 	
 	ofLog() << "<copied image: " << crop_x << ", " << crop_y << ", " << width << ", " << height << ">";
@@ -131,6 +134,24 @@ void Renderer::pasteImage() {
 void Renderer::scaleCopiedImage(float amount) {
 	if (draw_copied_image) {
 		copied_image_scale += amount;
+	}
+}
+
+void Renderer::ajustImageSaturation(float amount) {
+	if (draw_copied_image) {
+		copied_image_saturation += amount;
+		
+		ofPixels& original_pixels = original_copied_image.getPixels();
+		ofPixels & copied_pixels = copied_image.getPixels();
+
+		for (int y = 0; y < original_copied_image.getHeight(); y++) {
+			for (int x = 0; x < original_copied_image.getWidth(); x++) {
+				ofColor c = original_pixels.getColor(x, y);
+				c.setSaturation(c.getSaturation() * copied_image_saturation);
+				copied_pixels.setColor(x, y, c);
+			}
+		}
+		copied_image.update();
 	}
 }
 

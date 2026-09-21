@@ -26,6 +26,9 @@ void Application::keyPressed(int key) {
 	if (key == OF_KEY_LEFT_CONTROL || key == OF_KEY_RIGHT_CONTROL) {
 		is_ctrl_pressed = true;
 	}
+	if (key == 's' || key == 'S') {
+		s_key_pressed = true;
+	}
 }
 
 void Application::keyReleased(int key) {
@@ -38,6 +41,10 @@ void Application::keyReleased(int key) {
 
 	if (key == OF_KEY_LEFT_CONTROL || key == OF_KEY_RIGHT_CONTROL) {
 		is_ctrl_pressed = false;
+	}
+
+	if (key == 's' || key == 'S') {
+		s_key_pressed = false;
 	}
 }
 
@@ -55,5 +62,9 @@ void Application::mouseReleased(int x, int y, int button) {
 }
 
 void Application::mouseScrolled(int x, int y, float scrollX, float scrollY) {
-	renderer.scaleCopiedImage(scrollY*0.05);
+	if (s_key_pressed) {
+		renderer.ajustImageSaturation(scrollY*0.03);
+	} else {
+		renderer.scaleCopiedImage(scrollY * 0.05);
+	}
 }
