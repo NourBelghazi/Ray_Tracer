@@ -24,12 +24,14 @@ public:
   int crop_x;
   int crop_y;
   ofImage copied_image;
+  bool pending_copy = false;
   bool draw_copied_image = false;
   float copied_image_scale = 1.0f;
   std::vector<PastedImage> pasted_images;
 
   void setup();
   void draw();
+  void handleCroping();
   void image_export(const string name, const string extension) const;
   void copyImage(int x, int y);
   void pasteImage();

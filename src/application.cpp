@@ -50,7 +50,7 @@ void Application::mousePressed(int x, int y, int button) {
 
 void Application::mouseReleased(int x, int y, int button) {
 	if (button == 0) {
-		renderer.copyImage(x, y);
+		renderer.pending_copy = true;
 	}
 }
 

@@ -55,16 +55,38 @@ void Renderer::draw()
 
   drawPochettes();
 
-  if (draw_copied_image) {
-	  copied_image.draw(ofGetMouseX(), ofGetMouseY(),
-		  copied_image.getWidth() * copied_image_scale,
-		  copied_image.getHeight() * copied_image_scale);
-  }
 
+  // draw pasted images
   for (auto& pasted : pasted_images) {
 	  pasted.image.draw(pasted.position);
   }
+
+  handleCroping();
   //shader.end();
+}
+
+void Renderer::handleCroping() {
+	// copy selection on mouse release
+	if (pending_copy) {
+		copyImage(ofGetMouseX(), ofGetMouseY());
+		pending_copy = false;
+	}
+
+	// draw copied image at mouse position
+	if (draw_copied_image) {
+		copied_image.draw(ofGetMouseX(), ofGetMouseY(),
+			copied_image.getWidth() * copied_image_scale,
+			copied_image.getHeight() * copied_image_scale);
+	}
+
+	// selection rectangle
+	if (ofGetMousePressed()) {
+		ofPushStyle();
+		ofNoFill();
+		ofSetColor(255);
+		ofDrawRectangle(crop_x, crop_y, ofGetMouseX() - crop_x, ofGetMouseY() - crop_y);
+		ofPopStyle();
+	}
 }
 
 void Renderer::image_export(const string name, const string extension) const {
