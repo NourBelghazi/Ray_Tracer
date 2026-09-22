@@ -143,9 +143,11 @@ void Renderer::ajustImageSaturation(float amount) {
 		
 		ofPixels& original_pixels = original_copied_image.getPixels();
 		ofPixels & copied_pixels = copied_image.getPixels();
+		int width = original_copied_image.getWidth();
+		int height = original_copied_image.getHeight();
 
-		for (int y = 0; y < original_copied_image.getHeight(); y++) {
-			for (int x = 0; x < original_copied_image.getWidth(); x++) {
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++) {
 				ofColor c = original_pixels.getColor(x, y);
 				c.setSaturation(c.getSaturation() * copied_image_saturation);
 				copied_pixels.setColor(x, y, c);
