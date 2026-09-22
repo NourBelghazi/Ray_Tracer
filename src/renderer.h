@@ -4,13 +4,14 @@
 #pragma once
 
 #include "ofMain.h"
-#include "pasted_image.h"
+#include "image.h"
+#include "interface.h"
 
 class Renderer
 {
 public:
 
-  std::vector<ofImage> pochettes;
+  std::vector<Image> pochettes;
   ofShader shader;
 
   int image_width;
@@ -21,19 +22,17 @@ public:
 
   bool filter;
 
-  int crop_x;
-  int crop_y;
-  ofImage copied_image;
-  ofImage original_copied_image;
-  bool pending_copy = false;
+  Image copied_image;
   bool draw_copied_image = false;
-  float copied_image_scale = 1.0f;
-  float copied_image_saturation = 1.0f;
-  std::vector<PastedImage> pasted_images;
+  std::vector<Image> pasted_images;
+
+  Interface gui;
 
   void setup();
   void draw();
   void handleCroping();
+  void startSelection(int x, int y);
+  void endSelection();
   void image_export(const string name, const string extension) const;
   void copyImage(int x, int y);
   void pasteImage();
@@ -41,5 +40,12 @@ public:
   void ajustImageSaturation(float amount);
 
   private:
+  int crop_x = 0;
+  int crop_y = 0;
+  bool pending_copy = false;
+  bool is_selecting = false;
+
   void drawPochettes();
+  void onSaturationChanged(float& value);
+  void onCropModeChanged(bool& enabled);
 };

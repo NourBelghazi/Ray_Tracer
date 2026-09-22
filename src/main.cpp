@@ -12,7 +12,9 @@ int main()
   ofGLFWWindowSettings windowSettings;
 
   // option de redimensionnement de la fenêtre d'affichage
-  windowSettings.resizable = false;
+  windowSettings.resizable = true;
+
+  windowSettings.setSize(1280, 720);
 
   // sélection de la version de OpenGL
   windowSettings.setGLVersion(3, 3);

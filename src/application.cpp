@@ -5,7 +5,7 @@
 
 void Application::setup()
 {
-  ofSetWindowTitle("triptyque panoramique");
+  ofSetWindowTitle("Ray_Tracer");
 
   ofLog() << "<app::setup>";
 
@@ -49,15 +49,14 @@ void Application::keyReleased(int key) {
 }
 
 void Application::mousePressed(int x, int y, int button) {
-	if (button == 0) {
-		renderer.crop_x = x;
-		renderer.crop_y = y;
+	if (button == 0 && renderer.gui.crop_mode && !renderer.gui.isClickOnPanel(x, y)) {
+		renderer.startSelection(x, y);
 	}
 }
 
 void Application::mouseReleased(int x, int y, int button) {
 	if (button == 0) {
-		renderer.pending_copy = true;
+		renderer.endSelection();
 	}
 }
 

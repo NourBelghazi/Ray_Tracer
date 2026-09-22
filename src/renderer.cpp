@@ -13,6 +13,10 @@ void Renderer::setup()
   // mode d'échantillonnage des coordonnées de texture
   ofDisableArbTex();
 
+  gui.setup();
+  gui.saturation.addListener(this, &Renderer::onSaturationChanged);
+  gui.crop_mode.addListener(this, &Renderer::onCropModeChanged);
+
   // définir la valeur de l'espacement vertical et horizontal
   offset_vertical = 32;
   offset_horizontal = 32;
@@ -34,14 +38,12 @@ void Renderer::setup()
 	pochettes[8].load("weezer.png");
 
 
-	for (auto& pochette : pochettes) {
-		pochette.resize(image_width, image_height);
+	for (int i = 0; i < pochettes.size(); i++) {
+		pochettes[i].resize(image_width, image_height);
+		pochettes[i].position = glm::vec2(
+			offset_horizontal + (image_width + offset_horizontal) * (i % 3),
+			offset_vertical + (image_height + offset_vertical) * (i / 3));
 	}
-
-  // ajuster la résolution de la fenêtre en fonction de la résolution de l'image source et des espacements
-  ofSetWindowShape(
-		(pochettes[0].getWidth() + offset_horizontal) * 3 + offset_horizontal,
-		(pochettes[0].getHeight() + offset_vertical) * 3 + offset_vertical);
 
   // chargement du code source des shaders
   shader.load(
@@ -58,10 +60,11 @@ void Renderer::draw()
 
   // draw pasted images
   for (auto& pasted : pasted_images) {
-	  pasted.image.draw(pasted.position);
+	  pasted.draw();
   }
 
   handleCroping();
+  gui.draw();
   //shader.end();
 }
 
@@ -74,13 +77,12 @@ void Renderer::handleCroping() {
 
 	// draw copied image at mouse position
 	if (draw_copied_image) {
-		copied_image.draw(ofGetMouseX(), ofGetMouseY(),
-			copied_image.getWidth() * copied_image_scale,
-			copied_image.getHeight() * copied_image_scale);
+		copied_image.position = glm::vec2(ofGetMouseX(), ofGetMouseY());
+		copied_image.draw();
 	}
 
 	// selection rectangle
-	if (ofGetMousePressed()) {
+	if (is_selecting) {
 		ofPushStyle();
 		ofNoFill();
 		ofSetColor(255);
@@ -89,8 +91,24 @@ void Renderer::handleCroping() {
 	}
 }
 
+void Renderer::startSelection(int x, int y) {
+	crop_x = x;
+	crop_y = y;
+	is_selecting = true;
+}
+
+void Renderer::endSelection() {
+	if (!is_selecting)
+		return;
+
+	pending_copy = true;
+	is_selecting = false;
+
+	gui.setShowSaturation(true);
+}
+
 void Renderer::image_export(const string name, const string extension) const {
-	ofImage image;
+	Image image;
 
 	string time_stamp = ofGetTimestampString("-%y%m%d-%H%M%S-%i");
 	string file_name = name + time_stamp + "." + extension;
@@ -106,7 +124,9 @@ void Renderer::copyImage(int x, int y) {
 	int height = abs(y-crop_y);
 	int x0 = std::min(x, crop_x);
 	int y0 = std::min(y, crop_y);
-	original_copied_image.grabScreen(x0, y0, width, height);
+	copied_image.scale = 1.0f;
+	copied_image.saturation = 1.0f;
+	gui.saturation = 1.0f;
 	copied_image.grabScreen(x0, y0, width, height);
 	draw_copied_image = true;
 	
@@ -114,18 +134,13 @@ void Renderer::copyImage(int x, int y) {
 }
 
 void Renderer::pasteImage() {
-	if (!copied_image.isAllocated())
+	if (!draw_copied_image || !copied_image.isAllocated())
 		return;
 
-	int width = static_cast<int>(copied_image.getWidth() * copied_image_scale);
-	int height = static_cast<int>(copied_image.getHeight() * copied_image_scale);
-
-	if (width < 1 || height < 1)
+	if (copied_image.getWidth() < 1 || copied_image.getHeight() < 1)
 		return;
 
-	PastedImage pasted;
-	pasted.image = copied_image;
-	pasted.image.resize(width, height);
+	Image pasted = copied_image;
 	pasted.position = glm::vec2(ofGetMouseX(), ofGetMouseY());
 
 	pasted_images.push_back(pasted);
@@ -133,118 +148,31 @@ void Renderer::pasteImage() {
 
 void Renderer::scaleCopiedImage(float amount) {
 	if (draw_copied_image) {
-		copied_image_scale += amount;
+		copied_image.scale += amount;
 	}
 }
 
 void Renderer::ajustImageSaturation(float amount) {
 	if (draw_copied_image) {
-		copied_image_saturation += amount;
-		
-		ofPixels& original_pixels = original_copied_image.getPixels();
-		ofPixels & copied_pixels = copied_image.getPixels();
-		int width = original_copied_image.getWidth();
-		int height = original_copied_image.getHeight();
-
-		for (int y = 0; y < height; y++) {
-			for (int x = 0; x < width; x++) {
-				ofColor c = original_pixels.getColor(x, y);
-				c.setSaturation(c.getSaturation() * copied_image_saturation);
-				copied_pixels.setColor(x, y, c);
-			}
-		}
-		copied_image.update();
+		gui.saturation = ofClamp(gui.saturation + amount, gui.saturation.getMin(), gui.saturation.getMax());
 	}
 }
 
 void Renderer::drawPochettes() {
-	//shader.setUniformTexture("image", pochettes[0].getTexture(), 1);
-	//shader.setUniform4f("tint", 1.0f, 0.0f, 0.0f, 1.0f);
+	for (auto& pochette : pochettes) {
+		pochette.draw();
+	}
+}
 
-	// dessiner l'image de gauche
-	pochettes[0].draw(
-		offset_horizontal,
-		offset_vertical,
-		image_width,
-		image_height);
+void Renderer::onSaturationChanged(float& value) {
+	if (draw_copied_image) {
+		copied_image.setSaturation(value);
+	}
+}
 
-	//shader.setUniformTexture("image", pochettes[1].getTexture(), 1);
-	//shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
-
-	// dessiner l'image du centre
-	pochettes[1].draw(
-		image_width * 1 + offset_horizontal * 2,
-		offset_vertical,
-		image_width,
-		image_height);
-
-	//shader.setUniformTexture("image", pochettes[2].getTexture(), 1);
-	//shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
-
-	// dessiner l'image de droite
-	pochettes[2].draw(
-		image_width * 2 + offset_horizontal * 3,
-		offset_vertical,
-		image_width,
-		image_height);
-
-	//shader.setUniformTexture("image", pochettes[3].getTexture(), 1);
-	//shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
-
-	// dessiner l'image de droite
-	pochettes[3].draw(
-		offset_horizontal,
-		image_height + offset_vertical * 2,
-		image_width,
-		image_height);
-
-	//shader.setUniformTexture("image", pochettes[4].getTexture(), 1);
-	//shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
-
-	// dessiner l'image du centre
-	pochettes[4].draw(
-		image_width * 1 + offset_horizontal * 2,
-		image_height + offset_vertical * 2,
-		image_width,
-		image_height);
-
-	//shader.setUniformTexture("image", pochettes[5].getTexture(), 1);
-	//shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
-
-	// dessiner l'image de droite
-	pochettes[5].draw(
-		image_width * 2 + offset_horizontal * 3,
-		image_height + offset_vertical * 2,
-		image_width,
-		image_height);
-
-	//shader.setUniformTexture("image", pochettes[6].getTexture(), 1);
-	//shader.setUniform4f("tint", 1.0f, 0.0f, 0.0f, 1.0f);
-
-	// dessiner l'image de gauche
-	pochettes[6].draw(
-		offset_horizontal,
-		image_height * 2 + offset_vertical * 3,
-		image_width,
-		image_height);
-
-	//shader.setUniformTexture("image", pochettes[7].getTexture(), 1);
-	//shader.setUniform4f("tint", 0.0f, 1.0f, 0.0f, 1.0f);
-
-	// dessiner l'image du centre
-	pochettes[7].draw(
-		image_width * 1 + offset_horizontal * 2,
-		image_height * 2 + offset_vertical * 3,
-		image_width,
-		image_height);
-
-	//shader.setUniformTexture("image", pochettes[8].getTexture(), 1);
-	//shader.setUniform4f("tint", 0.0f, 0.0f, 1.0f, 1.0f);
-
-	// dessiner l'image de droite
-	pochettes[8].draw(
-		image_width * 2 + offset_horizontal * 3,
-		image_height * 2 + offset_vertical * 3,
-		image_width,
-		image_height);
+void Renderer::onCropModeChanged(bool& enabled) {
+	if (!enabled) {
+		draw_copied_image = false;
+		gui.setShowSaturation(false);
+	}
 }
