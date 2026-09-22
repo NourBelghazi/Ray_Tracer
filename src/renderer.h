@@ -11,7 +11,6 @@ class Renderer
 {
 public:
 
-  std::vector<Image> pochettes;
   ofShader shader;
 
   int image_width;
@@ -22,9 +21,11 @@ public:
 
   bool filter;
 
+  std::vector<std::unique_ptr<Element2D>> elements;
+  std::vector<Element2D*> selected_elements;
+
   Image copied_image;
   bool draw_copied_image = false;
-  std::vector<Image> pasted_images;
 
   Interface gui;
 
@@ -33,6 +34,7 @@ public:
   void handleCroping();
   void startSelection(int x, int y);
   void endSelection();
+  void clearSelection();
   void image_export(const string name, const string extension) const;
   void copyImage(int x, int y);
   void pasteImage();
@@ -40,12 +42,12 @@ public:
   void ajustImageSaturation(float amount);
 
   private:
-  int crop_x = 0;
-  int crop_y = 0;
+  int selection_x = 0;
+  int selection_y = 0;
   bool pending_copy = false;
   bool is_selecting = false;
 
-  void drawPochettes();
+  void drawElements();
   void onSaturationChanged(float& value);
   void onCropModeChanged(bool& enabled);
 };

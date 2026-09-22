@@ -25,24 +25,19 @@ void Renderer::setup()
   image_width = 256;
   image_height = 256;
 
-	//Remplir le vecteur de pochettes avec 9 images vides
-	pochettes.resize(9);
-	pochettes[0].load("bep.png");
-	pochettes[1].load("brocoli.jpg");
-	pochettes[2].load("colocs.jpg");
-	pochettes[3].load("creed.jpg");
-	pochettes[4].load("nirvana.jpg");
-	pochettes[5].load("queen.jpg");
-	pochettes[6].load("shrek.jpg");
-	pochettes[7].load("simple.jpg");
-	pochettes[8].load("weezer.png");
-
+	const std::vector<std::string> pochettes = {
+		"bep.png", "brocoli.jpg", "colocs.jpg",
+		"creed.jpg", "nirvana.jpg", "queen.jpg",
+		"shrek.jpg", "simple.jpg", "weezer.png" };
 
 	for (int i = 0; i < pochettes.size(); i++) {
-		pochettes[i].resize(image_width, image_height);
-		pochettes[i].position = glm::vec2(
+		auto pochette = std::make_unique<Image>();
+		pochette->load(pochettes[i]);
+		pochette->resize(image_width, image_height);
+		pochette->position = glm::vec2(
 			offset_horizontal + (image_width + offset_horizontal) * (i % 3),
 			offset_vertical + (image_height + offset_vertical) * (i / 3));
+		elements.push_back(std::move(pochette));
 	}
 
   // chargement du code source des shaders
@@ -55,15 +50,19 @@ void Renderer::draw()
 {
   //shader.begin();
 
-  drawPochettes();
-
-
-  // draw pasted images
-  for (auto& pasted : pasted_images) {
-	  pasted.draw();
-  }
+  drawElements();
 
   handleCroping();
+
+  // selection rectangle
+  if (is_selecting) {
+	  ofPushStyle();
+	  ofNoFill();
+	  ofSetColor(255);
+	  ofDrawRectangle(selection_x, selection_y, ofGetMouseX() - selection_x, ofGetMouseY() - selection_y);
+	  ofPopStyle();
+  }
+
   gui.draw();
   //shader.end();
 }
@@ -80,31 +79,43 @@ void Renderer::handleCroping() {
 		copied_image.position = glm::vec2(ofGetMouseX(), ofGetMouseY());
 		copied_image.draw();
 	}
-
-	// selection rectangle
-	if (is_selecting) {
-		ofPushStyle();
-		ofNoFill();
-		ofSetColor(255);
-		ofDrawRectangle(crop_x, crop_y, ofGetMouseX() - crop_x, ofGetMouseY() - crop_y);
-		ofPopStyle();
-	}
 }
 
 void Renderer::startSelection(int x, int y) {
-	crop_x = x;
-	crop_y = y;
 	is_selecting = true;
+	selection_x = x;
+	selection_y = y;
 }
 
 void Renderer::endSelection() {
 	if (!is_selecting)
 		return;
 
-	pending_copy = true;
 	is_selecting = false;
 
-	gui.setShowSaturation(true);
+	if (gui.crop_mode) {
+		pending_copy = true;
+		gui.setShowSaturation(true);
+	}
+	else {
+		clearSelection();
+
+		ofRectangle selection(glm::vec2(selection_x, selection_y), glm::vec2(ofGetMouseX(), ofGetMouseY()));
+
+		for (auto & element : elements) {
+			ofRectangle bounds(element->position, element->getWidth(), element->getHeight());
+			if (selection.intersects(bounds)) {
+				element->selected = true;
+				selected_elements.push_back(element.get());
+			}
+		}
+	}
+}
+
+void Renderer::clearSelection() {
+	for (auto* element : selected_elements)
+		element->selected = false;
+	selected_elements.clear();
 }
 
 void Renderer::image_export(const string name, const string extension) const {
@@ -120,17 +131,17 @@ void Renderer::image_export(const string name, const string extension) const {
 }
 
 void Renderer::copyImage(int x, int y) {
-	int width = abs(x-crop_x);
-	int height = abs(y-crop_y);
-	int x0 = std::min(x, crop_x);
-	int y0 = std::min(y, crop_y);
+	int width = abs(x-selection_x);
+	int height = abs(y-selection_y);
+	int x0 = std::min(x, selection_x);
+	int y0 = std::min(y, selection_y);
 	copied_image.scale = 1.0f;
 	copied_image.saturation = 1.0f;
 	gui.saturation = 1.0f;
 	copied_image.grabScreen(x0, y0, width, height);
 	draw_copied_image = true;
 	
-	ofLog() << "<copied image: " << crop_x << ", " << crop_y << ", " << width << ", " << height << ">";
+	ofLog() << "<copied image: " << selection_x << ", " << selection_y << ", " << width << ", " << height << ">";
 }
 
 void Renderer::pasteImage() {
@@ -140,10 +151,10 @@ void Renderer::pasteImage() {
 	if (copied_image.getWidth() < 1 || copied_image.getHeight() < 1)
 		return;
 
-	Image pasted = copied_image;
-	pasted.position = glm::vec2(ofGetMouseX(), ofGetMouseY());
+	auto pasted = std::make_unique<Image>(copied_image);
+	pasted->position = glm::vec2(ofGetMouseX(), ofGetMouseY());
 
-	pasted_images.push_back(pasted);
+	elements.push_back(std::move(pasted));
 }
 
 void Renderer::scaleCopiedImage(float amount) {
@@ -158,9 +169,11 @@ void Renderer::ajustImageSaturation(float amount) {
 	}
 }
 
-void Renderer::drawPochettes() {
-	for (auto& pochette : pochettes) {
-		pochette.draw();
+void Renderer::drawElements() {
+	for (auto& element : elements) {
+		element->draw();
+		if (element->selected)
+			element->drawSelection();
 	}
 }
 
@@ -171,7 +184,10 @@ void Renderer::onSaturationChanged(float& value) {
 }
 
 void Renderer::onCropModeChanged(bool& enabled) {
-	if (!enabled) {
+	if (enabled) {
+		clearSelection();
+	}
+	else {
 		draw_copied_image = false;
 		gui.setShowSaturation(false);
 	}

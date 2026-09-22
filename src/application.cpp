@@ -49,7 +49,8 @@ void Application::keyReleased(int key) {
 }
 
 void Application::mousePressed(int x, int y, int button) {
-	if (button == 0 && renderer.gui.crop_mode && !renderer.gui.isClickOnPanel(x, y)) {
+
+	if (button == 0 && !renderer.gui.isClickOnPanel(x, y)) {
 		renderer.startSelection(x, y);
 	}
 }

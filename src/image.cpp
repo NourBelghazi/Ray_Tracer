@@ -37,7 +37,7 @@ void Image::setSaturation(float value)
 
 void Image::draw() const
 {
-  image.draw(position.x, position.y, getWidth(), getHeight());
+	image.draw(position.x, position.y, getWidth(), getHeight());
 }
 
 float Image::getWidth() const
