@@ -157,6 +157,12 @@ void Renderer::pasteImage() {
 	elements.push_back(std::move(pasted));
 }
 
+void Renderer::deleteSelectedElements() {
+	elements.erase(std::remove_if(elements.begin(), elements.end(),[](const std::unique_ptr<Element2D> & element) { return element->selected; }),
+		elements.end());
+	selected_elements.clear();
+}
+
 void Renderer::scaleCopiedImage(float amount) {
 	if (draw_copied_image) {
 		copied_image.scale += amount;

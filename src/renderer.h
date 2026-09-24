@@ -40,6 +40,7 @@ public:
   void pasteImage();
   void scaleCopiedImage(float scale);
   void ajustImageSaturation(float amount);
+  void deleteSelectedElements();
 
   private:
   int selection_x = 0;

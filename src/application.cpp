@@ -39,6 +39,10 @@ void Application::keyReleased(int key) {
 		renderer.pasteImage();
 	}
 
+	if (key == OF_KEY_BACKSPACE) {
+		renderer.deleteSelectedElements();
+	}
+
 	if (key == OF_KEY_LEFT_CONTROL || key == OF_KEY_RIGHT_CONTROL) {
 		is_ctrl_pressed = false;
 	}
