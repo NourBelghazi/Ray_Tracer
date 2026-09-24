@@ -41,6 +41,7 @@ void Application::keyReleased(int key) {
 
 	if (key == OF_KEY_BACKSPACE) {
 		renderer.deleteSelectedElements();
+		renderer.draw_copied_image = false;
 	}
 
 	if (key == OF_KEY_LEFT_CONTROL || key == OF_KEY_RIGHT_CONTROL) {
