@@ -51,6 +51,10 @@ void Application::keyReleased(int key) {
 	if (key == 's' || key == 'S') {
 		s_key_pressed = false;
 	}
+
+	if (key == 'i' || key == 'I') {
+		renderer.importImage();
+	}
 }
 
 void Application::mousePressed(int x, int y, int button) {

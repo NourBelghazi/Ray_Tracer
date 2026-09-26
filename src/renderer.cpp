@@ -16,6 +16,7 @@ void Renderer::setup()
   gui.setup();
   gui.saturation.addListener(this, &Renderer::onSaturationChanged);
   gui.crop_mode.addListener(this, &Renderer::onCropModeChanged);
+  gui.importButton.addListener(this, &Renderer::onImportClicked);
 
   // définir la valeur de l'espacement vertical et horizontal
   offset_vertical = 32;
@@ -48,6 +49,8 @@ void Renderer::setup()
 
 void Renderer::draw()
 {
+  ofSetBackgroundColor(gui.backgroundColor.getParameter().cast<ofColor>().get());
+
   //shader.begin();
 
   drawElements();
@@ -175,6 +178,23 @@ void Renderer::ajustImageSaturation(float amount) {
 	if (draw_copied_image) {
 		gui.saturation = ofClamp(gui.saturation + amount, gui.saturation.getMin(), gui.saturation.getMax());
 	}
+}
+
+void Renderer::importImage() {
+	ofFileDialogResult result = ofSystemLoadDialog("Importer une image");
+	if (!result.bSuccess)
+		return;
+
+	auto imported = std::make_unique<Image>();
+	if (imported->load(result.getPath())) {
+		imported->resize(image_width, image_height);
+		imported->position = glm::vec2(ofGetMouseX(), ofGetMouseY());
+		elements.push_back(std::move(imported));
+	}
+}
+
+void Renderer::onImportClicked() {
+	importImage();
 }
 
 void Renderer::drawElements() {

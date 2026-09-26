@@ -41,6 +41,7 @@ public:
   void scaleCopiedImage(float scale);
   void ajustImageSaturation(float amount);
   void deleteSelectedElements();
+  void importImage();
 
   private:
   int selection_x = 0;
@@ -51,4 +52,5 @@ public:
   void drawElements();
   void onSaturationChanged(float& value);
   void onCropModeChanged(bool& enabled);
+  void onImportClicked();
 };

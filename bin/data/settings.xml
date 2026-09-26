@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
 <Paramètres>
 	<saturation>1.34</saturation>
+	<crop_mode>0</crop_mode>
 </Paramètres>
