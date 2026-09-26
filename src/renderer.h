@@ -48,7 +48,9 @@ public:
   int selection_y = 0;
   bool pending_copy = false;
   bool is_selecting = false;
+  int min_crop_size = 10;
 
+  bool isCropSizeValid(int x, int y) const;
   void drawElements();
   void onSaturationChanged(float& value);
   void onCropModeChanged(bool& enabled);

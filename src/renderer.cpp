@@ -61,7 +61,10 @@ void Renderer::draw()
   if (is_selecting) {
 	  ofPushStyle();
 	  ofNoFill();
-	  ofSetColor(255);
+	  if (gui.crop_mode && !isCropSizeValid(ofGetMouseX(), ofGetMouseY()))
+		  ofSetColor(255, 0, 0);
+	  else
+		  ofSetColor(255);
 	  ofDrawRectangle(selection_x, selection_y, ofGetMouseX() - selection_x, ofGetMouseY() - selection_y);
 	  ofPopStyle();
   }
@@ -97,6 +100,9 @@ void Renderer::endSelection() {
 	is_selecting = false;
 
 	if (gui.crop_mode) {
+		if (!isCropSizeValid(ofGetMouseX(), ofGetMouseY()))
+			return;
+
 		pending_copy = true;
 		gui.setShowSaturation(true);
 	}
@@ -119,6 +125,10 @@ void Renderer::clearSelection() {
 	for (auto* element : selected_elements)
 		element->selected = false;
 	selected_elements.clear();
+}
+
+bool Renderer::isCropSizeValid(int x, int y) const {
+	return abs(x - selection_x) >= min_crop_size && abs(y - selection_y) >= min_crop_size;
 }
 
 void Renderer::image_export(const string name, const string extension) const {
