@@ -1,0 +1,29 @@
+// IFT3100A26_Triptyque/renderer.h
+// Classe responsable du rendu de l'application.
+
+#pragma once
+
+#include "ofMain.h"
+#include "scene/scene.h"
+#include "scene/2d/image.h"
+
+class Renderer
+{
+public:
+
+  ofShader shader;
+
+  bool filter;
+
+  void setup();
+  void draw(Scene& scene);
+  void imageExport(const string name, const string extension) const;
+
+private:
+
+  ofNode locator;
+
+  void draw3D(Scene& scene);
+  void draw2D(const Scene& scene);
+  void drawOrigin();
+};

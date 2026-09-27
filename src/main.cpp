@@ -4,23 +4,23 @@
 // Un shader est utilisé pour appliquer une teinte sur les images.
 
 #include "ofMain.h"
-#include "application.h"
+#include "app/application.h"
 
 int main()
 {
   // paramètres du contexte de rendu OpenGL
-  ofGLFWWindowSettings windowSettings;
+  ofGLFWWindowSettings window_settings;
 
   // option de redimensionnement de la fenêtre d'affichage
-  windowSettings.resizable = true;
+  window_settings.resizable = true;
 
-  windowSettings.setSize(1280, 720);
+  window_settings.setSize(1280, 720);
 
   // sélection de la version de OpenGL
-  windowSettings.setGLVersion(3, 3);
+  window_settings.setGLVersion(3, 3);
 
   // création de la fenêtre
-  ofCreateWindow(windowSettings);
+  ofCreateWindow(window_settings);
 
   // démarrer l'exécution de l'application
   ofRunApp(new Application());

@@ -1,0 +1,100 @@
+// IFT3100A26_Triptyque/application.cpp
+// Classe principale de l'application.
+
+#include "app/application.h"
+
+void Application::setup()
+{
+  ofSetWindowTitle("Ray_Tracer");
+
+  ofLog() << "<app::setup>";
+
+  renderer.setup();
+  gui.setup();
+  scene.setup();
+
+  select_tool.setup(&scene);
+  crop_tool.setup(&scene, &gui);
+
+  gui.crop_mode.addListener(this, &Application::onCropModeChanged);
+  gui.import_button.addListener(this, &Application::onImportClicked);
+
+  setTool(&select_tool);
+}
+
+void Application::draw()
+{
+  ofSetBackgroundColor(gui.background_color.getParameter().cast<ofColor>().get());
+
+  renderer.draw(scene);
+  active_tool->drawOverlay();
+  gui.draw();
+}
+
+void Application::exit()
+{
+  ofLog() << "<app::exit>";
+}
+
+void Application::setTool(Tool* tool)
+{
+  if (active_tool)
+    active_tool->deactivate();
+  active_tool = tool;
+  active_tool->activate();
+}
+
+void Application::keyReleased(int key) {
+  if (key == ' ')
+    renderer.imageExport("render", "png");
+
+  if (key == OF_KEY_BACKSPACE) {
+    scene.deleteSelectedElements();
+    crop_tool.draw_copied_image = false;
+  }
+
+  if (key == 'i' || key == 'I') {
+    importImage();
+  }
+
+  active_tool->keyReleased(key);
+}
+
+void Application::mousePressed(int x, int y, int button) {
+  if (gui.isClickOnPanel(x, y))
+    return;
+
+  active_tool->mousePressed(x, y, button);
+}
+
+void Application::mouseReleased(int x, int y, int button) {
+  active_tool->mouseReleased(x, y, button);
+}
+
+void Application::mouseScrolled(int x, int y, float scroll_x, float scroll_y) {
+  active_tool->mouseScrolled(x, y, scroll_x, scroll_y);
+}
+
+void Application::importImage() {
+  ofFileDialogResult result = ofSystemLoadDialog("Importer une image");
+  if (!result.bSuccess)
+    return;
+
+  auto imported = std::make_unique<Image>();
+  if (imported->load(result.getPath())) {
+    imported->resize(scene.image_width, scene.image_height);
+    imported->setPosition(ofGetMouseX(), ofGetMouseY(), 0);
+    scene.elements.push_back(std::move(imported));
+  }
+}
+
+void Application::onCropModeChanged(bool& enabled) {
+  if (enabled)
+    setTool(&crop_tool);
+  else
+    setTool(&select_tool);
+}
+
+void Application::onImportClicked() {
+  importImage();
+}

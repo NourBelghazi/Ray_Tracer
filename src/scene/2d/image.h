@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ofMain.h"
-#include "element2d.h"
+#include "scene/2d/element2d.h"
 
 class Image : public Element2D {
 public:
@@ -13,7 +13,7 @@ public:
   bool save(const std::string& path) const;
   void resize(int width, int height);
   void setSaturation(float value);
-  void draw() const override;
+  void customDraw(const ofBaseRenderer* renderer) const override;
 
   float getWidth() const override;
   float getHeight() const override;

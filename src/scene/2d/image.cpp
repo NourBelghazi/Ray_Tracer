@@ -1,4 +1,4 @@
-#include "image.h"
+#include "scene/2d/image.h"
 
 bool Image::load(const std::string& path)
 {
@@ -35,19 +35,19 @@ void Image::setSaturation(float value)
   applySaturation();
 }
 
-void Image::draw() const
+void Image::customDraw(const ofBaseRenderer* renderer) const
 {
-	image.draw(position.x, position.y, getWidth(), getHeight());
+  image.draw(0, 0, image.getWidth(), image.getHeight());
 }
 
 float Image::getWidth() const
 {
-  return image.getWidth() * scale;
+  return image.getWidth() * getScale().x;
 }
 
 float Image::getHeight() const
 {
-  return image.getHeight() * scale;
+  return image.getHeight() * getScale().y;
 }
 
 bool Image::isAllocated() const
