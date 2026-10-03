@@ -5,6 +5,25 @@ void SelectTool::setup(Scene* scene)
   this->scene = scene;
 }
 
+std::string SelectTool::getName() const
+{
+  return "selection";
+}
+
+std::string SelectTool::getUsageHint() const
+{
+  return "glisser : selectionner    g : grouper    u : degrouper    retour : supprimer    i : importer";
+}
+
+CursorType SelectTool::getCursor(int x, int y) const
+{
+  if (is_selecting)
+    return CursorType::ResizeDiagonal;
+  if (scene->hasElementAt(x, y))
+    return CursorType::Hand;
+  return CursorType::Arrow;
+}
+
 void SelectTool::mousePressed(int x, int y, int button)
 {
   if (button != 0)
@@ -26,10 +45,7 @@ void SelectTool::mouseReleased(int x, int y, int button)
 
   ofRectangle selection(glm::vec2(selection_x, selection_y), glm::vec2(ofGetMouseX(), ofGetMouseY()));
 
-  for (auto& element : scene->elements) {
-    if (element->isInside(selection))
-      element->selected = true;
-  }
+  scene->selectInside(selection);
 }
 
 void SelectTool::drawOverlay()

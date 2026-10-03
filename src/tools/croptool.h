@@ -14,6 +14,9 @@ public:
   bool draw_copied_image = false;
 
   void setup(Scene* scene, Interface* gui);
+  std::string getName() const override;
+  std::string getUsageHint() const override;
+  CursorType getCursor(int x, int y) const override;
   void activate() override;
   void deactivate() override;
   void mousePressed(int x, int y, int button) override;

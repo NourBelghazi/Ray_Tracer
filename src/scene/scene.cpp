@@ -1,6 +1,20 @@
 #include "scene/scene.h"
 #include "scene/2d/image.h"
 
+namespace
+{
+  void visitChildren(const SceneObject& parent, int depth, const Scene::Visitor& visit, bool visible_only)
+  {
+    for (const auto& child : parent.getChildren()) {
+      if (visible_only && !child->visible)
+        continue;
+
+      visit(*child, depth);
+      visitChildren(*child, depth + 1, visit, visible_only);
+    }
+  }
+}
+
 void Scene::setup()
 {
   offset_vertical = 32;
@@ -14,7 +28,7 @@ void Scene::setup()
     "creed.jpg", "nirvana.jpg", "queen.jpg",
     "shrek.jpg", "simple.jpg", "weezer.png" };
 
-  for (int i = 0; i < pochettes.size(); i++) {
+  for (size_t i = 0; i < pochettes.size(); i++) {
     auto pochette = std::make_unique<Image>();
     pochette->load(pochettes[i]);
     pochette->resize(image_width, image_height);
@@ -22,22 +36,109 @@ void Scene::setup()
       offset_horizontal + (image_width + offset_horizontal) * (i % 3),
       offset_vertical + (image_height + offset_vertical) * (i / 3),
       0);
-    elements.push_back(std::move(pochette));
+    pochette->name = ofFilePath::getBaseName(pochettes[i]);
+    add(std::move(pochette));
   }
 
-  //set up la camera pour regarder vers l'origine de la scène
+  //set up la camera pour regarder vers l'origine de la scÃ¨ne
   camera.setPosition(50, 50, 100);
   camera.lookAt(glm::vec3(0, 0, 0));
 }
 
-void Scene::clearSelection()
+SceneObject* Scene::add(std::unique_ptr<SceneObject> object, SceneObject* parent)
 {
-  for (auto& element : elements)
-    element->selected = false;
+  created_count++;
+  if (object->name.empty())
+    object->name = object->getTypeName() + " " + ofToString(created_count);
+
+  SceneObject& destination = parent ? *parent : root;
+  return destination.addChild(std::move(object));
 }
 
 void Scene::deleteSelectedElements()
 {
-  elements.erase(std::remove_if(elements.begin(), elements.end(), [](const std::unique_ptr<SceneObject>& element) { return element->selected; }),
-    elements.end());
+  root.removeSelectedDescendants();
+}
+
+void Scene::groupSelection()
+{
+  const std::vector<SceneObject*> selection = getSelection();
+  if (selection.size() < 2)
+    return;
+
+  SceneObject* group = add(std::make_unique<Group>());
+  for (SceneObject* object : selection) {
+    object->selected = false;
+    group->addChild(object->getParentObject()->detachChild(object));
+  }
+  group->selected = true;
+}
+
+void Scene::ungroupSelection()
+{
+  for (SceneObject* object : getSelection()) {
+    Group* group = dynamic_cast<Group*>(object);
+    if (!group)
+      continue;
+
+    SceneObject* parent = group->getParentObject();
+    while (!group->getChildren().empty()) {
+      SceneObject* child = group->getChildren().front().get();
+      child->selected = true;
+      parent->addChild(group->detachChild(child));
+    }
+    parent->detachChild(group);
+  }
+}
+
+void Scene::forEach(const Visitor& visit) const
+{
+  visitChildren(root, 0, visit, false);
+}
+
+void Scene::forEachVisible(const Visitor& visit) const
+{
+  visitChildren(root, 0, visit, true);
+}
+
+size_t Scene::count() const
+{
+  size_t total = 0;
+  forEach([&total](SceneObject&, int) { total++; });
+  return total;
+}
+
+std::vector<SceneObject*> Scene::getSelection() const
+{
+  std::vector<SceneObject*> selection;
+  forEach([&selection](SceneObject& object, int) {
+    if (object.selected)
+      selection.push_back(&object);
+  });
+  return selection;
+}
+
+SceneObject* Scene::getSingleSelection() const
+{
+  const std::vector<SceneObject*> selection = getSelection();
+  return selection.size() == 1 ? selection.front() : nullptr;
+}
+
+bool Scene::hasElementAt(int x, int y) const
+{
+  const ofRectangle point(x, y, 1, 1);
+  return root.isInside(point);
+}
+
+void Scene::selectInside(const ofRectangle& area)
+{
+  for (const auto& element : root.getChildren()) {
+    if (element->visible && element->isInside(area))
+      element->selected = true;
+  }
+}
+
+void Scene::clearSelection()
+{
+  forEach([](SceneObject& object, int) { object.selected = false; });
 }

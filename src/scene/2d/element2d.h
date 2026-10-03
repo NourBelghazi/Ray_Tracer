@@ -10,18 +10,23 @@ public:
   virtual float getWidth() const = 0;
   virtual float getHeight() const = 0;
 
+  ofRectangle getScreenBounds() const
+  {
+    const glm::vec3 position = getGlobalPosition();
+    return ofRectangle(position.x, position.y, getWidth(), getHeight());
+  }
+
   void drawSelection() const override
   {
     ofPushStyle();
     ofNoFill();
     ofSetColor(0, 170, 255);
-    ofDrawRectangle(getPosition().x, getPosition().y, getWidth(), getHeight());
+    ofDrawRectangle(getScreenBounds());
     ofPopStyle();
   }
 
   bool isInside(const ofRectangle& area) const override
   {
-    ofRectangle bounds(getPosition().x, getPosition().y, getWidth(), getHeight());
-    return area.intersects(bounds);
+    return area.intersects(getScreenBounds());
   }
 };

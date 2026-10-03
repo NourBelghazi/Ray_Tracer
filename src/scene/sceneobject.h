@@ -6,11 +6,33 @@ class SceneObject : public ofNode
 {
 public:
 
+  std::string name;
   bool selected = false;
+  bool visible = true;
   bool screen_space = true;
 
+  SceneObject() = default;
+  SceneObject(const SceneObject& other);
+  SceneObject& operator=(const SceneObject& other) = delete;
   virtual ~SceneObject() = default;
 
+  virtual std::string getTypeName() const = 0;
   virtual void drawSelection() const = 0;
   virtual bool isInside(const ofRectangle& area) const = 0;
+  virtual void setFillColor(const ofColor& color);
+
+  SceneObject* addChild(std::unique_ptr<SceneObject> child);
+  std::unique_ptr<SceneObject> detachChild(SceneObject* child);
+  void removeSelectedDescendants();
+
+  SceneObject* getParentObject() const;
+  const std::vector<std::unique_ptr<SceneObject>>& getChildren() const;
+
+protected:
+
+  ofColor fill_color = ofColor::white;
+
+private:
+
+  std::vector<std::unique_ptr<SceneObject>> children;
 };

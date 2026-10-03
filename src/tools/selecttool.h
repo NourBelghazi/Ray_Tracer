@@ -9,6 +9,9 @@ class SelectTool : public Tool
 public:
 
   void setup(Scene* scene);
+  std::string getName() const override;
+  std::string getUsageHint() const override;
+  CursorType getCursor(int x, int y) const override;
   void mousePressed(int x, int y, int button) override;
   void mouseReleased(int x, int y, int button) override;
   void drawOverlay() override;

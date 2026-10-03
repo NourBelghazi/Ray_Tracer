@@ -35,19 +35,27 @@ void Image::setSaturation(float value)
   applySaturation();
 }
 
+std::string Image::getTypeName() const
+{
+  return "image";
+}
+
 void Image::customDraw(const ofBaseRenderer* renderer) const
 {
+  ofPushStyle();
+  ofSetColor(fill_color);
   image.draw(0, 0, image.getWidth(), image.getHeight());
+  ofPopStyle();
 }
 
 float Image::getWidth() const
 {
-  return image.getWidth() * getScale().x;
+  return image.getWidth() * getGlobalScale().x;
 }
 
 float Image::getHeight() const
 {
-  return image.getHeight() * getScale().y;
+  return image.getHeight() * getGlobalScale().y;
 }
 
 bool Image::isAllocated() const
