@@ -29,6 +29,7 @@ public:
   void mousePressed(int x, int y, int button);
   void mouseReleased(int x, int y, int button);
   void mouseScrolled(int x, int y, float scroll_x, float scroll_y);
+  void mouseDragged(int x, int y, int button);
 
   void setTool(Tool* tool);
   void importImage();

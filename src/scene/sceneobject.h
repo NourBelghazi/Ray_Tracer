@@ -8,6 +8,7 @@ public:
 
   bool selected = false;
   bool screen_space = true;
+  float rotation_z = 0.0f;
 
   virtual ~SceneObject() = default;
 

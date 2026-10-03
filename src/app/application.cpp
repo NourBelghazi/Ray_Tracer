@@ -75,6 +75,10 @@ void Application::mouseScrolled(int x, int y, float scroll_x, float scroll_y) {
   active_tool->mouseScrolled(x, y, scroll_x, scroll_y);
 }
 
+void Application::mouseDragged(int x, int y, int button) {
+	active_tool->mouseDragged(x, y, button);
+}
+
 void Application::importImage() {
   ofFileDialogResult result = ofSystemLoadDialog("Importer une image");
   if (!result.bSuccess)

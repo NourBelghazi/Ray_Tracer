@@ -3,3 +3,4 @@ root = true
 [*.{h,cpp}]
 indent_style = space
 indent_size = 2
+charset = utf-8
