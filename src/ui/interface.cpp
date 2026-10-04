@@ -5,6 +5,12 @@ void Interface::setup()
   panel.setup("Paramètres");
   saturation.setup("saturation", 1.0f, 0.0f, 2.0f);
   crop_mode.setup("crop mode", false);
+  transform_mode.setup("transform mode", false);
+  translate_mode.setup("translation", false);
+  rotate_x_mode.setup("rotation X", false);
+  rotate_y_mode.setup("rotation Y", false);
+  rotate_z_mode.setup("rotation Z", false);
+  scale.setup("echelle", 1.0f, 0.05f, 5.0f);
 
   stroke_width.setup("epaisseur contour", 2.0f, 0.5f, 20.0f);
 
@@ -16,7 +22,8 @@ void Interface::setup()
   fill_color.setup("couleur remplissage", fill_initial, ofColor(0), ofColor(255));
   background_color.setup("couleur fond", background_initial, ofColor(0), ofColor(255));
   hsb_mode.setup("mode HSB", false);
-  import_button.setup("Importer une image");
+  import_image_button.setup("Importer une image");
+  import_model_button.setup("Importer un modele 3D");
 
   stroke_hue.setup("teinte contour",stroke_initial.getHue(), 0.0f, 255.0f);
   stroke_sat.setup("saturation contour", stroke_initial.getSaturation(), 0.0f, 255.0f);
@@ -45,6 +52,11 @@ void Interface::setup()
   background_bri.addListener(this, &Interface::onBackgroundHsbChanged);
 
   hsb_mode.addListener(this, &Interface::onHsbModeChanged);
+  transform_mode.addListener(this, &Interface::onTransformModeChanged);
+  translate_mode.addListener(this, &Interface::onTranslateModeChanged);
+  rotate_x_mode.addListener(this, &Interface::onRotateXModeChanged);
+  rotate_y_mode.addListener(this, &Interface::onRotateYModeChanged);
+  rotate_z_mode.addListener(this, &Interface::onRotateZModeChanged);
 
   rebuildPanel();
 }
@@ -74,7 +86,16 @@ void Interface::rebuildPanel()
   if (show_saturation)
     panel.add(&saturation);
   panel.add(&crop_mode);
-  panel.add(&import_button);
+  panel.add(&transform_mode);
+  if (transform_mode) {
+    panel.add(&translate_mode);
+    panel.add(&rotate_x_mode);
+    panel.add(&rotate_y_mode);
+    panel.add(&rotate_z_mode);
+    panel.add(&scale);
+  }
+  panel.add(&import_image_button);
+  panel.add(&import_model_button);
 
   panel.add(&stroke_width);
   panel.add(&hsb_mode);
@@ -152,4 +173,36 @@ void Interface::onBackgroundHsbChanged(float& value) {
 
 void Interface::onHsbModeChanged(bool& enabled) {
   rebuildPanel();
+}
+
+void Interface::onTransformModeChanged(bool& enabled) {
+  rebuildPanel();
+}
+
+void Interface::onTranslateModeChanged(bool& enabled) {
+  if (!enabled) return;
+  rotate_x_mode = false;
+  rotate_y_mode = false;
+  rotate_z_mode = false;
+}
+
+void Interface::onRotateXModeChanged(bool& enabled) {
+  if (!enabled) return;
+  translate_mode = false;
+  rotate_y_mode = false;
+  rotate_z_mode = false;
+}
+
+void Interface::onRotateYModeChanged(bool& enabled) {
+  if (!enabled) return;
+  translate_mode = false;
+  rotate_x_mode = false;
+  rotate_z_mode = false;
+}
+
+void Interface::onRotateZModeChanged(bool& enabled) {
+  if (!enabled) return;
+  translate_mode = false;
+  rotate_x_mode = false;
+  rotate_y_mode = false;
 }

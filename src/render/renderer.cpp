@@ -34,7 +34,7 @@ void Renderer::draw3D(Scene& scene)
   scene.camera.begin();
   ofEnableDepthTest();
 
-  //drawOrigin();
+  drawOrigin();
 
   for (auto& element : scene.elements) {
     if (!element->screen_space)

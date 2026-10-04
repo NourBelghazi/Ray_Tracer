@@ -11,7 +11,13 @@ public:
   ofxFloatSlider saturation;
   ofxFloatSlider scale;
   ofxToggle crop_mode;
-  ofxButton import_button;
+  ofxToggle transform_mode;
+  ofxToggle translate_mode;
+  ofxToggle rotate_x_mode;
+  ofxToggle rotate_y_mode;
+  ofxToggle rotate_z_mode;
+  ofxButton import_image_button;
+  ofxButton import_model_button;
 
   ofxFloatSlider stroke_width;
   ofxColorSlider stroke_color;
@@ -50,5 +56,10 @@ private:
   void onFillHsbChanged(float & value);
   void onBackgroundHsbChanged(float & value);
   void onHsbModeChanged(bool & enabled);
+  void onTransformModeChanged(bool & enabled);
+  void onTranslateModeChanged(bool & enabled);
+  void onRotateXModeChanged(bool & enabled);
+  void onRotateYModeChanged(bool & enabled);
+  void onRotateZModeChanged(bool & enabled);
 
 };

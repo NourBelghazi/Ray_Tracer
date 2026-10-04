@@ -9,6 +9,7 @@
 #include "ui/interface.h"
 #include "tools/selecttool.h"
 #include "tools/croptool.h"
+#include "tools/transformtool.h"
 
 class Application : public ofBaseApp
 {
@@ -20,6 +21,7 @@ public:
 
   SelectTool select_tool;
   CropTool crop_tool;
+  TransformTool transform_tool;
   Tool* active_tool = nullptr;
 
   void setup();
@@ -37,5 +39,8 @@ public:
 private:
 
   void onCropModeChanged(bool& enabled);
-  void onImportClicked();
+  void onTransformModeChanged(bool& enabled);
+  void onImportImageClicked();
+  void onImportModelClicked();
+  string askForFilePath();
 };

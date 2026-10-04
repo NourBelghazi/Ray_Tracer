@@ -1,0 +1,57 @@
+#pragma once
+
+#include "ofMain.h"
+#include "tools/tool.h"
+#include "scene/scene.h"
+#include "ui/interface.h"
+
+class TransformTool : public Tool
+{
+public:
+
+  void setup(Scene* scene, Interface* gui);
+  void activate() override;
+  void mousePressed(int x, int y, int button) override;
+  void mouseDragged(int x, int y, int button) override;
+  void mouseReleased(int x, int y, int button) override;
+  void drawOverlay() override;
+
+private:
+
+  enum class TransformMode {
+    Translate,
+    TranslateAxis,
+    Rotate,
+    Scale };
+
+  Scene* scene = nullptr;
+  Interface* gui = nullptr;
+
+  bool is_transforming = false;
+  int last_mouse_x = 0;
+  int last_mouse_y = 0;
+  TransformMode transform_mode = TransformMode::Translate;
+  glm::vec3 rotate_axis = glm::vec3(0, 0, 1);
+
+  float rotate_speed = 1.0f;
+  float scale_speed = 0.01f;
+  float min_scale = 0.05f;
+
+  bool updating_scale_slider = false;
+
+  int active_axis = -1;
+  float gizmo_length = 20.0f;
+  float gizmo_length_2d = 80.0f;
+  float gizmo_pick_radius = 8.0f;
+
+  SceneObject * hitTest(int x, int y) const;
+  void applyTransform(float dx, float dy);
+
+  glm::vec3 axisVector(int axis) const;
+  ofColor axisColor(int axis) const;
+  bool getAxisOnScreen(const SceneObject & element, int axis, glm::vec2 & start, glm::vec2 & end) const;
+  int hitTestGizmo(int x, int y) const;
+  void translateAlongAxis(SceneObject & element, float dx, float dy);
+  void syncScaleSlider();
+  void onScaleChanged(float & value);
+};
