@@ -18,6 +18,7 @@ public:
   float getWidth() const override;
   float getHeight() const override;
   bool isAllocated() const;
+  void drawSelection() const override;
 
 private:
 

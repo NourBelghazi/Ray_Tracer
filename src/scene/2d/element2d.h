@@ -11,7 +11,6 @@ public:
 	void drawSelection() const override {
 		ofPushMatrix();
 		ofTranslate(getPosition());
-		ofRotateDeg(rotation_z, 0, 0, 1);
 		ofPushStyle();
 		ofNoFill();
 		ofSetColor(0, 170, 255);

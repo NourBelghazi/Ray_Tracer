@@ -81,3 +81,14 @@ void Image::applySaturation()
   }
   image.update();
 }
+
+void Image::drawSelection() const {
+	ofPushMatrix();
+	ofMultMatrix(getGlobalTransformMatrix());
+	ofPushStyle();
+	ofNoFill();
+	ofSetColor(0, 170, 255);
+	ofDrawRectangle(0, 0, image.getWidth(), image.getHeight());
+	ofPopStyle();
+	ofPopMatrix();
+}
