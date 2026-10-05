@@ -19,4 +19,5 @@ public:
   void setup();
   void clearSelection();
   void deleteSelectedElements();
+  void loadModel(const string& file_path);
 };

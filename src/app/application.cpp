@@ -16,9 +16,12 @@ void Application::setup()
 
   select_tool.setup(&scene, &history);
   crop_tool.setup(&scene, &gui);
+  transform_tool.setup(&scene, &gui);
 
   gui.crop_mode.addListener(this, &Application::onCropModeChanged);
-  gui.import_button.addListener(this, &Application::onImportClicked);
+  gui.transform_mode.addListener(this, &Application::onTransformModeChanged);
+  gui.import_image_button.addListener(this, &Application::onImportImageClicked);
+  gui.import_model_button.addListener(this, &Application::onImportModelClicked);
 
   setTool(&select_tool);
 }
@@ -95,25 +98,52 @@ void Application::mouseDragged(int x, int y, int button) {
 }
 
 void Application::importImage() {
-  ofFileDialogResult result = ofSystemLoadDialog("Importer une image");
-  if (!result.bSuccess)
-    return;
+	string file_path = askForFilePath();
+	if (file_path.empty())
+		return;
 
   auto imported = std::make_unique<Image>();
-  if (imported->load(result.getPath())) {
+  if (imported->load(file_path)) {
     imported->resize(scene.image_width, scene.image_height);
     imported->setPosition(ofGetMouseX(), ofGetMouseY(), 0);
     scene.elements.push_back(std::move(imported));
   }
 }
 
+string Application::askForFilePath() {
+	ofFileDialogResult result = ofSystemLoadDialog("Choisir un fichier");
+	if (!result.bSuccess)
+		return "";
+
+	return result.getPath();
+}
+
 void Application::onCropModeChanged(bool& enabled) {
-  if (enabled)
+  if (enabled) {
+    gui.transform_mode = false;
     setTool(&crop_tool);
-  else
+  }
+  else if (!gui.transform_mode)
     setTool(&select_tool);
 }
 
-void Application::onImportClicked() {
+void Application::onTransformModeChanged(bool& enabled) {
+  if (enabled) {
+    gui.crop_mode = false;
+    setTool(&transform_tool);
+  }
+  else if (!gui.crop_mode)
+    setTool(&select_tool);
+}
+
+void Application::onImportImageClicked() {
   importImage();
+}
+
+void Application::onImportModelClicked() {
+	string file_path = askForFilePath();
+	if (file_path.empty())
+		return;
+
+  scene.loadModel(file_path);
 }

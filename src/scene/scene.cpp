@@ -1,5 +1,6 @@
 #include "scene/scene.h"
 #include "scene/2d/image.h"
+#include "model.h"
 
 void Scene::setup()
 {
@@ -25,7 +26,7 @@ void Scene::setup()
     elements.push_back(std::move(pochette));
   }
 
-  //set up la camera pour regarder vers l'origine de la scène
+  //set up la camera pour regarder vers l'origine de la scÃ¨ne
   camera.setPosition(50, 50, 100);
   camera.lookAt(glm::vec3(0, 0, 0));
 }
@@ -40,4 +41,14 @@ void Scene::deleteSelectedElements()
 {
   elements.erase(std::remove_if(elements.begin(), elements.end(), [](const std::unique_ptr<SceneObject>& element) { return element->selected; }),
     elements.end());
+}
+
+void Scene::loadModel(const string& file_path)
+{
+	auto model = std::make_unique<Model>();
+	model.get()->model.load(file_path);
+	model.get()->model.setRotation(0, 180, 0, 0, 1);
+	model.get()->camera = &camera;
+
+  elements.push_back(std::move(model));
 }
