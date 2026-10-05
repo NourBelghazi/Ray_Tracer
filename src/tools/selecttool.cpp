@@ -1,9 +1,10 @@
 #include "tools/selecttool.h"
-#include "scene/2d/element2d.h"
 
-void SelectTool::setup(Scene* scene)
+
+void SelectTool::setup(Scene* scene, History* history)
 {
   this->scene = scene;
+	this->history = history;
 }
 
 void SelectTool::mousePressed(int x, int y, int button)
@@ -25,6 +26,19 @@ void SelectTool::mousePressed(int x, int y, int button)
 		  transform_mode = TransformMode::Scale;
 	  else
 		  transform_mode = TransformMode::Translate;
+
+    transforming_elements.clear();
+	  transform_before.clear();
+    
+    for (auto & element : scene->elements)
+    {
+		  if (element->selected) 
+      {
+        transforming_elements.push_back(element.get());
+			  transform_before.push_back({ element->getPosition(), 
+          element->rotation_z, element->getScale() });
+      }
+    }
   } 
   else {
     is_selecting = true;
@@ -54,6 +68,27 @@ void SelectTool::mouseReleased(int x, int y, int button)
 
   if (is_transforming) { 
     is_transforming = false;
+
+    std::vector<TransformState> transform_after;
+	  for (auto * element : transforming_elements)
+      transform_after.push_back({ element->getPosition(),
+        element->rotation_z, element->getScale() });
+    
+    bool changed = false;
+	  for (size_t i = 0; i < transform_before.size(); i++) 
+    {
+      if (transform_before[i].position != transform_after[i].position || 
+        transform_before[i].rotation_z != transform_after[i].rotation_z || 
+        transform_before[i].scale != transform_after[i].scale) 
+      {
+			  changed = true;
+		    break;
+      }
+    }
+
+    if (changed && history)
+      history->push(std::make_unique<TransformAction>(transforming_elements, transform_before, transform_after));
+	ofLog() << "<changed: " << changed << ", history: " << (history != nullptr) << ", nb elements: " << transforming_elements.size() << ">";
 	  return;
   }
 

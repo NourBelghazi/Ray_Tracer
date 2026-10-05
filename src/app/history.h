@@ -1,0 +1,17 @@
+#pragma once
+
+#include "action.h"
+#include "memory"
+#include <vector>
+
+class History 
+{
+public:
+	void push(std::unique_ptr<Action> action);
+	void undo();
+	void redo();
+
+private:
+	std::vector<std::unique_ptr<Action>> undo_stack;
+	std::vector<std::unique_ptr<Action>> redo_stack;
+};

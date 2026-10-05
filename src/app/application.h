@@ -9,11 +9,13 @@
 #include "ui/interface.h"
 #include "tools/selecttool.h"
 #include "tools/croptool.h"
+#include "app/history.h"
 
 class Application : public ofBaseApp
 {
 public:
 
+  History history;
   Scene scene;
   Renderer renderer;
   Interface gui;

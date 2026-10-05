@@ -3,18 +3,25 @@
 #include "ofMain.h"
 #include "tools/tool.h"
 #include "scene/scene.h"
+#include "app/history.h"
+#include "app/transformaction.h"
+#include "scene/2d/element2d.h"
 
 class SelectTool : public Tool
 {
 public:
 
-  void setup(Scene* scene);
+	void setup(Scene * scene, History * history);
   void mousePressed(int x, int y, int button) override;
   void mouseDragged(int x, int y, int button) override;
   void mouseReleased(int x, int y, int button) override;
   void drawOverlay() override;
 
 private:
+
+  History * history = nullptr;
+	std::vector<SceneObject *> transforming_elements;
+  std::vector<TransformState> transform_before;
 
   enum class TransformMode { 
     Translate,

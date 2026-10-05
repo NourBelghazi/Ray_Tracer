@@ -2,6 +2,7 @@
 // Classe principale de l'application.
 
 #include "app/application.h"
+#include "app/history.h"
 
 void Application::setup()
 {
@@ -13,7 +14,7 @@ void Application::setup()
   gui.setup();
   scene.setup();
 
-  select_tool.setup(&scene);
+  select_tool.setup(&scene, &history);
   crop_tool.setup(&scene, &gui);
 
   gui.crop_mode.addListener(this, &Application::onCropModeChanged);
@@ -45,8 +46,22 @@ void Application::setTool(Tool* tool)
 }
 
 void Application::keyReleased(int key) {
+
   if (key == ' ')
     renderer.imageExport("render", "png");
+  
+  bool ctrl = ofGetKeyPressed(OF_KEY_LEFT_CONTROL) || ofGetKeyPressed(OF_KEY_RIGHT_CONTROL);
+  ofLog() << "<key: " << key << ", ctrl: " << ctrl << ">";
+
+  if (ctrl && (key == 'z' || key == 'Z')) {
+	  ofLog() << "<ctrl+z detecte>";
+	  history.undo();
+  }
+
+  if (ctrl && (key == 'y' || key == 'Y')) {
+	  ofLog() << "<ctrl+y detecte>";
+	  history.redo();
+  }
 
   if (key == OF_KEY_BACKSPACE) {
     scene.deleteSelectedElements();
