@@ -1,3 +1,5 @@
+//Interface commune des actions annulables de l’historique.
+
 #pragma once
 
 class Action 

@@ -1,7 +1,9 @@
+//Historique des actions : une pile pour annuler et une pour rétablir.
+
 #pragma once
 
-#include "action.h"
-#include "memory"
+#include "app/action.h"
+#include <memory>
 #include <vector>
 
 class History 

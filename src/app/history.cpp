@@ -1,5 +1,6 @@
-#include "history.h"
-#include "ofMain.h"
+//Historique des actions : une pile pour annuler et une pour rétablir.
+
+#include "app/history.h"
 
 void History::push(std::unique_ptr<Action> action) 
 {
