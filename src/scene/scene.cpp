@@ -1,6 +1,6 @@
 #include "scene/scene.h"
 #include "scene/2d/image.h"
-#include "model.h"
+#include "scene/3d/model.h"
 
 void Scene::setup()
 {

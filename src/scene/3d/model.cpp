@@ -1,4 +1,4 @@
-#include "Model.h"
+#include "scene/3d/model.h"
 
 void Model::customDraw(const ofBaseRenderer * renderer) const{
 	model.draw(OF_MESH_FILL);
