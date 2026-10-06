@@ -29,6 +29,10 @@ void Application::setup()
   setTool(&select_tool);
 }
 
+void Application::update() {
+	transform_tool.update();
+}
+
 void Application::draw()
 {
   ofSetBackgroundColor(gui.background_color.getParameter().cast<ofColor>().get());
@@ -65,11 +69,11 @@ void Application::keyPressed(int key)
 
   if (letter == 'z') 
   {
-	  history.undo();
+	  undo();
   } 
   else if (letter == 'y') 
   {
-	  history.redo();
+	  redo();
   }
 
 }
@@ -124,6 +128,16 @@ void Application::importImage() {
   }
 }
 
+void Application::undo() {
+	history.undo();
+	transform_tool.syncScaleSlider();
+}
+
+void Application::redo() {
+	history.redo();
+	transform_tool.syncScaleSlider();
+}
+
 string Application::askForFilePath() {
 	ofFileDialogResult result = ofSystemLoadDialog("Choisir un fichier");
 	if (!result.bSuccess)
@@ -163,9 +177,9 @@ void Application::onImportModelClicked() {
 }
 
 void Application::onUndoClicked() {
-	history.undo();
+	undo();
 }
 
 void Application::onRedoClicked() {
-	history.redo();
+	redo();
 }

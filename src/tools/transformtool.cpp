@@ -128,6 +128,16 @@ glm::vec3 TransformTool::axisVector(int axis) const
   return glm::vec3(0, 0, 1);
 }
 
+
+void TransformTool::update() 
+{
+	if (!slider_editing || ofGetMousePressed())
+		return;
+
+	commitHistory();
+	slider_editing = false;
+}
+
 void TransformTool::syncScaleSlider()
 {
   for (auto & element : scene->elements) {
@@ -145,6 +155,11 @@ void TransformTool::onScaleChanged(float & value)
 {
   if (updating_scale_slider)
     return;
+
+  if (!slider_editing) {
+	  beginHistory();
+	  slider_editing = true;
+  }
 
   for (auto & element : scene->elements) {
     if (element->selected)

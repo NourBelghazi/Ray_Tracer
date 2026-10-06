@@ -17,6 +17,8 @@ public:
   void mouseDragged(int x, int y, int button) override;
   void mouseReleased(int x, int y, int button) override;
   void drawOverlay() override;
+  void update();
+  void syncScaleSlider();
 
 private:
 
@@ -34,6 +36,7 @@ private:
   std::vector<TransformState> transform_before;
 
   bool is_transforming = false;
+  bool slider_editing = false;
   int last_mouse_x = 0;
   int last_mouse_y = 0;
   TransformMode transform_mode = TransformMode::Translate;
@@ -58,7 +61,6 @@ private:
   bool getAxisOnScreen(const SceneObject & element, int axis, glm::vec2 & start, glm::vec2 & end) const;
   int hitTestGizmo(int x, int y) const;
   void translateAlongAxis(SceneObject & element, float dx, float dy);
-  void syncScaleSlider();
   void onScaleChanged(float & value);
   void beginHistory();
   void commitHistory();

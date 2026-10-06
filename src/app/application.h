@@ -38,6 +38,7 @@ public:
 
   void setTool(Tool* tool);
   void importImage();
+  void update();
 
 private:
 
@@ -47,5 +48,7 @@ private:
   void onImportModelClicked();
   void onUndoClicked();
   void onRedoClicked();
+  void undo();
+  void redo();
   string askForFilePath();
 };
