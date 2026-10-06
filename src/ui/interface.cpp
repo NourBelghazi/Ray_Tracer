@@ -24,6 +24,8 @@ void Interface::setup()
   hsb_mode.setup("mode HSB", false);
   import_image_button.setup("Importer une image");
   import_model_button.setup("Importer un modele 3D");
+  undo_button.setup("Annuler");
+  redo_button.setup("Retablir");
 
   stroke_hue.setup("teinte contour",stroke_initial.getHue(), 0.0f, 255.0f);
   stroke_sat.setup("saturation contour", stroke_initial.getSaturation(), 0.0f, 255.0f);
@@ -87,6 +89,8 @@ void Interface::rebuildPanel()
     panel.add(&saturation);
   panel.add(&crop_mode);
   panel.add(&transform_mode);
+  panel.add(&undo_button);
+  panel.add(&redo_button);
   if (transform_mode) {
     panel.add(&translate_mode);
     panel.add(&rotate_x_mode);

@@ -8,6 +8,7 @@ class History
 {
 public:
 	void push(std::unique_ptr<Action> action);
+	void clear();
 	void undo();
 	void redo();
 

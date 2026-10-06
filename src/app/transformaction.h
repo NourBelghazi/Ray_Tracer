@@ -1,19 +1,21 @@
 #pragma once
 
 #include "ofMain.h"
-#include "action.h"
+#include "app/action.h"
 #include "scene/sceneobject.h"
 #include <vector>
 
 struct TransformState 
 {
 	glm::vec3 position;
-	float rotation_z;
+	glm::quat orientation;
 	glm::vec3 scale;
+	float rotation_z;
 };
 
 class TransformAction : public Action 
 {
+
 public:
 	TransformAction(std::vector<SceneObject *> elements,
 		std::vector<TransformState> before,
@@ -22,10 +24,14 @@ public:
   void undo() override;
 	void redo() override;
 
+  static TransformState capture(const SceneObject & element);
+	static bool isSame(const TransformState & a, const TransformState & b);
+
 private:
+	void apply(const std::vector<TransformState> & states);
+
 	std::vector<SceneObject *> elements;
 	std::vector<TransformState> before;
 	std::vector<TransformState> after;
 
-  void apply(const std::vector<TransformState> & states);
 };

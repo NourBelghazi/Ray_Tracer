@@ -1,10 +1,11 @@
 #include "tools/transformtool.h"
 #include "scene/2d/element2d.h"
 
-void TransformTool::setup(Scene* scene, Interface* gui)
+void TransformTool::setup(Scene* scene, Interface* gui, History* history)
 {
   this->scene = scene;
   this->gui = gui;
+  this->history = history;
   gui->scale.addListener(this, &TransformTool::onScaleChanged);
 }
 
@@ -25,10 +26,13 @@ void TransformTool::mousePressed(int x, int y, int button)
     active_axis = hitTestGizmo(x, y);
     is_transforming = active_axis != -1;
     transform_mode = TransformMode::TranslateAxis;
+    if (is_transforming)
+      beginHistory();
     return;
   }
 
   is_transforming = true;
+  beginHistory();
 
   rotate_axis = glm::vec3(0, 0, 1);
 
@@ -68,6 +72,9 @@ void TransformTool::mouseReleased(int x, int y, int button)
 {
   if (button != 0)
     return;
+
+  if (is_transforming)
+	  commitHistory();
 
   is_transforming = false;
   active_axis = -1;
@@ -263,4 +270,40 @@ void TransformTool::applyTransform(float dx, float dy)
       }
     }
   }
+}
+
+void TransformTool::beginHistory() 
+{
+	transforming_elements.clear();
+	transform_before.clear();
+
+  for (auto & element : scene->elements) 
+  {
+		if (!element->selected)
+			continue;
+		transforming_elements.push_back(element.get());
+		transform_before.push_back(TransformAction::capture(*element));
+  }
+}
+
+void TransformTool::commitHistory() 
+{
+	if (!history || transforming_elements.empty())
+		return;
+
+  std::vector<TransformState> transform_after;
+	bool changed = false;
+
+  for (size_t i = 0; i < transforming_elements.size(); i++) 
+  { 
+    TransformState state = TransformAction::capture(*transforming_elements[i]);
+	  if (!TransformAction::isSame(state, transform_before[i]))
+		  changed = true;
+	  transform_after.push_back(state);
+  }
+	
+  if (changed)
+	  history->push(std::make_unique<TransformAction>
+      (transforming_elements, transform_before, transform_after));
+
 }

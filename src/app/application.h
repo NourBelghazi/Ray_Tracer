@@ -9,11 +9,8 @@
 #include "ui/interface.h"
 #include "tools/selecttool.h"
 #include "tools/croptool.h"
-<<<<<<< HEAD
-#include "app/history.h"
-=======
 #include "tools/transformtool.h"
->>>>>>> adf63b0139019a38712756e02d2c7a770b3ceab1
+#include "app/history.h"
 
 class Application : public ofBaseApp
 {
@@ -33,6 +30,7 @@ public:
   void draw();
   void exit();
   void keyReleased(int key);
+  void keyPressed(int key);
   void mousePressed(int x, int y, int button);
   void mouseReleased(int x, int y, int button);
   void mouseScrolled(int x, int y, float scroll_x, float scroll_y);
@@ -47,5 +45,7 @@ private:
   void onTransformModeChanged(bool& enabled);
   void onImportImageClicked();
   void onImportModelClicked();
+  void onUndoClicked();
+  void onRedoClicked();
   string askForFilePath();
 };

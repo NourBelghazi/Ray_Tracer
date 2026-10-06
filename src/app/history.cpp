@@ -7,9 +7,14 @@ void History::push(std::unique_ptr<Action> action)
 	redo_stack.clear();
 }
 
+void History::clear() 
+{
+	undo_stack.clear();
+	redo_stack.clear();
+}
+
 void History::undo()
 {
-	ofLog() << "<undo_stack size: " << undo_stack.size() << ">";
 	if (undo_stack.empty())
 		return;
 

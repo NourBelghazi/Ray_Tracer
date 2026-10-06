@@ -4,12 +4,14 @@
 #include "tools/tool.h"
 #include "scene/scene.h"
 #include "ui/interface.h"
+#include "app/transformaction.h"
+#include "app/history.h"
 
 class TransformTool : public Tool
 {
 public:
 
-  void setup(Scene* scene, Interface* gui);
+  void setup(Scene* scene, Interface* gui, History* history);
   void activate() override;
   void mousePressed(int x, int y, int button) override;
   void mouseDragged(int x, int y, int button) override;
@@ -24,8 +26,12 @@ private:
     Rotate,
     Scale };
 
+  History* history = nullptr;
   Scene* scene = nullptr;
   Interface* gui = nullptr;
+
+  std::vector<SceneObject *> transforming_elements;
+  std::vector<TransformState> transform_before;
 
   bool is_transforming = false;
   int last_mouse_x = 0;
@@ -54,4 +60,7 @@ private:
   void translateAlongAxis(SceneObject & element, float dx, float dy);
   void syncScaleSlider();
   void onScaleChanged(float & value);
+  void beginHistory();
+  void commitHistory();
+
 };

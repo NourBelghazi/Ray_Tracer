@@ -1,4 +1,4 @@
-#include "transformaction.h"
+#include "app/transformaction.h"
 
 
 TransformAction::TransformAction(std::vector<SceneObject *> elements,
@@ -11,6 +11,22 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	void TransformAction::undo() { apply(before); }
   void TransformAction::redo() { apply(after); }
 
+  TransformState TransformAction::capture(const SceneObject & element) { 
+    return {element.getPosition(), 
+            element.getOrientationQuat(), 
+            element.getScale(), 
+            element.rotation_z
+	  };
+  }
+
+  bool TransformAction::isSame(const TransformState & a, const TransformState & b)
+  {
+	  return a.position == b.position && 
+      a.orientation == b.orientation && 
+      a.scale == b.scale && 
+      a.rotation_z == b.rotation_z;
+  }
+
   void TransformAction::apply(const std::vector<TransformState> & states) 
   {
 	  for (size_t i = 0; i < elements.size(); i++) {
@@ -18,10 +34,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 		  const TransformState & state = states[i];
 
       element->setPosition(state.position);
+		  element->setOrientation(state.orientation);
 		  element->setScale(state.scale);
-
-      float delta = state.rotation_z - element->rotation_z;
-		  element->rotateDeg(delta, glm::vec3(0, 0, 1));
 	    element->rotation_z = state.rotation_z;
 	  }
   }

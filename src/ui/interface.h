@@ -18,6 +18,8 @@ public:
   ofxToggle rotate_z_mode;
   ofxButton import_image_button;
   ofxButton import_model_button;
+  ofxButton undo_button;
+  ofxButton redo_button;
 
   ofxFloatSlider stroke_width;
   ofxColorSlider stroke_color;

@@ -6,6 +6,7 @@
 
 void Application::setup()
 {
+
   ofSetWindowTitle("Ray_Tracer");
 
   ofLog() << "<app::setup>";
@@ -14,14 +15,16 @@ void Application::setup()
   gui.setup();
   scene.setup();
 
-  select_tool.setup(&scene, &history);
+  select_tool.setup(&scene);
   crop_tool.setup(&scene, &gui);
-  transform_tool.setup(&scene, &gui);
+  transform_tool.setup(&scene, &gui, &history);
 
   gui.crop_mode.addListener(this, &Application::onCropModeChanged);
   gui.transform_mode.addListener(this, &Application::onTransformModeChanged);
   gui.import_image_button.addListener(this, &Application::onImportImageClicked);
   gui.import_model_button.addListener(this, &Application::onImportModelClicked);
+  gui.undo_button.addListener(this, &Application::onUndoClicked);
+  gui.redo_button.addListener(this, &Application::onRedoClicked);
 
   setTool(&select_tool);
 }
@@ -48,27 +51,38 @@ void Application::setTool(Tool* tool)
   active_tool->activate();
 }
 
+void Application::keyPressed(int key) 
+{ 
+  bool ctrl = ofGetKeyPressed(OF_KEY_LEFT_CONTROL) || ofGetKeyPressed(OF_KEY_RIGHT_CONTROL);
+	if (!ctrl)
+		return;
+
+  int letter = key;
+	if (key >= 1 && key <= 26)
+		letter = 'a' + key - 1;
+	else if (key >= 'A' && key <= 'Z')
+		letter = key - 'A' + 'a';
+
+  if (letter == 'z') 
+  {
+	  history.undo();
+  } 
+  else if (letter == 'y') 
+  {
+	  history.redo();
+  }
+
+}
+
 void Application::keyReleased(int key) {
 
   if (key == ' ')
     renderer.imageExport("render", "png");
-  
-  bool ctrl = ofGetKeyPressed(OF_KEY_LEFT_CONTROL) || ofGetKeyPressed(OF_KEY_RIGHT_CONTROL);
-  ofLog() << "<key: " << key << ", ctrl: " << ctrl << ">";
-
-  if (ctrl && (key == 'z' || key == 'Z')) {
-	  ofLog() << "<ctrl+z detecte>";
-	  history.undo();
-  }
-
-  if (ctrl && (key == 'y' || key == 'Y')) {
-	  ofLog() << "<ctrl+y detecte>";
-	  history.redo();
-  }
 
   if (key == OF_KEY_BACKSPACE) {
     scene.deleteSelectedElements();
     crop_tool.draw_copied_image = false;
+	  history.clear();
   }
 
   if (key == 'i' || key == 'I') {
@@ -146,4 +160,12 @@ void Application::onImportModelClicked() {
 		return;
 
   scene.loadModel(file_path);
+}
+
+void Application::onUndoClicked() {
+	history.undo();
+}
+
+void Application::onRedoClicked() {
+	history.redo();
 }
