@@ -11,7 +11,11 @@ class Renderer
 {
 public:
 
+  ofImage image;
+
   ofShader shader;
+  ofShader shader_passthrough;
+  ofShader shader_invert;
 
   bool filter;
 
