@@ -17,30 +17,16 @@ void Renderer::setup()
   shader.load(
     "image_tint_330_vs.glsl",
     "image_tint_330_fs.glsl");
-
-  shader_passthrough.load(
-	  "image_passthrough_330_vs.glsl",
-	  "image_passthrough_330_fs.glsl");
-
-  shader_invert.load(
-	  "image_invert_330_vs.glsl",
-	  "image_invert_330_fs.glsl");
 }
 
 void Renderer::draw(Scene& scene)
 {
-  shader.begin();
-
-  // passer la texture au shader sous forme d'un attribut uniforme
-  shader.setUniformTexture("image", image.getTexture(), 1);
-
-  // afficher l'image sur toute la surface de la fenêtre d'affichage
-  image.draw(0, 0, ofGetWindowWidth(), ofGetWindowHeight());
+  //shader.begin();
 
   draw3D(scene);
   draw2D(scene);
 
-  shader.end();
+  //shader.end();
 }
 
 void Renderer::draw3D(Scene& scene)
@@ -86,7 +72,7 @@ void Renderer::drawOrigin() {
 }
 
 void Renderer::imageExport(const string name, const string extension) const {
-  ofImage image;
+  Image image;
 
   string time_stamp = ofGetTimestampString("-%y%m%d-%H%M%S-%i");
   string file_name = name + time_stamp + "." + extension;
