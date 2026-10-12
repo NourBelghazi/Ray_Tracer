@@ -22,9 +22,28 @@ public:
 
   ofRectangle getScreenBounds() const
   {
-    const glm::vec3 position = getGlobalPosition();
-    return ofRectangle(position.x, position.y, getWidth(), getHeight());
+    const glm::vec3 global_scale = getGlobalScale();
+	  const float w = getWidth() / global_scale.x;
+	  const float h = getHeight() / global_scale.y;
+	  const glm::mat4 matrix = getGlobalTransformMatrix();
+
+    const glm::vec2 corners[4] =
+    {
+		  glm::vec2(0, 0), glm::vec2(w, 0),
+		  glm::vec2(0, h), glm::vec2(w, h)
+	  };
+
+    ofRectangle bounds;
+	for (int i = 0; i < 4; i++)
+  {
+		glm::vec4 p = matrix * glm::vec4(corners[i], 0.0f, 1.0f);
+		if (i == 0)
+			bounds.set(p.x, p.y, 0, 0);
+		else
+			bounds.growToInclude(p.x, p.y);
   }
+	return bounds;
+}
 
   void drawSelection() const override
   {
