@@ -66,5 +66,6 @@ private:
   void layoutSidePanels();
   void onToolSelected(Tool*& tool);
   void onPaletteFillPicked(const ofColor& color);
+  void onFillColorChanged(ofColor & color);
   void onPaletteBackgroundPicked(const ofColor& color);
 };

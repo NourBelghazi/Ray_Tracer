@@ -25,6 +25,7 @@ void Application::setup()
 
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
+  gui.fill_color.getParameter().addListener(this, &Application::onFillColorChanged);
   ofAddListener(palette_panel.fill_color_picked, this, &Application::onPaletteFillPicked);
   ofAddListener(palette_panel.background_color_picked, this, &Application::onPaletteBackgroundPicked);
 
@@ -235,10 +236,13 @@ void Application::onRedoClicked() {
 
 void Application::onPaletteFillPicked(const ofColor& color) {
   gui.fill_color.set(color);
-  for (SceneObject* element : scene.getSelection())
-    element->setFillColor(color);
 }
 
 void Application::onPaletteBackgroundPicked(const ofColor& color) {
   gui.background_color.set(color);
+}
+
+void Application::onFillColorChanged(ofColor & color) {
+	for (SceneObject * element : scene.getSelection())
+		element->setFillColor(color);
 }
