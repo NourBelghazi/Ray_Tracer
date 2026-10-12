@@ -30,5 +30,5 @@ private:
   bool loading_from_target = false;
 
   void loadFromTarget();
-  void applyToTarget();
+  void applyToTarget(const ofAbstractParameter& changed);
 };
