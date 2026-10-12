@@ -1,6 +1,3 @@
-// IFT3100A26_Triptyque/application.cpp
-// Classe principale de l'application.
-
 #include "app/application.h"
 #include "app/history.h"
 
@@ -12,34 +9,53 @@ void Application::setup()
   ofLog() << "<app::setup>";
 
   renderer.setup();
-  gui.setup();
+  cursor_manager.setup();
+  gui.setup({ &select_tool, &crop_tool, &transform_tool });
   scene.setup();
 
   select_tool.setup(&scene);
   crop_tool.setup(&scene, &gui);
   transform_tool.setup(&scene, &gui, &history);
 
-  gui.crop_mode.addListener(this, &Application::onCropModeChanged);
-  gui.transform_mode.addListener(this, &Application::onTransformModeChanged);
+  ofAddListener(gui.toolbar.tool_selected, this, &Application::onToolSelected);
   gui.import_image_button.addListener(this, &Application::onImportImageClicked);
   gui.import_model_button.addListener(this, &Application::onImportModelClicked);
   gui.undo_button.addListener(this, &Application::onUndoClicked);
   gui.redo_button.addListener(this, &Application::onRedoClicked);
 
-  setTool(&select_tool);
+  palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
+  palette_panel.setup(palette, gui.fill_color.getParameter());
+  ofAddListener(palette_panel.fill_color_picked, this, &Application::onPaletteFillPicked);
+  ofAddListener(palette_panel.background_color_picked, this, &Application::onPaletteBackgroundPicked);
+
+  hierarchy_panel.setup(scene);
+  inspector_panel.setup();
+
+  gui.toolbar.select(&select_tool);
 }
 
-void Application::update() {
-	transform_tool.update();
+void Application::update()
+{
+  const int x = ofGetMouseX();
+  const int y = ofGetMouseY();
+  cursor_manager.apply(isOverInterface(x, y) ? CursorType::Arrow : active_tool->getCursor(x, y));
+
+  transform_tool.update();
+
+  inspector_panel.inspect(scene.getSingleSelection());
+  layoutSidePanels();
 }
 
 void Application::draw()
 {
-  ofSetBackgroundColor(gui.background_color.getParameter().cast<ofColor>().get());
+  ofSetBackgroundColor(gui.background_color.get());
 
   renderer.draw(scene);
   active_tool->drawOverlay();
-  gui.draw();
+  gui.draw(buildStatusReport());
+  palette_panel.draw();
+  hierarchy_panel.draw();
+  inspector_panel.draw();
 }
 
 void Application::exit()
@@ -49,10 +65,15 @@ void Application::exit()
 
 void Application::setTool(Tool* tool)
 {
+  if (tool == active_tool)
+    return;
+
   if (active_tool)
     active_tool->deactivate();
   active_tool = tool;
   active_tool->activate();
+
+  gui.setShowTransform(active_tool == &transform_tool);
 }
 
 void Application::keyPressed(int key) 
@@ -93,14 +114,28 @@ void Application::keyReleased(int key) {
     importImage();
   }
 
+  if (key == 'g' || key == 'G') {
+    scene.groupSelection();
+	  history.clear();
+  }
+
+  if (key == 'u' || key == 'U') {
+	  scene.ungroupSelection();
+	  history.clear();
+  }
+
+  inspector_panel.inspect(scene.getSingleSelection());
+
   active_tool->keyReleased(key);
 }
 
 void Application::mousePressed(int x, int y, int button) {
-  if (gui.isClickOnPanel(x, y))
-    return;
-
-  active_tool->mousePressed(x, y, button);
+  if (palette_panel.contains(x, y))
+    palette_panel.mousePressed(x, y, button);
+  else if (hierarchy_panel.contains(x, y))
+    hierarchy_panel.mousePressed(x, y, button);
+  else if (!isOverInterface(x, y))
+    active_tool->mousePressed(x, y, button);
 }
 
 void Application::mouseReleased(int x, int y, int button) {
@@ -124,8 +159,36 @@ void Application::importImage() {
   if (imported->load(file_path)) {
     imported->resize(scene.image_width, scene.image_height);
     imported->setPosition(ofGetMouseX(), ofGetMouseY(), 0);
-    scene.elements.push_back(std::move(imported));
+	  imported->name = ofFilePath::getBaseName(file_path);
+    scene.add(std::move(imported));
   }
+}
+
+StatusReport Application::buildStatusReport() const {
+	StatusReport report;
+	report.tool_name = active_tool->getName();
+	report.tool_hint = active_tool->getUsageHint();
+	report.element_count = scene.count();
+	report.selection_count = scene.getSelection().size();
+	return report;
+}
+
+bool Application::isOverInterface(int x, int y) const {
+	return gui.contains(x, y)
+		|| palette_panel.contains(x, y)
+		|| hierarchy_panel.contains(x, y)
+		|| inspector_panel.contains(x, y);
+}
+
+void Application::layoutSidePanels() {
+	const float column_left = ofGetWidth() - palette_panel.getShape().getWidth() - style::margin;
+	palette_panel.place(glm::vec2(column_left, style::margin));
+
+	const ofRectangle palette_shape = palette_panel.getShape();
+	hierarchy_panel.place(glm::vec2(column_left, palette_shape.getBottom() + style::panel_gap), palette_shape.getWidth());
+
+	const ofRectangle hierarchy_shape = hierarchy_panel.getShape();
+	inspector_panel.place(glm::vec2(column_left, hierarchy_shape.getBottom() + style::panel_gap));
 }
 
 void Application::undo() {
@@ -146,22 +209,8 @@ string Application::askForFilePath() {
 	return result.getPath();
 }
 
-void Application::onCropModeChanged(bool& enabled) {
-  if (enabled) {
-    gui.transform_mode = false;
-    setTool(&crop_tool);
-  }
-  else if (!gui.transform_mode)
-    setTool(&select_tool);
-}
-
-void Application::onTransformModeChanged(bool& enabled) {
-  if (enabled) {
-    gui.crop_mode = false;
-    setTool(&transform_tool);
-  }
-  else if (!gui.crop_mode)
-    setTool(&select_tool);
+void Application::onToolSelected(Tool*& tool) {
+  setTool(tool);
 }
 
 void Application::onImportImageClicked() {
@@ -182,4 +231,14 @@ void Application::onUndoClicked() {
 
 void Application::onRedoClicked() {
 	redo();
+}
+
+void Application::onPaletteFillPicked(const ofColor& color) {
+  gui.fill_color.set(color);
+  for (SceneObject* element : scene.getSelection())
+    element->setFillColor(color);
+}
+
+void Application::onPaletteBackgroundPicked(const ofColor& color) {
+  gui.background_color.set(color);
 }

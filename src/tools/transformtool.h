@@ -12,6 +12,9 @@ class TransformTool : public Tool
 public:
 
   void setup(Scene* scene, Interface* gui, History* history);
+	std::string getName() const override;
+  std::string getUsageHint() const override;
+	CursorType getCursor(int x, int y) const override;
   void activate() override;
   void mousePressed(int x, int y, int button) override;
   void mouseDragged(int x, int y, int button) override;
@@ -53,7 +56,6 @@ private:
   float gizmo_length_2d = 80.0f;
   float gizmo_pick_radius = 8.0f;
 
-  SceneObject * hitTest(int x, int y) const;
   void applyTransform(float dx, float dy);
 
   glm::vec3 axisVector(int axis) const;

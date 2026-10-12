@@ -36,28 +36,33 @@ void Renderer::draw3D(Scene& scene)
 
   drawOrigin();
 
-  for (auto& element : scene.elements) {
-    if (!element->screen_space)
-      element->draw();
-  }
+  drawElements(scene, false);
+  drawSelections(scene, false);
 
-  for (auto& element : scene.elements) {
-    if (!element->screen_space && element->selected)
-      element->drawSelection();
-  }
   ofDisableDepthTest();
   scene.camera.end();
 }
 
 void Renderer::draw2D(const Scene& scene)
 {
-  for (auto& element : scene.elements) {
-    if (element->screen_space) {
-      element->draw();
-      if (element->selected)
-        element->drawSelection();
-    }
-  }
+  drawElements(scene, true);
+  drawSelections(scene, true);
+}
+
+void Renderer::drawElements(const Scene& scene, bool screen_space)
+{
+  scene.forEachVisible([screen_space](SceneObject& object, int) {
+    if (object.screen_space == screen_space)
+      object.draw();
+  });
+}
+
+void Renderer::drawSelections(const Scene& scene, bool screen_space)
+{
+  scene.forEachVisible([screen_space](SceneObject& object, int) {
+    if (object.screen_space == screen_space && object.selected)
+      object.drawSelection();
+  });
 }
 
 void Renderer::drawOrigin() {

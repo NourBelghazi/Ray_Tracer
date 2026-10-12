@@ -1,5 +1,9 @@
 #include "scene/3d/model.h"
 
+std::string Model::getTypeName() const {
+	return "modele 3D";
+}
+
 void Model::customDraw(const ofBaseRenderer * renderer) const{
 	model.draw(OF_MESH_FILL);
 }

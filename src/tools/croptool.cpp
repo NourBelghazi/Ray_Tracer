@@ -7,6 +7,25 @@ void CropTool::setup(Scene* scene, Interface* gui)
   gui->saturation.addListener(this, &CropTool::onSaturationChanged);
 }
 
+std::string CropTool::getName() const
+{
+  return "decoupage";
+}
+
+std::string CropTool::getUsageHint() const
+{
+  return "glisser : copier une zone    ctrl+v : coller    molette : echelle    s + molette : saturation";
+}
+
+CursorType CropTool::getCursor(int x, int y) const
+{
+  if (is_selecting)
+    return isCropSizeValid(x, y) ? CursorType::ResizeDiagonal : CursorType::NotAllowed;
+  if (draw_copied_image)
+    return CursorType::Move;
+  return CursorType::Crosshair;
+}
+
 void CropTool::activate()
 {
   scene->clearSelection();
@@ -111,7 +130,7 @@ void CropTool::pasteImage()
   auto pasted = std::make_unique<Image>(copied_image);
   pasted->setPosition(ofGetMouseX(), ofGetMouseY(), 0);
 
-  scene->elements.push_back(std::move(pasted));
+  scene->add(std::move(pasted));
 }
 
 void CropTool::scaleCopiedImage(float amount)

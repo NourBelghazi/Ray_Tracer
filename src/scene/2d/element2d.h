@@ -8,24 +8,8 @@ public:
 	virtual float getWidth() const = 0;
 	virtual float getHeight() const = 0;
 
-	void drawSelection() const override {
-		ofPushMatrix();
-		ofTranslate(getPosition());
-		ofPushStyle();
-		ofNoFill();
-		ofSetColor(0, 170, 255);
-		ofDrawRectangle(0, 0, getWidth(), getHeight());
-		ofPopStyle();
-		ofPopMatrix();
-	}
-
-	bool isInside(const ofRectangle & area) const override {
-		ofRectangle bounds(getPosition().x, getPosition().y, getWidth(), getHeight());
-		return area.intersects(bounds);
-	}
-
 	bool containsPoint(const glm::vec2 & point) const {
-		glm::vec2 pos(getPosition().x, getPosition().y);
+		glm::vec2 pos(getGlobalPosition().x, getGlobalPosition().y);
 		glm::vec2 local = point - pos;
 
 		float rad = -ofDegToRad(rotation_z);
@@ -35,4 +19,25 @@ public:
 
 		return rotated.x >= 0 && rotated.x <= getWidth() && rotated.y >= 0 && rotated.y <= getHeight();
 	}
+
+  ofRectangle getScreenBounds() const
+  {
+    const glm::vec3 position = getGlobalPosition();
+    return ofRectangle(position.x, position.y, getWidth(), getHeight());
+  }
+
+  void drawSelection() const override
+  {
+    ofPushStyle();
+    ofNoFill();
+    ofSetColor(0, 170, 255);
+    ofDrawRectangle(getScreenBounds());
+    ofPopStyle();
+  }
+
+  bool isInside(const ofRectangle& area) const override
+  {
+    return area.intersects(getScreenBounds());
+  }
 };
+

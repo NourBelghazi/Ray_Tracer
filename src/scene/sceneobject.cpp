@@ -1,0 +1,58 @@
+#include "scene/sceneobject.h"
+
+SceneObject::SceneObject(const SceneObject& other)
+  : ofNode(other),
+    name(other.name),
+    selected(other.selected),
+    visible(other.visible),
+    screen_space(other.screen_space),
+    fill_color(other.fill_color)
+{
+}
+
+void SceneObject::setFillColor(const ofColor& color)
+{
+  fill_color = color;
+}
+
+SceneObject* SceneObject::addChild(std::unique_ptr<SceneObject> child)
+{
+  child->setParent(*this, true);
+  children.push_back(std::move(child));
+  return children.back().get();
+}
+
+std::unique_ptr<SceneObject> SceneObject::detachChild(SceneObject* child)
+{
+  auto found = std::find_if(children.begin(), children.end(),
+    [child](const std::unique_ptr<SceneObject>& candidate) { return candidate.get() == child; });
+
+  if (found == children.end())
+    return nullptr;
+
+  std::unique_ptr<SceneObject> detached = std::move(*found);
+  children.erase(found);
+  detached->clearParent(true);
+  return detached;
+}
+
+void SceneObject::removeSelectedDescendants()
+{
+  children.erase(
+    std::remove_if(children.begin(), children.end(),
+      [](const std::unique_ptr<SceneObject>& child) { return child->selected; }),
+    children.end());
+
+  for (auto& child : children)
+    child->removeSelectedDescendants();
+}
+
+SceneObject* SceneObject::getParentObject() const
+{
+  return dynamic_cast<SceneObject*>(getParent());
+}
+
+const std::vector<std::unique_ptr<SceneObject>>& SceneObject::getChildren() const
+{
+  return children;
+}

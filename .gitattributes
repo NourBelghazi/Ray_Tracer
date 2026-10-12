@@ -1,0 +1,17 @@
+# Normalise les fins de ligne : LF dans le dépôt, natif dans la copie de travail
+* text=auto
+
+*.h     text diff=cpp
+*.cpp   text diff=cpp
+*.glsl  text
+*.md    text
+
+# Fichiers Visual Studio : toujours CRLF
+*.sln     text eol=crlf
+*.vcxproj text eol=crlf
+*.props   text eol=crlf
+
+# Binaires
+*.png binary
+*.jpg binary
+*.ico binary

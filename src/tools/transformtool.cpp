@@ -9,7 +9,26 @@ void TransformTool::setup(Scene* scene, Interface* gui, History* history)
   gui->scale.addListener(this, &TransformTool::onScaleChanged);
 }
 
-void TransformTool::activate()
+std::string TransformTool::getName() const
+{
+	return "transformation";
+}
+
+std::string TransformTool::getUsageHint() const
+{
+	return "glisser : deplacer   r + glisser : rotation   s + glisser : echelle   ctrl+z / ctrl+y : annuler / retablir";
+}
+
+CursorType TransformTool::getCursor(int x, int y) const
+{
+	if (is_transforming)
+		return CursorType::Move;
+	if (gui->translate_mode && hitTestGizmo(x, y) != -1)
+		return CursorType::Hand;
+	return CursorType::Move;
+}
+
+	void TransformTool::activate()
 {
   syncScaleSlider();
 }
@@ -91,9 +110,11 @@ void TransformTool::drawOverlay()
   ofPushStyle();
   ofSetLineWidth(3);
 
+  const std::vector<SceneObject *> selection = scene->getSelection();
+
   scene->camera.begin();
-  for (auto & element : scene->elements) {
-    if (!element->selected || element->screen_space)
+  for (SceneObject* element : selection) {
+    if (element->screen_space)
       continue;
 
     glm::vec3 pos = element->getGlobalPosition();
@@ -104,11 +125,11 @@ void TransformTool::drawOverlay()
   }
   scene->camera.end();
 
-  for (auto & element : scene->elements) {
-    if (!element->selected || !element->screen_space)
+  for (SceneObject* element : selection) {
+    if (!element->screen_space)
       continue;
 
-    glm::vec3 pos = element->getPosition();
+    glm::vec3 pos = element->getGlobalPosition();
     pos.z = 0;
     for (int axis = 0; axis < 2; axis++) {
       ofSetColor(axisColor(axis));
@@ -128,7 +149,6 @@ glm::vec3 TransformTool::axisVector(int axis) const
   return glm::vec3(0, 0, 1);
 }
 
-
 void TransformTool::update() 
 {
 	if (!slider_editing || ofGetMousePressed())
@@ -140,15 +160,18 @@ void TransformTool::update()
 
 void TransformTool::syncScaleSlider()
 {
-  for (auto & element : scene->elements) {
-    if (!element->selected)
-      continue;
+	SceneObject * element = scene->getSingleSelection();
+	if (!element)
+  {
+		const std::vector<SceneObject *> selection = scene->getSelection();
+		if (selection.empty())
+			return;
+		element = selection.front();
+	}
 
     updating_scale_slider = true;
     gui->scale = element->getScale().x;
     updating_scale_slider = false;
-    return;
-  }
 }
 
 void TransformTool::onScaleChanged(float & value)
@@ -161,8 +184,8 @@ void TransformTool::onScaleChanged(float & value)
 	  slider_editing = true;
   }
 
-  for (auto & element : scene->elements) {
-    if (element->selected)
+  for (SceneObject* element : scene->getSelection())
+  {
       element->setScale(value);
   }
 }
@@ -182,7 +205,7 @@ bool TransformTool::getAxisOnScreen(const SceneObject & element, int axis, glm::
     if (axis == 2)
       return false;
 
-    glm::vec3 pos = element.getPosition();
+    glm::vec3 pos = element.getGlobalPosition();
     start = glm::vec2(pos.x, pos.y);
     end = start + glm::vec2(axisVector(axis)) * gizmo_length_2d;
     return true;
@@ -204,10 +227,8 @@ int TransformTool::hitTestGizmo(int x, int y) const
   int best_axis = -1;
   float best_distance = gizmo_pick_radius;
 
-  for (auto & element : scene->elements) {
-    if (!element->selected)
-      continue;
-
+  for (SceneObject* element : scene->getSelection())
+  {
     for (int axis = 0; axis < 3; axis++) {
       glm::vec2 start;
       glm::vec2 end;
@@ -252,10 +273,8 @@ void TransformTool::translateAlongAxis(SceneObject & element, float dx, float dy
 
 void TransformTool::applyTransform(float dx, float dy)
 {
-  for (auto & element : scene->elements) {
-    if (!element->selected)
-      continue;
-
+  for (SceneObject* element : scene->getSelection())
+  {
     switch (transform_mode) {
       case TransformMode::Translate: {
         glm::vec3 pos = element->getPosition();
@@ -292,11 +311,9 @@ void TransformTool::beginHistory()
 	transforming_elements.clear();
 	transform_before.clear();
 
-  for (auto & element : scene->elements) 
+  for (SceneObject* element : scene->getSelection()) 
   {
-		if (!element->selected)
-			continue;
-		transforming_elements.push_back(element.get());
+		transforming_elements.push_back(element);
 		transform_before.push_back(TransformAction::capture(*element));
   }
 }
@@ -320,5 +337,4 @@ void TransformTool::commitHistory()
   if (changed)
 	  history->push(std::make_unique<TransformAction>
       (transforming_elements, transform_before, transform_after));
-
 }

@@ -13,6 +13,7 @@ public:
   bool save(const std::string& path) const;
   void resize(int width, int height);
   void setSaturation(float value);
+  std::string getTypeName() const override;
   void customDraw(const ofBaseRenderer* renderer) const override;
 
   float getWidth() const override;
