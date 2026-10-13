@@ -56,7 +56,7 @@ public:
   SceneObject* add(std::unique_ptr<SceneObject> object, SceneObject* parent = nullptr);
   void deleteSelectedElements();
   std::vector<DeletedEntry> detachSelection();
-  void loadModel(const string& file_path);
+  SceneObject * loadModel(const string & file_path);
   GroupResult groupSelection();
   std::vector<UngroupedEntry> ungroupSelection();
   std::vector<MoveEntry> moveSelection(int offset);

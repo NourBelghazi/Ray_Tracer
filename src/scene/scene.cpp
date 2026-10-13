@@ -223,15 +223,15 @@ void Scene::clearSelection()
   forEach([](SceneObject& object, int) { object.selected = false; });
 }
 
-void Scene::loadModel(const string& file_path)
+SceneObject * Scene::loadModel(const string & file_path)
 {
 	auto model = std::make_unique<Model>();
 	if (!model->model.load(file_path))
-		return;
+		return nullptr;
 
 	model->model.setRotation(0, 180, 0, 0, 1);
 	model->camera = &camera;
 	model->name = ofFilePath::getBaseName(file_path);
 
-  add(std::move(model));
+  return add(std::move(model));
 }

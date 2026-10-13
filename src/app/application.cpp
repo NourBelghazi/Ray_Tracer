@@ -15,7 +15,7 @@ void Application::setup()
   scene.setup();
 
   select_tool.setup(&scene);
-  crop_tool.setup(&scene, &gui);
+  crop_tool.setup(&scene, &gui, &history);
   transform_tool.setup(&scene, &gui, &history);
   edit_tracker.setup(&scene, &gui, &palette, &history);
 
@@ -214,7 +214,8 @@ void Application::importImage() {
 
     imported->setPosition(ofGetMouseX(), ofGetMouseY(), 0);
 	  imported->name = ofFilePath::getBaseName(file_path);
-	  scene.add(std::move(imported));
+	  SceneObject * added = scene.add(std::move(imported));
+	  history.push(std::make_unique<AddAction>(added));
   }
 }
 
@@ -276,7 +277,9 @@ void Application::onImportModelClicked() {
 	if (file_path.empty())
 		return;
 
-  scene.loadModel(file_path);
+  SceneObject * added = scene.loadModel(file_path);
+	if (added)
+		history.push(std::make_unique<AddAction>(added));
 }
 
 void Application::onUndoClicked() {

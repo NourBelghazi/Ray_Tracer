@@ -1,9 +1,11 @@
 #include "tools/croptool.h"
+#include "app/undoredoactions.h"
 
-void CropTool::setup(Scene* scene, Interface* gui)
+void CropTool::setup(Scene * scene, Interface * gui, History * history)
 {
   this->scene = scene;
   this->gui = gui;
+  this->history = history;
   gui->saturation.addListener(this, &CropTool::onSaturationChanged);
 }
 
@@ -130,7 +132,9 @@ void CropTool::pasteImage()
   auto pasted = std::make_unique<Image>(copied_image);
   pasted->setPosition(ofGetMouseX(), ofGetMouseY(), 0);
 
-  scene->add(std::move(pasted));
+  SceneObject * added = scene->add(std::move(pasted));
+  if (history)
+	  history->push(std::make_unique<AddAction>(added));
 }
 
 void CropTool::scaleCopiedImage(float amount)

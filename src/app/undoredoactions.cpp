@@ -152,3 +152,16 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  for (MoveEntry & move : moves)
 		  move.parent->moveChildTo(move.object, move.to);
   }
+
+  AddAction::AddAction(SceneObject * object)
+	  : object(object)
+	  , parent(object->getParentObject()) { }
+
+  void AddAction::undo() {
+	  index = parent->indexOfChild(object);
+	  owned = parent->detachChild(object);
+  }
+
+  void AddAction::redo() {
+	  parent->insertChild(std::move(owned), index);
+  }

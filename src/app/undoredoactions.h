@@ -4,6 +4,7 @@
 // - DeleteAction : suppression d'elements
 // - GroupAction / UngroupAction : grouper / degrouper
 // - OrderAction     : ordre d'affichage
+// - AddAction       : import / coller
 
 #pragma once
 
@@ -120,4 +121,18 @@ public:
 
 private:
 	std::vector<MoveEntry> moves;
+};
+
+class AddAction : public Action {
+public:
+	explicit AddAction(SceneObject * object);
+
+	void undo() override;
+	void redo() override;
+
+private:
+	SceneObject * object;
+	SceneObject * parent;
+	int index = 0;
+	std::unique_ptr<SceneObject> owned;
 };

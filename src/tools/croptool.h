@@ -5,6 +5,7 @@
 #include "scene/scene.h"
 #include "scene/2d/image.h"
 #include "ui/interface.h"
+#include "app/history.h"
 
 class CropTool : public Tool
 {
@@ -13,7 +14,7 @@ public:
   Image copied_image;
   bool draw_copied_image = false;
 
-  void setup(Scene* scene, Interface* gui);
+  void setup(Scene * scene, Interface * gui, History * history);
   std::string getName() const override;
   std::string getUsageHint() const override;
   CursorType getCursor(int x, int y) const override;
@@ -29,6 +30,7 @@ private:
 
   Scene* scene = nullptr;
   Interface* gui = nullptr;
+  History * history = nullptr;
 
   int selection_x = 0;
   int selection_y = 0;
