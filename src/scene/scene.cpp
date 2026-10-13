@@ -62,40 +62,72 @@ void Scene::deleteSelectedElements()
   root.removeSelectedDescendants();
 }
 
-void Scene::groupSelection()
-{
-  const std::vector<SceneObject*> selection = getSelection();
-  if (selection.size() < 2)
-    return;
+std::vector<DeletedEntry> Scene::detachSelection() {
+	std::vector<DeletedEntry> entries;
+	for (SceneObject * object : getSelection()) {
+		SceneObject * parent = object->getParentObject();
+		if (!parent)
+			continue;
 
-  SceneObject* group = add(std::make_unique<Group>());
-  for (SceneObject* object : selection) {
-    object->selected = false;
-    group->addChild(object->getParentObject()->detachChild(object));
-  }
-  group->selected = true;
+		DeletedEntry entry;
+		entry.parent = parent;
+		entry.index = parent->indexOfChild(object);
+		entry.object = object;
+		entry.owned = parent->detachChild(object);
+		entries.push_back(std::move(entry));
+	}
+	return entries;
 }
 
-void Scene::ungroupSelection()
-{
-  for (SceneObject* object : getSelection()) {
-    Group* group = dynamic_cast<Group*>(object);
-    if (!group)
-      continue;
+GroupResult Scene::groupSelection() {
+	GroupResult result;
+	const std::vector<SceneObject *> selection = getSelection();
+	if (selection.size() < 2)
+		return result;
 
-    SceneObject* parent = group->getParentObject();
-    while (!group->getChildren().empty()) {
-      SceneObject* child = group->getChildren().front().get();
-      child->selected = true;
-      parent->addChild(group->detachChild(child));
-    }
-    parent->detachChild(group);
-  }
+	SceneObject * group = add(std::make_unique<Group>());
+	result.group = group;
+
+	for (SceneObject * object : selection) {
+		object->selected = false;
+		SceneObject * parent = object->getParentObject();
+		result.entries.push_back({ object, parent, parent->indexOfChild(object) });
+		group->addChild(parent->detachChild(object));
+	}
+	group->selected = true;
+	return result;
 }
 
-void Scene::moveSelection(int offset)
+std::vector<UngroupedEntry> Scene::ungroupSelection() {
+	std::vector<UngroupedEntry> results;
+
+	for (SceneObject * object : getSelection()) {
+		Group * group = dynamic_cast<Group *>(object);
+		if (!group)
+			continue;
+
+		UngroupedEntry entry;
+		entry.group = group;
+		entry.parent = group->getParentObject();
+		entry.group_index = entry.parent->indexOfChild(group);
+
+		while (!group->getChildren().empty()) {
+			SceneObject * child = group->getChildren().front().get();
+			child->selected = true;
+			entry.children.push_back(child);
+			entry.parent->addChild(group->detachChild(child));
+		}
+
+		entry.owned = entry.parent->detachChild(group);
+		results.push_back(std::move(entry));
+	}
+	return results;
+}
+
+std::vector<MoveEntry> Scene::moveSelection(int offset)
 {
 	std::vector<SceneObject *> selection = getSelection();
+	std::vector<MoveEntry> moves;
 
   if (offset > 0)
 		std::reverse(selection.begin(), selection.end());
@@ -131,9 +163,12 @@ void Scene::moveSelection(int offset)
 	    target = index + offset;
 	  }
 
-    if (target != -1)
+    if (target != -1) {
 		  parent->moveChildTo(object, target);
+		  moves.push_back({ parent, object, index, target });
+	  }
   }
+  return moves;
 }
 
 void Scene::forEach(const Visitor& visit) const

@@ -17,6 +17,7 @@ void Application::setup()
   select_tool.setup(&scene);
   crop_tool.setup(&scene, &gui);
   transform_tool.setup(&scene, &gui, &history);
+  edit_tracker.setup(&scene, &gui, &palette, &history);
 
   ofAddListener(gui.toolbar.tool_selected, this, &Application::onToolSelected);
   gui.import_image_button.addListener(this, &Application::onImportImageClicked);
@@ -51,13 +52,7 @@ void Application::update()
   inspector_panel.inspect(scene.getSingleSelection());
   layoutSidePanels();
 
-  if (commit_requested) {
-	  commitInterfaceEdit();
-	  commit_requested = false;
-  }
-
-  if (!ofGetMousePressed())
-	  takeSnapshot();
+  edit_tracker.update(isOverInterface(x, y));  
 }
 
 void Application::draw()
@@ -141,23 +136,25 @@ void Application::keyReleased(int key) {
   }
 
   if (key == OF_KEY_UP)
-	  scene.moveSelection(+1);
+	  moveSelection(+1);
 
   if (key == OF_KEY_DOWN)
-	  scene.moveSelection(-1);
+	  moveSelection(-1);
 
   if (key == 'i' || key == 'I') {
     importImage();
   }
 
-  if (key == 'g' || key == 'G') {
-    scene.groupSelection();
-	  history.clear();
+    if (key == 'g' || key == 'G') {
+	  GroupResult result = scene.groupSelection();
+	  if (result.group)
+		  history.push(std::make_unique<GroupAction>(result.group, std::move(result.entries)));
   }
 
   if (key == 'u' || key == 'U') {
-	  scene.ungroupSelection();
-	  history.clear();
+	  std::vector<UngroupedEntry> entries = scene.ungroupSelection();
+	  if (!entries.empty())
+		  history.push(std::make_unique<UngroupAction>(std::move(entries)));
   }
 
   inspector_panel.inspect(scene.getSingleSelection());
@@ -173,9 +170,6 @@ void Application::mousePressed(int x, int y, int button) {
 	  return;
   }
 
-  if (isOverInterface(x, y))
-	  interface_edit = true;
-
   if (palette_panel.contains(x, y))
     palette_panel.mousePressed(x, y, button);
   else if (hierarchy_panel.contains(x, y))
@@ -184,12 +178,8 @@ void Application::mousePressed(int x, int y, int button) {
     active_tool->mousePressed(x, y, button);
 }
 
-void Application::mouseReleased(int x, int y, int button) {
-	if (interface_edit)
-  {
-		interface_edit = false;
-		commit_requested = true;
-	}
+void Application::mouseReleased(int x, int y, int button)
+{
   active_tool->mouseReleased(x, y, button);
 }
 
@@ -316,20 +306,23 @@ void Application::onDeleteClicked()
 }
 
 void Application::deleteSelection() {
-
-  if (renaming)
+	if (renaming)
 		finishRename(false);
-	scene.deleteSelectedElements();
+
+	std::vector<DeletedEntry> entries = scene.detachSelection();
+	if (entries.empty())
+		return;
+
 	crop_tool.draw_copied_image = false;
-	history.clear();
+	history.push(std::make_unique<DeleteAction>(std::move(entries)));
 }
 
 void Application::onMoveUpClicked() {
-	scene.moveSelection(+1);
+	moveSelection(+1);
 }
 
 void Application::onMoveDownClicked() {
-	scene.moveSelection(-1);
+	moveSelection(-1);
 }
 
 void Application::onRenameClicked() {
@@ -348,17 +341,7 @@ void Application::renameSelection() {
 
 void Application::finishRename(bool apply) {
 	if (apply && rename_target && !rename_buffer.empty())
-  {
-		TransformState before = TransformAction::capture(*rename_target);
-		rename_target->name = rename_buffer;
-	  TransformState after = TransformAction::capture(*rename_target);
-
-    if (!TransformAction::isSame(before, after))
-		  history.push(std::make_unique<TransformAction>(
-			  std::vector<SceneObject *> { rename_target },
-			  std::vector<TransformState> { before },
-			  std::vector<TransformState> { after }));
-  }
+		edit_tracker.rename(*rename_target, rename_buffer);
 
 	renaming = false;
 	rename_target = nullptr;
@@ -390,34 +373,9 @@ void Application::drawRenameBox() const {
 	style::drawTextLines({ "Entree : valider    esc : annuler" }, x + style::padding, y + 62, style::hint_text);
 }
 
-void Application::takeSnapshot() {
-	snapshot_elements.clear();
-	snapshot_states.clear();
-	scene.forEach([this](SceneObject & object, int) {
-		snapshot_elements.push_back(&object);
-		snapshot_states.push_back(TransformAction::capture(object));
-	});
-	snapshot_version = history.getVersion();
-}
-
-void Application::commitInterfaceEdit() {
-
-	if (history.getVersion() != snapshot_version)
-		return;
-
-	std::vector<SceneObject *> changed;
-	std::vector<TransformState> before;
-	std::vector<TransformState> after;
-
-	for (size_t i = 0; i < snapshot_elements.size(); i++) {
-		TransformState now = TransformAction::capture(*snapshot_elements[i]);
-		if (!TransformAction::isSame(now, snapshot_states[i])) {
-			changed.push_back(snapshot_elements[i]);
-			before.push_back(snapshot_states[i]);
-			after.push_back(now);
-		}
-	}
-
-	if (!changed.empty())
-		history.push(std::make_unique<TransformAction>(changed, before, after));
+void Application::moveSelection(int offset)
+{
+	std::vector<MoveEntry> moves = scene.moveSelection(offset);
+	if (!moves.empty())
+		history.push(std::make_unique<OrderAction>(std::move(moves)));
 }

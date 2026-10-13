@@ -27,6 +27,8 @@ public:
   std::unique_ptr<SceneObject> detachChild(SceneObject* child);
 
   void moveChildTo(SceneObject * child, int new_index);
+  void insertChild(std::unique_ptr<SceneObject> child, int index);
+  int indexOfChild(const SceneObject * child) const;
   void removeSelectedDescendants();
 
   SceneObject* getParentObject() const;

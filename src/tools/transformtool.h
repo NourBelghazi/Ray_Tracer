@@ -4,7 +4,7 @@
 #include "tools/tool.h"
 #include "scene/scene.h"
 #include "ui/interface.h"
-#include "app/transformaction.h"
+#include "app/undoredoactions.h"
 #include "app/history.h"
 
 class TransformTool : public Tool

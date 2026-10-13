@@ -16,13 +16,15 @@
 #include "tools/croptool.h"
 #include "tools/transformtool.h"
 #include "app/history.h"
-#include "app/transformaction.h"
+#include "app/undoredoactions.h"
+#include "app/edittracker.h"
 
 class Application : public ofBaseApp
 {
 public:
 
   History history;
+	EditTracker edit_tracker;
   Scene scene;
   Renderer renderer;
   Interface gui;
@@ -65,14 +67,8 @@ private:
   void renameSelection();
   void finishRename(bool apply);
   void drawRenameBox() const;
-  void takeSnapshot();
-  void commitInterfaceEdit();
+  void moveSelection(int offset);
 
-  std::vector<SceneObject *> snapshot_elements;
-  std::vector<TransformState> snapshot_states;
-  int snapshot_version = 0;
-  bool interface_edit = false;
-  bool commit_requested = false;
   bool renaming = false;
   std::string rename_buffer;
   SceneObject * rename_target = nullptr;

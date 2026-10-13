@@ -56,6 +56,19 @@ void SceneObject::moveChildTo(SceneObject * child, int new_index)
   children.insert(children.begin() + new_index, std::move(moving));
 }
 
+void SceneObject::insertChild(std::unique_ptr<SceneObject> child, int index) {
+	child->setParent(*this, true);
+	index = std::max(0, std::min(index, static_cast<int>(children.size())));
+	children.insert(children.begin() + index, std::move(child));
+}
+
+int SceneObject::indexOfChild(const SceneObject * child) const {
+	for (size_t i = 0; i < children.size(); i++)
+		if (children[i].get() == child)
+			return static_cast<int>(i);
+	return -1;
+}
+
 void SceneObject::removeSelectedDescendants()
 {
   children.erase(

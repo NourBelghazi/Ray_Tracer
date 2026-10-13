@@ -151,6 +151,9 @@ glm::vec3 TransformTool::axisVector(int axis) const
 
 void TransformTool::update() 
 {
+	if (!slider_editing && !is_transforming)
+		syncScaleSlider();
+
 	if (!slider_editing || ofGetMousePressed())
 		return;
 
