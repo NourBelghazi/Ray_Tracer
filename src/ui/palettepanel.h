@@ -27,7 +27,7 @@ private:
   const std::vector<std::string> usage_hints = {
     "clic : remplissage",
     "clic droit : fond",
-    "maj + clic : retirer" };
+    "shift + clic : retirer" };
 
   Palette* palette = nullptr;
   ofParameter<ofColor> current_color;

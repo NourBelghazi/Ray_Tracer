@@ -21,10 +21,16 @@ public:
   virtual void drawSelection() const = 0;
   virtual bool isInside(const ofRectangle& area) const = 0;
   virtual void setFillColor(const ofColor& color);
+  const ofColor & getFillColor() const;
 
   SceneObject* addChild(std::unique_ptr<SceneObject> child);
   std::unique_ptr<SceneObject> detachChild(SceneObject* child);
+
+  void moveChildTo(SceneObject * child, int new_index);
+  void insertChild(std::unique_ptr<SceneObject> child, int index);
+  int indexOfChild(const SceneObject * child) const;
   void removeSelectedDescendants();
+  void setParentKeepGlobal(ofNode & new_parent);
 
   SceneObject* getParentObject() const;
   const std::vector<std::unique_ptr<SceneObject>>& getChildren() const;

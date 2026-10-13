@@ -97,9 +97,6 @@ void TransformTool::mouseReleased(int x, int y, int button)
 
   is_transforming = false;
   active_axis = -1;
-
-  if (transform_mode == TransformMode::Scale)
-    syncScaleSlider();
 }
 
 void TransformTool::drawOverlay()
@@ -149,13 +146,10 @@ glm::vec3 TransformTool::axisVector(int axis) const
   return glm::vec3(0, 0, 1);
 }
 
-void TransformTool::update() 
+void TransformTool::update()
 {
-	if (!slider_editing || ofGetMousePressed())
-		return;
-
-	commitHistory();
-	slider_editing = false;
+	if (!is_transforming)
+		syncScaleSlider();
 }
 
 void TransformTool::syncScaleSlider()
@@ -171,23 +165,20 @@ void TransformTool::syncScaleSlider()
 
     updating_scale_slider = true;
     gui->scale = element->getScale().x;
+	  last_scale_value = gui->scale;
     updating_scale_slider = false;
 }
 
 void TransformTool::onScaleChanged(float & value)
 {
-  if (updating_scale_slider)
-    return;
+	if (updating_scale_slider || last_scale_value <= 0)
+		return;
 
-  if (!slider_editing) {
-	  beginHistory();
-	  slider_editing = true;
-  }
+	float factor = value / last_scale_value;
+	for (SceneObject * element : scene->getSelection())
+		element->setScale(element->getScale() * factor);
 
-  for (SceneObject* element : scene->getSelection())
-  {
-      element->setScale(value);
-  }
+	last_scale_value = value;
 }
 
 ofColor TransformTool::axisColor(int axis) const

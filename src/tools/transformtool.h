@@ -4,7 +4,7 @@
 #include "tools/tool.h"
 #include "scene/scene.h"
 #include "ui/interface.h"
-#include "app/transformaction.h"
+#include "app/undoredoactions.h"
 #include "app/history.h"
 
 class TransformTool : public Tool
@@ -39,7 +39,7 @@ private:
   std::vector<TransformState> transform_before;
 
   bool is_transforming = false;
-  bool slider_editing = false;
+  float last_scale_value = 1.0f;
   int last_mouse_x = 0;
   int last_mouse_y = 0;
   TransformMode transform_mode = TransformMode::Translate;

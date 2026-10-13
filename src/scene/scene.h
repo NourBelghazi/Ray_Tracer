@@ -4,6 +4,39 @@
 #include "scene/sceneobject.h"
 #include "scene/group.h"
 
+struct DeletedEntry {
+	SceneObject * parent = nullptr; 
+	int index = 0; 
+	SceneObject * object = nullptr; 
+	std::unique_ptr<SceneObject> owned; 
+};
+
+struct MoveEntry {
+	SceneObject * parent = nullptr;
+	SceneObject * object = nullptr;
+	int from = 0; 
+	int to = 0; 
+};
+
+struct GroupedEntry {
+	SceneObject * object = nullptr;
+	SceneObject * old_parent = nullptr;
+	int old_index = 0;
+};
+
+struct GroupResult {
+	SceneObject * group = nullptr; 
+	std::vector<GroupedEntry> entries;
+};
+
+struct UngroupedEntry {
+	SceneObject * group = nullptr;
+	SceneObject * parent = nullptr; 
+	int group_index = 0; 
+	std::unique_ptr<SceneObject> owned; 
+	std::vector<SceneObject *> children; 
+};
+
 class Scene
 {
 public:
@@ -22,10 +55,11 @@ public:
 
   SceneObject* add(std::unique_ptr<SceneObject> object, SceneObject* parent = nullptr);
   void deleteSelectedElements();
-  void loadModel(const string& file_path);
-  void groupSelection();
-  void ungroupSelection();
-
+  std::vector<DeletedEntry> detachSelection();
+  SceneObject * loadModel(const string & file_path);
+  GroupResult groupSelection();
+  std::vector<UngroupedEntry> ungroupSelection();
+  std::vector<MoveEntry> moveSelection(int offset);
   void forEach(const Visitor& visit) const;
   void forEachVisible(const Visitor& visit) const;
   size_t count() const;

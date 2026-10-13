@@ -20,6 +20,10 @@ public:
   ofxButton import_model_button;
   ofxButton undo_button;
   ofxButton redo_button;
+  ofxButton delete_button;
+  ofxButton move_up_button;
+  ofxButton move_down_button;
+  ofxButton rename_button;
 
   ToolBar toolbar;
   ofxFloatSlider stroke_width;

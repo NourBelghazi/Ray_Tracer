@@ -5,6 +5,7 @@ void Application::setup()
 {
 
   ofSetWindowTitle("Ray_Tracer");
+	ofSetEscapeQuitsApp(false);
 
   ofLog() << "<app::setup>";
 
@@ -14,14 +15,19 @@ void Application::setup()
   scene.setup();
 
   select_tool.setup(&scene);
-  crop_tool.setup(&scene, &gui);
+  crop_tool.setup(&scene, &gui, &history);
   transform_tool.setup(&scene, &gui, &history);
+  edit_tracker.setup(&scene, &gui, &palette, &history);
 
   ofAddListener(gui.toolbar.tool_selected, this, &Application::onToolSelected);
   gui.import_image_button.addListener(this, &Application::onImportImageClicked);
   gui.import_model_button.addListener(this, &Application::onImportModelClicked);
   gui.undo_button.addListener(this, &Application::onUndoClicked);
   gui.redo_button.addListener(this, &Application::onRedoClicked);
+  gui.delete_button.addListener(this, &Application::onDeleteClicked);
+  gui.move_up_button.addListener(this, &Application::onMoveUpClicked);
+  gui.move_down_button.addListener(this, &Application::onMoveDownClicked);
+  gui.rename_button.addListener(this, &Application::onRenameClicked);
 
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
@@ -45,6 +51,8 @@ void Application::update()
 
   inspector_panel.inspect(scene.getSingleSelection());
   layoutSidePanels();
+
+  edit_tracker.update(isOverInterface(x, y));  
 }
 
 void Application::draw()
@@ -57,6 +65,8 @@ void Application::draw()
   palette_panel.draw();
   hierarchy_panel.draw();
   inspector_panel.draw();
+  if (renaming)
+	  drawRenameBox();
 }
 
 void Application::exit()
@@ -78,7 +88,21 @@ void Application::setTool(Tool* tool)
 }
 
 void Application::keyPressed(int key) 
-{ 
+{
+	if (renaming) {
+		keys_typed_while_renaming.insert(key);
+		if (key == OF_KEY_RETURN)
+			finishRename(true);
+		else if (key == OF_KEY_ESC)
+			finishRename(false);
+		else if (key == OF_KEY_BACKSPACE) {
+			if (!rename_buffer.empty())
+				rename_buffer.pop_back();
+		} else if (key >= 32 && key <= 126)
+			rename_buffer += static_cast<char>(key);
+		return;
+	}
+
   bool ctrl = ofGetKeyPressed(OF_KEY_LEFT_CONTROL) || ofGetKeyPressed(OF_KEY_RIGHT_CONTROL);
 	if (!ctrl)
 		return;
@@ -102,27 +126,36 @@ void Application::keyPressed(int key)
 
 void Application::keyReleased(int key) {
 
+	if (renaming || keys_typed_while_renaming.erase(key))
+		return;
+
   if (key == ' ')
     renderer.imageExport("render", "png");
 
-  if (key == OF_KEY_BACKSPACE) {
-    scene.deleteSelectedElements();
-    crop_tool.draw_copied_image = false;
-	  history.clear();
+  if (key == OF_KEY_BACKSPACE || key == OF_KEY_DEL) {
+	  deleteSelection();
   }
+
+  if (key == OF_KEY_UP)
+	  moveSelection(+1);
+
+  if (key == OF_KEY_DOWN)
+	  moveSelection(-1);
 
   if (key == 'i' || key == 'I') {
     importImage();
   }
 
-  if (key == 'g' || key == 'G') {
-    scene.groupSelection();
-	  history.clear();
+    if (key == 'g' || key == 'G') {
+	  GroupResult result = scene.groupSelection();
+	  if (result.group)
+		  history.push(std::make_unique<GroupAction>(result.group, std::move(result.entries)));
   }
 
   if (key == 'u' || key == 'U') {
-	  scene.ungroupSelection();
-	  history.clear();
+	  std::vector<UngroupedEntry> entries = scene.ungroupSelection();
+	  if (!entries.empty())
+		  history.push(std::make_unique<UngroupAction>(std::move(entries)));
   }
 
   inspector_panel.inspect(scene.getSingleSelection());
@@ -131,6 +164,13 @@ void Application::keyReleased(int key) {
 }
 
 void Application::mousePressed(int x, int y, int button) {
+
+  if (renaming)
+  {
+		finishRename(true);
+	  return;
+  }
+
   if (palette_panel.contains(x, y))
     palette_panel.mousePressed(x, y, button);
   else if (hierarchy_panel.contains(x, y))
@@ -139,7 +179,8 @@ void Application::mousePressed(int x, int y, int button) {
     active_tool->mousePressed(x, y, button);
 }
 
-void Application::mouseReleased(int x, int y, int button) {
+void Application::mouseReleased(int x, int y, int button)
+{
   active_tool->mouseReleased(x, y, button);
 }
 
@@ -158,10 +199,24 @@ void Application::importImage() {
 
   auto imported = std::make_unique<Image>();
   if (imported->load(file_path)) {
-    imported->resize(scene.image_width, scene.image_height);
+	  const float max_pixels = 1024.0f;
+	  float largest = std::max(imported->getWidth(), imported->getHeight());
+    if (largest > max_pixels)
+    {
+      const float factor = max_pixels / largest;
+      imported->resize(
+			  static_cast<int>(imported->getWidth() * factor),
+        static_cast<int>(imported->getHeight() * factor));
+	  }
+		const float display_size = std::max(scene.image_width, scene.image_height);
+		largest = std::max(imported->getWidth(), imported->getHeight());
+		if (largest > display_size)
+			imported->setScale(display_size / largest);
+
     imported->setPosition(ofGetMouseX(), ofGetMouseY(), 0);
 	  imported->name = ofFilePath::getBaseName(file_path);
-    scene.add(std::move(imported));
+	  SceneObject * added = scene.add(std::move(imported));
+	  history.push(std::make_unique<AddAction>(added));
   }
 }
 
@@ -223,7 +278,9 @@ void Application::onImportModelClicked() {
 	if (file_path.empty())
 		return;
 
-  scene.loadModel(file_path);
+  SceneObject * added = scene.loadModel(file_path);
+	if (added)
+		history.push(std::make_unique<AddAction>(added));
 }
 
 void Application::onUndoClicked() {
@@ -245,4 +302,84 @@ void Application::onPaletteBackgroundPicked(const ofColor& color) {
 void Application::onFillColorChanged(ofColor & color) {
 	for (SceneObject * element : scene.getSelection())
 		element->setFillColor(color);
+}
+
+void Application::onDeleteClicked()
+{
+	deleteSelection();
+}
+
+void Application::deleteSelection() {
+	if (renaming)
+		finishRename(false);
+
+	std::vector<DeletedEntry> entries = scene.detachSelection();
+	if (entries.empty())
+		return;
+
+	crop_tool.draw_copied_image = false;
+	history.push(std::make_unique<DeleteAction>(std::move(entries)));
+}
+
+void Application::onMoveUpClicked() {
+	moveSelection(+1);
+}
+
+void Application::onMoveDownClicked() {
+	moveSelection(-1);
+}
+
+void Application::onRenameClicked() {
+	renameSelection();
+}
+
+void Application::renameSelection() {
+	SceneObject * target = scene.getSingleSelection();
+	if (!target)
+		return;
+
+  rename_target = target;
+	rename_buffer = target->name;
+  renaming = true;
+}
+
+void Application::finishRename(bool apply) {
+	if (apply && rename_target && !rename_buffer.empty())
+		edit_tracker.rename(*rename_target, rename_buffer);
+
+	renaming = false;
+	rename_target = nullptr;
+}
+
+void Application::drawRenameBox() const {
+	const float width = 360.0f;
+	const float height = 90.0f;
+	const float x = (ofGetWidth() - width) / 2.0f;
+	const float y = (ofGetHeight() - height) / 2.0f;
+
+	ofPushStyle();
+	ofFill();
+	ofSetColor(0, 0, 0, 120); 
+	ofDrawRectangle(0, 0, ofGetWidth(), ofGetHeight());
+	ofSetColor(style::panel_background);
+	ofDrawRectangle(x, y, width, height);
+	ofSetColor(style::header_background);
+	ofDrawRectangle(x, y, width, 22);
+	ofNoFill();
+	ofSetColor(style::selection_highlight);
+	ofDrawRectangle(x, y, width, height);
+	ofPopStyle();
+
+	const bool cursor_on = (ofGetElapsedTimeMillis() / 500) % 2 == 0;
+
+	style::drawTextLines({ "Renommer" }, x + style::padding, y + 4, style::text);
+	style::drawTextLines({ rename_buffer + (cursor_on ? "|" : "") }, x + style::padding, y + 34, style::text);
+	style::drawTextLines({ "Entree : valider    esc : annuler" }, x + style::padding, y + 62, style::hint_text);
+}
+
+void Application::moveSelection(int offset)
+{
+	std::vector<MoveEntry> moves = scene.moveSelection(offset);
+	if (!moves.empty())
+		history.push(std::make_unique<OrderAction>(std::move(moves)));
 }

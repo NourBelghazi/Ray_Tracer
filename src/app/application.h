@@ -1,4 +1,3 @@
-// IFT3100A26_Triptyque/application.h
 // Classe principale de l'application.
 
 #pragma once
@@ -17,12 +16,16 @@
 #include "tools/croptool.h"
 #include "tools/transformtool.h"
 #include "app/history.h"
+#include "app/undoredoactions.h"
+#include "app/edittracker.h"
+#include <set>
 
 class Application : public ofBaseApp
 {
 public:
 
   History history;
+	EditTracker edit_tracker;
   Scene scene;
   Renderer renderer;
   Interface gui;
@@ -57,6 +60,20 @@ private:
   void onImportModelClicked();
   void onUndoClicked();
   void onRedoClicked();
+  void onDeleteClicked();
+  void deleteSelection();
+  void onMoveUpClicked();
+  void onMoveDownClicked();
+  void onRenameClicked();
+  void renameSelection();
+  void finishRename(bool apply);
+  void drawRenameBox() const;
+  void moveSelection(int offset);
+
+  bool renaming = false;
+  std::string rename_buffer;
+  std::set<int> keys_typed_while_renaming;
+  SceneObject * rename_target = nullptr;
   void undo();
   void redo();
   string askForFilePath();

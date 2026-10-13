@@ -14,6 +14,7 @@ public:
   ofShader shader;
 
   bool filter;
+  bool show_origin = false;
 
   void setup();
   void draw(Scene& scene);
