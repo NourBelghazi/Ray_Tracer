@@ -9,6 +9,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   import_model_button.setup("Importer un modele 3D");
   undo_button.setup("Annuler");
   redo_button.setup("Retablir");
+  delete_button.setup("Supprimer");
   saturation.setup("saturation", 1.0f, 0.0f, 2.0f);
   stroke_width.setup("epaisseur contour", 2.0f, 0.5f, 20.0f);
   hsb_mode.setup("mode HSB", false);
@@ -78,6 +79,7 @@ void Interface::rebuildPanel()
   }
   panel.add(&undo_button);
   panel.add(&redo_button);
+  panel.add(&delete_button);
   panel.add(&import_image_button);
   panel.add(&import_model_button);
   panel.add(&stroke_width);

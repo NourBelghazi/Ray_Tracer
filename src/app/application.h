@@ -57,6 +57,8 @@ private:
   void onImportModelClicked();
   void onUndoClicked();
   void onRedoClicked();
+  void onDeleteClicked();
+  void deleteSelection();
   void undo();
   void redo();
   string askForFilePath();

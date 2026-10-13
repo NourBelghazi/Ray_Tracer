@@ -22,6 +22,7 @@ void Application::setup()
   gui.import_model_button.addListener(this, &Application::onImportModelClicked);
   gui.undo_button.addListener(this, &Application::onUndoClicked);
   gui.redo_button.addListener(this, &Application::onRedoClicked);
+  gui.delete_button.addListener(this, &Application::onDeleteClicked);
 
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
@@ -105,10 +106,8 @@ void Application::keyReleased(int key) {
   if (key == ' ')
     renderer.imageExport("render", "png");
 
-  if (key == OF_KEY_BACKSPACE) {
-    scene.deleteSelectedElements();
-    crop_tool.draw_copied_image = false;
-	  history.clear();
+  if (key == OF_KEY_BACKSPACE || key == OF_KEY_DEL) {
+	  deleteSelection();
   }
 
   if (key == 'i' || key == 'I') {
@@ -258,4 +257,15 @@ void Application::onPaletteBackgroundPicked(const ofColor& color) {
 void Application::onFillColorChanged(ofColor & color) {
 	for (SceneObject * element : scene.getSelection())
 		element->setFillColor(color);
+}
+
+void Application::onDeleteClicked()
+{
+	deleteSelection();
+}
+
+void Application::deleteSelection() {
+	scene.deleteSelectedElements();
+	crop_tool.draw_copied_image = false;
+	history.clear();
 }
