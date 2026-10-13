@@ -1,6 +1,7 @@
 #include "scene/scene.h"
 #include "scene/2d/image.h"
 #include "scene/3d/model.h"
+#include "scene/2d/element2d.h"
 
 namespace
 {
@@ -89,6 +90,49 @@ void Scene::ungroupSelection()
       parent->addChild(group->detachChild(child));
     }
     parent->detachChild(group);
+  }
+}
+
+void Scene::moveSelection(int offset)
+{
+	std::vector<SceneObject *> selection = getSelection();
+
+  if (offset > 0)
+		std::reverse(selection.begin(), selection.end());
+
+  for (SceneObject * object : selection)
+  {
+	  SceneObject * parent = object->getParentObject();
+	  if (!parent)
+		  continue;
+
+    const auto & siblings = parent->getChildren();
+	  int index = 0;
+	  while (siblings[index].get() != object)
+		  index++;
+
+    int target = -1;
+	  Element2D * element = dynamic_cast<Element2D *>(object);
+
+    if (element)
+    {
+		  const ofRectangle bounds = element->getScreenBounds();
+		  for (int i = index + offset; i >= 0 && i < static_cast<int>(siblings.size()); i += offset)
+      {
+			  if (siblings[i]->visible && siblings[i]->isInside(bounds))
+        {
+				  target = i;
+				  break;
+			  }
+      }
+	  }
+    else
+    {
+	    target = index + offset;
+	  }
+
+    if (target != -1)
+		  parent->moveChildTo(object, target);
   }
 }
 

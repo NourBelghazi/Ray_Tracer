@@ -36,6 +36,21 @@ std::unique_ptr<SceneObject> SceneObject::detachChild(SceneObject* child)
   return detached;
 }
 
+void SceneObject::moveChildTo(SceneObject * child, int new_index)
+{
+	auto found = std::find_if(children.begin(), children.end(),
+		[child](const std::unique_ptr<SceneObject> & candidate) { return candidate.get() == child; });
+
+  if (found == children.end())
+		return;
+  if (new_index < 0 || new_index >= static_cast<int>(children.size()))
+	  return;
+
+  std::unique_ptr<SceneObject> moving = std::move(*found);
+  children.erase(found);
+  children.insert(children.begin() + new_index, std::move(moving));
+}
+
 void SceneObject::removeSelectedDescendants()
 {
   children.erase(
