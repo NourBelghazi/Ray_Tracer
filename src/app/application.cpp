@@ -90,6 +90,7 @@ void Application::setTool(Tool* tool)
 void Application::keyPressed(int key) 
 {
 	if (renaming) {
+		keys_typed_while_renaming.insert(key);
 		if (key == OF_KEY_RETURN)
 			finishRename(true);
 		else if (key == OF_KEY_ESC)
@@ -125,7 +126,7 @@ void Application::keyPressed(int key)
 
 void Application::keyReleased(int key) {
 
-  if (renaming)
+	if (renaming || keys_typed_while_renaming.erase(key))
 		return;
 
   if (key == ' ')

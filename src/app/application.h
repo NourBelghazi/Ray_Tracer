@@ -18,6 +18,7 @@
 #include "app/history.h"
 #include "app/undoredoactions.h"
 #include "app/edittracker.h"
+#include <set>
 
 class Application : public ofBaseApp
 {
@@ -71,6 +72,7 @@ private:
 
   bool renaming = false;
   std::string rename_buffer;
+  std::set<int> keys_typed_while_renaming;
   SceneObject * rename_target = nullptr;
   void undo();
   void redo();
