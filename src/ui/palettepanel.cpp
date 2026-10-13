@@ -66,7 +66,11 @@ void PalettePanel::mousePressed(int x, int y, int button)
   if (!index)
     return;
 
-  if (ofGetKeyPressed(OF_KEY_SHIFT)) {
+  const bool shift = ofGetKeyPressed(OF_KEY_SHIFT)
+	  || ofGetKeyPressed(OF_KEY_LEFT_SHIFT)
+	  || ofGetKeyPressed(OF_KEY_RIGHT_SHIFT);
+
+  if (shift){
     palette->removeAt(*index);
     return;
   }
