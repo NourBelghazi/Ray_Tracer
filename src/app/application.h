@@ -59,6 +59,16 @@ private:
   void onRedoClicked();
   void onDeleteClicked();
   void deleteSelection();
+  void onMoveUpClicked();
+  void onMoveDownClicked();
+  void onRenameClicked();
+  void renameSelection();
+  void finishRename(bool apply);
+  void drawRenameBox() const;
+
+  bool renaming = false;
+  std::string rename_buffer;
+  SceneObject * rename_target = nullptr;
   void undo();
   void redo();
   string askForFilePath();

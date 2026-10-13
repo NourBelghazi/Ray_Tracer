@@ -5,6 +5,7 @@ void Application::setup()
 {
 
   ofSetWindowTitle("Ray_Tracer");
+	ofSetEscapeQuitsApp(false);
 
   ofLog() << "<app::setup>";
 
@@ -23,6 +24,9 @@ void Application::setup()
   gui.undo_button.addListener(this, &Application::onUndoClicked);
   gui.redo_button.addListener(this, &Application::onRedoClicked);
   gui.delete_button.addListener(this, &Application::onDeleteClicked);
+  gui.move_up_button.addListener(this, &Application::onMoveUpClicked);
+  gui.move_down_button.addListener(this, &Application::onMoveDownClicked);
+  gui.rename_button.addListener(this, &Application::onRenameClicked);
 
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
@@ -58,6 +62,8 @@ void Application::draw()
   palette_panel.draw();
   hierarchy_panel.draw();
   inspector_panel.draw();
+  if (renaming)
+	  drawRenameBox();
 }
 
 void Application::exit()
@@ -79,7 +85,20 @@ void Application::setTool(Tool* tool)
 }
 
 void Application::keyPressed(int key) 
-{ 
+{
+	if (renaming) {
+		if (key == OF_KEY_RETURN)
+			finishRename(true);
+		else if (key == OF_KEY_ESC)
+			finishRename(false);
+		else if (key == OF_KEY_BACKSPACE) {
+			if (!rename_buffer.empty())
+				rename_buffer.pop_back();
+		} else if (key >= 32 && key <= 126)
+			rename_buffer += static_cast<char>(key);
+		return;
+	}
+
   bool ctrl = ofGetKeyPressed(OF_KEY_LEFT_CONTROL) || ofGetKeyPressed(OF_KEY_RIGHT_CONTROL);
 	if (!ctrl)
 		return;
@@ -103,12 +122,21 @@ void Application::keyPressed(int key)
 
 void Application::keyReleased(int key) {
 
+  if (renaming)
+		return;
+
   if (key == ' ')
     renderer.imageExport("render", "png");
 
   if (key == OF_KEY_BACKSPACE || key == OF_KEY_DEL) {
 	  deleteSelection();
   }
+
+  if (key == OF_KEY_UP)
+	  scene.moveSelection(+1);
+
+  if (key == OF_KEY_DOWN)
+	  scene.moveSelection(-1);
 
   if (key == 'i' || key == 'I') {
     importImage();
@@ -130,6 +158,13 @@ void Application::keyReleased(int key) {
 }
 
 void Application::mousePressed(int x, int y, int button) {
+
+  if (renaming)
+  {
+		finishRename(true);
+	  return;
+  }
+
   if (palette_panel.contains(x, y))
     palette_panel.mousePressed(x, y, button);
   else if (hierarchy_panel.contains(x, y))
@@ -265,7 +300,66 @@ void Application::onDeleteClicked()
 }
 
 void Application::deleteSelection() {
+
+  if (renaming)
+		finishRename(false);
 	scene.deleteSelectedElements();
 	crop_tool.draw_copied_image = false;
 	history.clear();
+}
+
+void Application::onMoveUpClicked() {
+	scene.moveSelection(+1);
+}
+
+void Application::onMoveDownClicked() {
+	scene.moveSelection(-1);
+}
+
+void Application::onRenameClicked() {
+	renameSelection();
+}
+
+void Application::renameSelection() {
+	SceneObject * target = scene.getSingleSelection();
+	if (!target)
+		return;
+
+  rename_target = target;
+	rename_buffer = target->name;
+  renaming = true;
+}
+
+void Application::finishRename(bool apply) {
+	if (apply && rename_target && !rename_buffer.empty())
+		rename_target->name = rename_buffer;
+
+	renaming = false;
+	rename_target = nullptr;
+}
+
+void Application::drawRenameBox() const {
+	const float width = 360.0f;
+	const float height = 90.0f;
+	const float x = (ofGetWidth() - width) / 2.0f;
+	const float y = (ofGetHeight() - height) / 2.0f;
+
+	ofPushStyle();
+	ofFill();
+	ofSetColor(0, 0, 0, 120); 
+	ofDrawRectangle(0, 0, ofGetWidth(), ofGetHeight());
+	ofSetColor(style::panel_background);
+	ofDrawRectangle(x, y, width, height);
+	ofSetColor(style::header_background);
+	ofDrawRectangle(x, y, width, 22);
+	ofNoFill();
+	ofSetColor(style::selection_highlight);
+	ofDrawRectangle(x, y, width, height);
+	ofPopStyle();
+
+	const bool cursor_on = (ofGetElapsedTimeMillis() / 500) % 2 == 0;
+
+	style::drawTextLines({ "Renommer" }, x + style::padding, y + 4, style::text);
+	style::drawTextLines({ rename_buffer + (cursor_on ? "|" : "") }, x + style::padding, y + 34, style::text);
+	style::drawTextLines({ "Entree : valider    esc : annuler" }, x + style::padding, y + 62, style::hint_text);
 }
