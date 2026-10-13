@@ -34,7 +34,8 @@ void Renderer::draw3D(Scene& scene)
   scene.camera.begin();
   ofEnableDepthTest();
 
-  drawOrigin();
+  if (show_origin)
+    drawOrigin();
 
   drawElements(scene, false);
   drawSelections(scene, false);
