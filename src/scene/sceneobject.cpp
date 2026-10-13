@@ -22,8 +22,8 @@ const ofColor & SceneObject::getFillColor() const
 
 SceneObject* SceneObject::addChild(std::unique_ptr<SceneObject> child)
 {
-  child->setParent(*this, true);
-  children.push_back(std::move(child));
+	child->setParentKeepGlobal(*this);
+	children.push_back(std::move(child));
   return children.back().get();
 }
 
@@ -57,7 +57,7 @@ void SceneObject::moveChildTo(SceneObject * child, int new_index)
 }
 
 void SceneObject::insertChild(std::unique_ptr<SceneObject> child, int index) {
-	child->setParent(*this, true);
+	child->setParentKeepGlobal(*this);
 	index = std::max(0, std::min(index, static_cast<int>(children.size())));
 	children.insert(children.begin() + index, std::move(child));
 }
@@ -88,4 +88,24 @@ SceneObject* SceneObject::getParentObject() const
 const std::vector<std::unique_ptr<SceneObject>>& SceneObject::getChildren() const
 {
   return children;
+}
+
+void SceneObject::setParentKeepGlobal(ofNode & new_parent) {
+	glm::mat4 global = getGlobalTransformMatrix();
+	setParent(new_parent, false);
+	glm::mat4 local = glm::inverse(new_parent.getGlobalTransformMatrix()) * global;
+
+	glm::vec3 new_position = glm::vec3(local[3]);
+
+	glm::vec3 new_scale(glm::length(glm::vec3(local[0])),
+		glm::length(glm::vec3(local[1])),
+		glm::length(glm::vec3(local[2])));
+
+	glm::mat3 rotation(glm::vec3(local[0]) / new_scale.x,
+		glm::vec3(local[1]) / new_scale.y,
+		glm::vec3(local[2]) / new_scale.z);
+
+	setPosition(new_position);
+	setOrientation(glm::quat_cast(rotation));
+	setScale(new_scale);
 }

@@ -30,6 +30,7 @@ public:
   void insertChild(std::unique_ptr<SceneObject> child, int index);
   int indexOfChild(const SceneObject * child) const;
   void removeSelectedDescendants();
+  void setParentKeepGlobal(ofNode & new_parent);
 
   SceneObject* getParentObject() const;
   const std::vector<std::unique_ptr<SceneObject>>& getChildren() const;
