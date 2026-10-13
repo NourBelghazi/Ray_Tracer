@@ -1,4 +1,3 @@
-// IFT3100A26_Triptyque/application.h
 // Classe principale de l'application.
 
 #pragma once
@@ -17,6 +16,7 @@
 #include "tools/croptool.h"
 #include "tools/transformtool.h"
 #include "app/history.h"
+#include "app/transformaction.h"
 
 class Application : public ofBaseApp
 {
@@ -65,7 +65,14 @@ private:
   void renameSelection();
   void finishRename(bool apply);
   void drawRenameBox() const;
+  void takeSnapshot();
+  void commitInterfaceEdit();
 
+  std::vector<SceneObject *> snapshot_elements;
+  std::vector<TransformState> snapshot_states;
+  int snapshot_version = 0;
+  bool interface_edit = false;
+  bool commit_requested = false;
   bool renaming = false;
   std::string rename_buffer;
   SceneObject * rename_target = nullptr;

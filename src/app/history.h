@@ -13,8 +13,10 @@ public:
 	void clear();
 	void undo();
 	void redo();
+	int getVersion() const;
 
 private:
+	int version = 0;
 	std::vector<std::unique_ptr<Action>> undo_stack;
 	std::vector<std::unique_ptr<Action>> redo_stack;
 };

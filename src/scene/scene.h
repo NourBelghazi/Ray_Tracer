@@ -25,6 +25,7 @@ public:
   void loadModel(const string& file_path);
   void groupSelection();
   void ungroupSelection();
+  void moveSelection(int offset);
 
   void forEach(const Visitor& visit) const;
   void forEachVisible(const Visitor& visit) const;

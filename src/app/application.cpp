@@ -50,6 +50,14 @@ void Application::update()
 
   inspector_panel.inspect(scene.getSingleSelection());
   layoutSidePanels();
+
+  if (commit_requested) {
+	  commitInterfaceEdit();
+	  commit_requested = false;
+  }
+
+  if (!ofGetMousePressed())
+	  takeSnapshot();
 }
 
 void Application::draw()
@@ -165,6 +173,9 @@ void Application::mousePressed(int x, int y, int button) {
 	  return;
   }
 
+  if (isOverInterface(x, y))
+	  interface_edit = true;
+
   if (palette_panel.contains(x, y))
     palette_panel.mousePressed(x, y, button);
   else if (hierarchy_panel.contains(x, y))
@@ -174,6 +185,11 @@ void Application::mousePressed(int x, int y, int button) {
 }
 
 void Application::mouseReleased(int x, int y, int button) {
+	if (interface_edit)
+  {
+		interface_edit = false;
+		commit_requested = true;
+	}
   active_tool->mouseReleased(x, y, button);
 }
 
@@ -332,7 +348,17 @@ void Application::renameSelection() {
 
 void Application::finishRename(bool apply) {
 	if (apply && rename_target && !rename_buffer.empty())
+  {
+		TransformState before = TransformAction::capture(*rename_target);
 		rename_target->name = rename_buffer;
+	  TransformState after = TransformAction::capture(*rename_target);
+
+    if (!TransformAction::isSame(before, after))
+		  history.push(std::make_unique<TransformAction>(
+			  std::vector<SceneObject *> { rename_target },
+			  std::vector<TransformState> { before },
+			  std::vector<TransformState> { after }));
+  }
 
 	renaming = false;
 	rename_target = nullptr;
@@ -362,4 +388,36 @@ void Application::drawRenameBox() const {
 	style::drawTextLines({ "Renommer" }, x + style::padding, y + 4, style::text);
 	style::drawTextLines({ rename_buffer + (cursor_on ? "|" : "") }, x + style::padding, y + 34, style::text);
 	style::drawTextLines({ "Entree : valider    esc : annuler" }, x + style::padding, y + 62, style::hint_text);
+}
+
+void Application::takeSnapshot() {
+	snapshot_elements.clear();
+	snapshot_states.clear();
+	scene.forEach([this](SceneObject & object, int) {
+		snapshot_elements.push_back(&object);
+		snapshot_states.push_back(TransformAction::capture(object));
+	});
+	snapshot_version = history.getVersion();
+}
+
+void Application::commitInterfaceEdit() {
+
+	if (history.getVersion() != snapshot_version)
+		return;
+
+	std::vector<SceneObject *> changed;
+	std::vector<TransformState> before;
+	std::vector<TransformState> after;
+
+	for (size_t i = 0; i < snapshot_elements.size(); i++) {
+		TransformState now = TransformAction::capture(*snapshot_elements[i]);
+		if (!TransformAction::isSame(now, snapshot_states[i])) {
+			changed.push_back(snapshot_elements[i]);
+			before.push_back(snapshot_states[i]);
+			after.push_back(now);
+		}
+	}
+
+	if (!changed.empty())
+		history.push(std::make_unique<TransformAction>(changed, before, after));
 }

@@ -7,12 +7,15 @@
 #include "scene/sceneobject.h"
 #include <vector>
 
-struct TransformState 
+struct TransformState
 {
 	glm::vec3 position;
 	glm::quat orientation;
 	glm::vec3 scale;
 	float rotation_z;
+	ofColor fill_color;
+	bool visible;
+	std::string name;
 };
 
 class TransformAction : public Action 

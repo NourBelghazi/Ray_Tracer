@@ -15,6 +15,11 @@ void SceneObject::setFillColor(const ofColor& color)
   fill_color = color;
 }
 
+const ofColor & SceneObject::getFillColor() const
+{
+  return fill_color;
+}
+
 SceneObject* SceneObject::addChild(std::unique_ptr<SceneObject> child)
 {
   child->setParent(*this, true);

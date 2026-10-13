@@ -21,6 +21,7 @@ public:
   virtual void drawSelection() const = 0;
   virtual bool isInside(const ofRectangle& area) const = 0;
   virtual void setFillColor(const ofColor& color);
+  const ofColor & getFillColor() const;
 
   SceneObject* addChild(std::unique_ptr<SceneObject> child);
   std::unique_ptr<SceneObject> detachChild(SceneObject* child);
