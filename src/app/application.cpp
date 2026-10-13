@@ -158,10 +158,23 @@ void Application::importImage() {
 
   auto imported = std::make_unique<Image>();
   if (imported->load(file_path)) {
-    imported->resize(scene.image_width, scene.image_height);
+	  const float max_pixels = 1024.0f;
+	  float largest = std::max(imported->getWidth(), imported->getHeight());
+    if (largest > max_pixels)
+    {
+      const float factor = max_pixels / largest;
+      imported->resize(
+			  static_cast<int>(imported->getWidth() * factor),
+        static_cast<int>(imported->getHeight() * factor));
+	  }
+		const float display_size = std::max(scene.image_width, scene.image_height);
+		largest = std::max(imported->getWidth(), imported->getHeight());
+		if (largest > display_size)
+			imported->setScale(display_size / largest);
+
     imported->setPosition(ofGetMouseX(), ofGetMouseY(), 0);
 	  imported->name = ofFilePath::getBaseName(file_path);
-    scene.add(std::move(imported));
+	  scene.add(std::move(imported));
   }
 }
 
