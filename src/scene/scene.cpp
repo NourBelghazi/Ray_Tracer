@@ -226,12 +226,22 @@ void Scene::clearSelection()
 SceneObject * Scene::loadModel(const string & file_path)
 {
 	auto model = std::make_unique<Model>();
-	if (!model->model.load(file_path))
+
+	model->model->setScaleNormalization(false);
+	if (!model->model->load(file_path))
 		return nullptr;
 
-	model->model.setRotation(0, 180, 0, 0, 1);
+	model->model->setRotation(0, 180, 0, 0, 1);
+
+	glm::vec3 size = model->model->getSceneMax() - model->model->getSceneMin();
+	float diagonal = glm::length(size);
+	if (diagonal > 0) {
+		float f = 50.0f / diagonal;
+		model->model->setScale(f, f, f);
+	}
+
 	model->camera = &camera;
 	model->name = ofFilePath::getBaseName(file_path);
 
-  return add(std::move(model));
+	return add(std::move(model));
 }

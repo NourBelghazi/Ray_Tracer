@@ -5,7 +5,7 @@ std::string Model::getTypeName() const {
 }
 
 void Model::customDraw(const ofBaseRenderer * renderer) const{
-	model.draw(OF_MESH_FILL);
+	model->draw(OF_MESH_FILL);
 }
 
 void Model::drawSelection() const {
@@ -14,44 +14,59 @@ void Model::drawSelection() const {
 	ofPushStyle();
 	ofSetColor(0, 170, 255);
 
-	model.disableTextures();
-	model.disableMaterials();
+	model->disableTextures();
+	model->disableMaterials();
 
 	glEnable(GL_POLYGON_OFFSET_LINE);
 	glPolygonOffset(-1.0f, -1.0f);
-	model.drawWireframe();
+	model->drawWireframe();
 	glDisable(GL_POLYGON_OFFSET_LINE);
 
-	model.enableTextures();
-	model.enableMaterials();
+	model->enableTextures();
+	model->enableMaterials();
 
 	ofPopStyle();
 	ofPopMatrix();
 }
 
-//probablement trop couteux
-bool Model::isInside(const ofRectangle& area) const {
-	glm::mat4 modelMatrix = getGlobalTransformMatrix() * model.getModelMatrix();
+bool Model::isInside(const ofRectangle & area) const
+{
+	glm::mat4 matrix = getGlobalTransformMatrix() * model->getModelMatrix();
+	glm::vec3 min = model->getSceneMin();
+	glm::vec3 max = model->getSceneMax();
 
-	for (unsigned int i = 0; i < model.getNumMeshes(); i++) {
-		ofxAssimpMeshHelper & helper = model.getMeshHelper(i);
-		glm::mat4 matrix = modelMatrix * helper.matrix;
-		const std::vector<glm::vec3> & vertices = helper.cachedMesh.getVertices();
+	ofRectangle bounds;
+	bool found = false;
 
-		for (unsigned int j = 0; j < vertices.size(); j++) {
-			glm::vec3 world = glm::vec3(matrix * glm::vec4(vertices[j], 1.0f));
+	for (int i = 0; i < 8; i++) {
+		glm::vec3 corner(
+			(i & 1) ? max.x : min.x,
+			(i & 2) ? max.y : min.y,
+			(i & 4) ? max.z : min.z);
 
-      //skip les sommets derriere la camera
-			glm::vec3 toVertex = world - camera->getGlobalPosition();
-			if (glm::dot(toVertex, camera->getLookAtDir()) <= 0)
-				continue;
+		glm::vec3 world = glm::vec3(matrix * glm::vec4(corner, 1.0f));
 
-      glm::vec3 screen = camera->worldToScreen(world);
+		if (glm::dot(world - camera->getGlobalPosition(), camera->getLookAtDir()) <= 0)
+			continue;
 
-			if (area.inside(screen.x, screen.y))
-				return true;
+		glm::vec3 screen = camera->worldToScreen(world);
+		if (!found) {
+			bounds.set(screen.x, screen.y, 0, 0);
+			found = true;
+		} else {
+			bounds.growToInclude(screen.x, screen.y);
 		}
 	}
 
-	return false;
+	return found && bounds.intersects(area);
+}
+
+std::unique_ptr<SceneObject> Model::clone() const {
+	auto copy = std::make_unique<Model>(*this);
+	copy->selected = false;
+	copy->name = name + " copie";
+	float width = (model->getSceneMax().x - model->getSceneMin().x) * model->getScale().x * getScale().x;
+	copy->move(width * 1.1f, 0, 0);
+
+	return copy;
 }

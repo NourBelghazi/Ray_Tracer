@@ -1,5 +1,6 @@
 #include "app/application.h"
 #include "app/history.h"
+#include "scene/3d/model.h"
 
 void Application::setup()
 {
@@ -121,6 +122,10 @@ void Application::keyPressed(int key)
   {
 	  redo();
   }
+  else if (letter == 'd')
+  {
+	  duplicateSelection();
+  }
 
 }
 
@@ -146,7 +151,11 @@ void Application::keyReleased(int key) {
     importImage();
   }
 
-    if (key == 'g' || key == 'G') {
+  if (key == 'm' || key == 'M') {
+	  onImportModelClicked();
+  }
+
+  if (key == 'g' || key == 'G') {
 	  GroupResult result = scene.groupSelection();
 	  if (result.group)
 		  history.push(std::make_unique<GroupAction>(result.group, std::move(result.entries)));
@@ -382,4 +391,19 @@ void Application::moveSelection(int offset)
 	std::vector<MoveEntry> moves = scene.moveSelection(offset);
 	if (!moves.empty())
 		history.push(std::make_unique<OrderAction>(std::move(moves)));
+}
+
+void Application::duplicateSelection()
+{
+	for (SceneObject * object : scene.getSelection()) {
+		std::unique_ptr<SceneObject> copy = object->clone();
+		if (!copy)
+			continue;
+
+		SceneObject * added = scene.add(std::move(copy), object->getParentObject());
+		history.push(std::make_unique<AddAction>(added));
+
+		object->selected = false;
+		added->selected = true;
+	}
 }

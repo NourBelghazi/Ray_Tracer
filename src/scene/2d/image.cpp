@@ -100,3 +100,12 @@ void Image::drawSelection() const {
 	ofPopStyle();
 	ofPopMatrix();
 }
+
+std::unique_ptr<SceneObject> Image::clone() const {
+	auto copy = std::make_unique<Image>(*this);
+	copy->selected = false;
+	copy->name = name + " copie";
+
+	copy->move(20, 20, 0);
+	return copy;
+}

@@ -69,6 +69,7 @@ private:
   void finishRename(bool apply);
   void drawRenameBox() const;
   void moveSelection(int offset);
+  void duplicateSelection();
 
   bool renaming = false;
   std::string rename_buffer;

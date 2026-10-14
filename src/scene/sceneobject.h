@@ -20,6 +20,7 @@ public:
   virtual std::string getTypeName() const = 0;
   virtual void drawSelection() const = 0;
   virtual bool isInside(const ofRectangle& area) const = 0;
+  virtual std::unique_ptr<SceneObject> clone() const { return nullptr; }
   virtual void setFillColor(const ofColor& color);
   const ofColor & getFillColor() const;
 

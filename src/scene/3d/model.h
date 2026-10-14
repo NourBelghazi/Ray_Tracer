@@ -5,10 +5,12 @@
 
 class Model : public Element3D {
 public:
-	mutable ofxAssimpModelLoader model;
+
+	std::shared_ptr<ofxAssimpModelLoader> model = std::make_shared<ofxAssimpModelLoader>();
 	ofCamera * camera = nullptr;
 	std::string getTypeName() const override;
 	void customDraw(const ofBaseRenderer * renderer) const override;
 	void drawSelection() const override;
 	bool isInside(const ofRectangle& area) const override;
+	std::unique_ptr<SceneObject> clone() const override;
 };
