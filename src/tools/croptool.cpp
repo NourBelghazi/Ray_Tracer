@@ -1,5 +1,6 @@
 #include "tools/croptool.h"
 #include "app/undoredoactions.h"
+#include "scene/3d/model.h"
 
 void CropTool::setup(Scene * scene, Interface * gui, History * history)
 {
@@ -16,7 +17,7 @@ std::string CropTool::getName() const
 
 std::string CropTool::getUsageHint() const
 {
-  return "glisser : copier une zone    ctrl+v : coller    molette : echelle    s + molette : saturation";
+  return "glisser : copier une zone    ctrl+v : coller    molette : echelle    s + molette : saturation    t : habiller un modele 3D";
 }
 
 CursorType CropTool::getCursor(int x, int y) const
@@ -71,10 +72,15 @@ void CropTool::mouseScrolled(int x, int y, float scroll_x, float scroll_y)
     scaleCopiedImage(scroll_y * 0.05);
 }
 
-void CropTool::keyReleased(int key)
-{
-  if (ofGetKeyPressed(OF_KEY_CONTROL) && (key == 'v' || key == 'V' || key == 22))
-    pasteImage();
+void CropTool::keyReleased(int key) {
+	if (ofGetKeyPressed(OF_KEY_CONTROL) && (key == 'v' || key == 'V' || key == 22))
+		pasteImage();
+
+	if ((key == 't' || key == 'T') && draw_copied_image) {
+		Model * model = dynamic_cast<Model *>(scene->pickAt(ofGetMouseX(), ofGetMouseY()));
+		if (model)
+			model->setCapturedImage(copied_image.getPixels());
+	}
 }
 
 void CropTool::drawOverlay()

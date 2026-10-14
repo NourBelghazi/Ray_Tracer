@@ -116,3 +116,7 @@ void Image::drawForPicking() const {
 	ofDrawRectangle(0, 0, image.getWidth(), image.getHeight());
 	ofPopMatrix();
 }
+
+const ofPixels & Image::getPixels() const {
+	return image.getPixels();
+}

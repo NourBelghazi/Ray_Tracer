@@ -449,7 +449,9 @@ void Application::cycleVariant() {
 void Application::cycleColorMode() {
 	for (SceneObject * object : scene.getSelection()) {
 		Model * model = dynamic_cast<Model *>(object);
-		if (model)
-			model->color_mode = (model->color_mode + 1) % Model::color_mode_count;
+		if (model) {
+			const int count = (model->variant == 5) ? 2 : Model::color_mode_count;
+			model->color_mode = (model->color_mode + 1) % count;
+		}
 	}
 }

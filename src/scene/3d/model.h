@@ -19,6 +19,7 @@ public:
 	int color_mode = 0;
 	static const int color_mode_count = 3;
 	static std::string getColorModeName(int mode);
+	void setCapturedImage(const ofPixels & pixels);
 	std::string getTypeName() const override;
 	void customDraw(const ofBaseRenderer * renderer) const override;
 	void drawSelection() const override;
@@ -27,6 +28,8 @@ public:
 	void drawForPicking() const override;
 
 private:
+	ofPixels captured_pixels;
+	mutable ofTexture captured_texture;
 	void drawVariant(bool picking) const;
 	mutable ofVboMesh voxel_mesh;
 	mutable bool voxel_built = false;
@@ -39,5 +42,10 @@ private:
 	mutable std::vector<ofFloatColor> lowpoly_colors;
 	mutable ofFloatColor lowpoly_tint = ofFloatColor(1, 1, 1, 1);
 	void applyTint(ofVboMesh & mesh, const std::vector<ofFloatColor> & base, ofFloatColor & current, const ofFloatColor & tint) const;
-	std::vector<glm::vec3> collectTriangles(std::vector<ofFloatColor> * colors = nullptr) const;
+	mutable ofVboMesh fabric_mesh;
+	mutable bool fabric_built = false;
+	void buildFabric() const;
+	mutable ofFloatColor fabric_tint = ofFloatColor(1, 1, 1, 1);
+	void applyFabricTint(const ofFloatColor & tint) const;
+  std::vector<glm::vec3> collectTriangles(std::vector<ofFloatColor> * colors = nullptr) const;
 };

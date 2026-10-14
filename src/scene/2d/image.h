@@ -21,6 +21,7 @@ public:
   float getWidth() const override;
   float getHeight() const override;
   bool isAllocated() const;
+  const ofPixels & getPixels() const;
   void drawSelection() const override;
 
 private:

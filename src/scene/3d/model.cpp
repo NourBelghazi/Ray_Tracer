@@ -132,6 +132,11 @@ void Model::drawVariant(bool picking) const {
 			material.setShininess(120);
 			break;
 		}
+		case 5:
+			material.setDiffuseColor(ofColor(255));
+			material.setSpecularColor(ofColor(30));
+			material.setShininess(10);
+			break;
 		default:
 			material.setDiffuseColor(getFillColor());
 			material.setSpecularColor(ofColor(40));
@@ -170,23 +175,20 @@ void Model::drawVariant(bool picking) const {
 			lowpoly_mesh.enableColors();
 		}
 		ofPopMatrix();
-	} else if (variant == 4) {
-		if (!voxel_built)
-			buildVoxel();
+	} else if (variant == 5) {
+		if (!fabric_built)
+			buildFabric();
 
 		ofPushMatrix();
 		ofMultMatrix(model->getModelMatrix());
-		if (picking) {
-			voxel_mesh.disableColors();
-			voxel_mesh.draw();
-			voxel_mesh.enableColors();
+		if (picking || !captured_texture.isAllocated()) {
+			fabric_mesh.draw();
 		} else {
 			const ofFloatColor tint = (color_mode == 1) ? ofFloatColor(getFillColor()) : ofFloatColor(1, 1, 1, 1);
-			applyTint(voxel_mesh, voxel_colors, voxel_tint, tint);
-			if (color_mode == 2)
-				voxel_mesh.disableColors();
-			voxel_mesh.draw();
-			voxel_mesh.enableColors();
+			applyFabricTint(tint);
+			captured_texture.bind();
+			fabric_mesh.draw();
+			captured_texture.unbind();
 		}
 		ofPopMatrix();
 	} else {
@@ -437,4 +439,90 @@ void Model::applyTint(ofVboMesh & mesh, const std::vector<ofFloatColor> & base, 
 	std::vector<ofFloatColor> & colors = mesh.getColors();
 	for (size_t k = 0; k < colors.size() && k < base.size(); k++)
 		colors[k] = ofFloatColor(base[k].r * tint.r, base[k].g * tint.g, base[k].b * tint.b, base[k].a);
+}
+
+void Model::setCapturedImage(const ofPixels & pixels) {
+	if (!pixels.isAllocated())
+		return;
+
+	captured_pixels = pixels;
+
+	const bool was_arb = ofGetUsingArbTex();
+	ofDisableArbTex();
+	captured_texture.allocate(pixels);
+	captured_texture.loadData(pixels);
+	captured_texture.setTextureWrap(GL_REPEAT, GL_REPEAT);
+	if (was_arb)
+		ofEnableArbTex();
+	fabric_tint = ofFloatColor(1, 1, 1, 1);
+	variant = 5;
+}
+
+void Model::buildFabric() const {
+	fabric_mesh.clear();
+	fabric_mesh.setMode(OF_PRIMITIVE_TRIANGLES);
+	fabric_built = true;
+
+	std::vector<glm::vec3> triangles = collectTriangles();
+	if (triangles.size() < 3)
+		return;
+
+	glm::vec3 min = triangles[0];
+	glm::vec3 max = triangles[0];
+	for (const glm::vec3 & p : triangles) {
+		min = glm::min(min, p);
+		max = glm::max(max, p);
+	}
+
+	const glm::vec3 extent = max - min;
+	const float tile = std::max({ extent.x, extent.y, extent.z }) / 4.0f;
+	if (tile <= 0)
+		return;
+
+	for (size_t t = 0; t + 2 < triangles.size(); t += 3) {
+		const glm::vec3 & A = triangles[t];
+		const glm::vec3 & B = triangles[t + 1];
+		const glm::vec3 & C = triangles[t + 2];
+
+		glm::vec3 normal = glm::cross(B - A, C - A);
+		const float length = glm::length(normal);
+		if (length <= 0)
+			continue;
+		normal /= length;
+
+		const glm::vec3 n = glm::abs(normal);
+
+		for (const glm::vec3 & p : { A, B, C }) {
+			const glm::vec3 q = (p - min) / tile;
+			glm::vec2 uv;
+			if (n.x >= n.y && n.x >= n.z)
+				uv = glm::vec2(q.z, -q.y); 
+			else if (n.y >= n.z)
+				uv = glm::vec2(q.x, q.z);
+			else
+				uv = glm::vec2(q.x, -q.y); 
+
+			fabric_mesh.addVertex(p);
+			fabric_mesh.addNormal(normal);
+			fabric_mesh.addTexCoord(uv);
+		}
+	}
+}
+
+void Model::applyFabricTint(const ofFloatColor & tint) const {
+	if (tint == fabric_tint || !captured_pixels.isAllocated())
+		return;
+	fabric_tint = tint;
+
+	ofPixels tinted = captured_pixels;
+	for (size_t y = 0; y < tinted.getHeight(); y++) {
+		for (size_t x = 0; x < tinted.getWidth(); x++) {
+			ofColor c = tinted.getColor(x, y);
+			c.r = static_cast<unsigned char>(c.r * tint.r);
+			c.g = static_cast<unsigned char>(c.g * tint.g);
+			c.b = static_cast<unsigned char>(c.b * tint.b);
+			tinted.setColor(x, y, c);
+		}
+	}
+	captured_texture.loadData(tinted);
 }
