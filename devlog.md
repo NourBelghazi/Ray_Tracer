@@ -42,9 +42,18 @@ qui modifient les éléments visuels (transformations, couleurs de remplissage,
 de contour et de fond, épaisseur, palette, visibilité, renommage, suppression,
 grouper/dégrouper, ordre d'affichage, import d'image et de modèle 3D, collage) ;
 ajout des boutons Supprimer, Monter, Descendre et Renommer, d'une boîte de
-renommage intégrée et des raccourcis Suppr et flèches ↑/↓ ; correction du
-changement de parent pour les groupes tournés (calcul matriciel exact) ;
+renommage intégrée et des raccourcis Suppr et flèches ↑/↓ ;
 slider d'échelle relatif pour la sélection multiple.
+Critère 4.4 (variantes) : éclairage de la scène 3D (lumière ponctuelle et
+ambiante) ; duplication des images et des modèles (Ctrl+D) ; 5 variantes d'un
+modèle 3D (touche V) : couleur unie, or, cristal (low-poly à facettes,
+transparent, arêtes et reflets de Fresnel), voxel et texture capturée (une
+zone découpée devient un motif répété sur le modèle, touche T dans l'outil
+de découpage) ; couleurs du modèle lues dans sa texture, 3 modes de couleur
+(touche C), opacité réglable, variante et mode affichés dans l'inspecteur.
+Amélioration du 3.2 (Sasha) : sélection précise au pixel, Ctrl+clic, groupes
+limités à 2D ou 3D, correction du découpage cassé par le picking.
+Scène vide au démarrage.
 * Sasha :
 * Clara :
 * Nour :
