@@ -267,11 +267,17 @@ void TransformTool::applyTransform(float dx, float dy)
   for (SceneObject* element : scene->getSelection())
   {
     switch (transform_mode) {
-      case TransformMode::Translate: {
-        glm::vec3 pos = element->getPosition();
-        element->setPosition(pos.x + dx, pos.y + dy, pos.z);
-        break;
-      }
+	    case TransformMode::Translate: {
+		    if (element->screen_space) {
+			    glm::vec3 pos = element->getPosition();
+			    element->setPosition(pos.x + dx, pos.y + dy, pos.z);
+		    } else {
+			    glm::vec3 screen = scene->camera.worldToScreen(element->getGlobalPosition());
+			    glm::vec3 target = scene->camera.screenToWorld(glm::vec3(screen.x + dx, screen.y + dy, screen.z));
+			    element->setGlobalPosition(target);
+		    }
+		    break;
+	    }
 
       case TransformMode::TranslateAxis:
         translateAlongAxis(*element, dx, dy);

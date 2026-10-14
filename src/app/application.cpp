@@ -391,6 +391,28 @@ void Application::moveSelection(int offset)
 	std::vector<MoveEntry> moves = scene.moveSelection(offset);
 	if (!moves.empty())
 		history.push(std::make_unique<OrderAction>(std::move(moves)));
+
+	const float depth_step = 10.0f;
+	std::vector<SceneObject *> elements;
+	std::vector<TransformState> before;
+	std::vector<TransformState> after;
+
+	for (SceneObject * object : scene.getSelection()) {
+		if (object->screen_space)
+			continue;
+
+		elements.push_back(object);
+		before.push_back(TransformAction::capture(*object));
+
+		glm::vec3 position = object->getGlobalPosition();
+		glm::vec3 toward_camera = glm::normalize(scene.camera.getGlobalPosition() - position);
+		object->setGlobalPosition(position + toward_camera * (offset * depth_step));
+
+		after.push_back(TransformAction::capture(*object));
+	}
+
+	if (!elements.empty())
+		history.push(std::make_unique<TransformAction>(elements, before, after));
 }
 
 void Application::duplicateSelection()

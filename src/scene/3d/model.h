@@ -13,4 +13,5 @@ public:
 	void drawSelection() const override;
 	bool isInside(const ofRectangle& area) const override;
 	std::unique_ptr<SceneObject> clone() const override;
+	void drawForPicking() const override;
 };

@@ -12,7 +12,7 @@ std::string SelectTool::getName() const
 
 std::string SelectTool::getUsageHint() const
 {
-  return "glisser : selectionner    g : grouper    u : degrouper    retour : supprimer    i : importer";
+	return "clic : selectionner    ctrl+clic : ajouter/retirer    glisser : rectangle    g : grouper    u : degrouper    i / m : importer";
 }
 
 CursorType SelectTool::getCursor(int x, int y) const
@@ -36,19 +36,25 @@ void SelectTool::mousePressed(int x, int y, int button)
 
 void SelectTool::mouseReleased(int x, int y, int button)
 {
-  if (button != 0)
-    return;
+	if (button != 0 || !is_selecting)
+		return;
 
-  if (!is_selecting)
-    return;
+	is_selecting = false;
 
-  is_selecting = false;
+	const bool ctrl = ofGetKeyPressed(OF_KEY_LEFT_CONTROL) || ofGetKeyPressed(OF_KEY_RIGHT_CONTROL);
+	if (!ctrl)
+		scene->clearSelection();
 
-  scene->clearSelection();
+	const bool is_click = std::abs(x - selection_x) < 4 && std::abs(y - selection_y) < 4;
+	if (is_click) {
+		SceneObject * picked = scene->pickAt(x, y);
+		if (picked)
+			picked->selected = ctrl ? !picked->selected : true;
+		return;
+	}
 
-  ofRectangle selection(glm::vec2(selection_x, selection_y), glm::vec2(ofGetMouseX(), ofGetMouseY()));
-
-  scene->selectInside(selection);
+	ofRectangle selection(glm::vec2(selection_x, selection_y), glm::vec2(x, y));
+	scene->selectInside(selection);
 }
 
 void SelectTool::drawOverlay()

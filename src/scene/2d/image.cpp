@@ -109,3 +109,10 @@ std::unique_ptr<SceneObject> Image::clone() const {
 	copy->move(20, 20, 0);
 	return copy;
 }
+
+void Image::drawForPicking() const {
+	ofPushMatrix();
+	ofMultMatrix(getGlobalTransformMatrix());
+	ofDrawRectangle(0, 0, image.getWidth(), image.getHeight());
+	ofPopMatrix();
+}

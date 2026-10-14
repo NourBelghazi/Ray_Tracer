@@ -70,3 +70,17 @@ std::unique_ptr<SceneObject> Model::clone() const {
 
 	return copy;
 }
+void Model::drawForPicking() const {
+	model->disableMaterials();
+	model->disableTextures();
+	model->disableColors();
+
+	ofPushMatrix();
+	ofMultMatrix(getGlobalTransformMatrix());
+	model->draw(OF_MESH_FILL);
+	ofPopMatrix();
+
+	model->enableColors();
+	model->enableMaterials();
+	model->enableTextures();
+}

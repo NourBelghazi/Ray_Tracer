@@ -79,13 +79,23 @@ std::vector<DeletedEntry> Scene::detachSelection() {
 	return entries;
 }
 
-GroupResult Scene::groupSelection() {
+GroupResult Scene::groupSelection()
+{
 	GroupResult result;
 	const std::vector<SceneObject *> selection = getSelection();
 	if (selection.size() < 2)
 		return result;
 
+	const bool space = selection.front()->screen_space;
+	for (SceneObject * object : selection) {
+		if (object->screen_space != space) {
+			ofLogNotice() << "<group: impossible de melanger 2D et 3D>";
+			return result;
+		}
+	}
+
 	SceneObject * group = add(std::make_unique<Group>());
+	group->screen_space = space;
 	result.group = group;
 
 	for (SceneObject * object : selection) {
@@ -134,6 +144,8 @@ std::vector<MoveEntry> Scene::moveSelection(int offset)
 
   for (SceneObject * object : selection)
   {
+	  if (!object)
+		  continue;
 	  SceneObject * parent = object->getParentObject();
 	  if (!parent)
 		  continue;
@@ -158,7 +170,7 @@ std::vector<MoveEntry> Scene::moveSelection(int offset)
 			  }
       }
 	  }
-    else
+	  else if (object->screen_space)
     {
 	    target = index + offset;
 	  }
@@ -244,4 +256,80 @@ SceneObject * Scene::loadModel(const string & file_path)
 	model->name = ofFilePath::getBaseName(file_path);
 
 	return add(std::move(model));
+}
+
+void Scene::drawTreeForPicking(const SceneObject & object, bool screen_space) const {
+	if (!object.visible)
+		return;
+
+	if (object.screen_space == screen_space)
+		object.drawForPicking();
+
+	for (const auto & child : object.getChildren())
+		drawTreeForPicking(*child, screen_space);
+}
+
+SceneObject * Scene::pickAt(int x, int y) {
+	const int width = ofGetWidth();
+	const int height = ofGetHeight();
+	if (x < 0 || y < 0 || x >= width || y >= height)
+		return nullptr;
+
+	if (!pick_fbo.isAllocated() || pick_fbo.getWidth() != width || pick_fbo.getHeight() != height) {
+		ofFboSettings settings;
+		settings.width = width;
+		settings.height = height;
+		settings.internalformat = GL_RGBA;
+		settings.useDepth = true;
+		settings.numSamples = 0;
+		pick_fbo.allocate(settings);
+	}
+
+	const auto & elements = root.getChildren();
+
+	auto setPickColor = [](int id) {
+		ofSetColor((id >> 16) & 255, (id >> 8) & 255, id & 255);
+	};
+
+	ofPushStyle();
+	ofDisableAlphaBlending();
+	ofDisableAntiAliasing();
+	ofDisableLighting();
+	ofFill();
+
+	pick_fbo.begin();
+	ofClear(0, 0, 0, 0);
+
+	camera.begin();
+	ofEnableDepthTest();
+	for (size_t i = 0; i < elements.size(); i++) {
+		setPickColor(static_cast<int>(i) + 1);
+		drawTreeForPicking(*elements[i], false);
+	}
+	ofDisableDepthTest();
+	camera.end();
+
+	for (size_t i = 0; i < elements.size(); i++) {
+		setPickColor(static_cast<int>(i) + 1);
+		drawTreeForPicking(*elements[i], true);
+	}
+
+	pick_fbo.end();
+
+	ofEnableAntiAliasing();
+	ofPopStyle();
+
+	ofPixels pixels;
+	pick_fbo.readToPixels(pixels);
+	ofColor color = pixels.getColor(x, y);
+	int id = color.r * 256 * 256 + color.g * 256 + color.b;
+
+	ofSaveImage(pixels, "pick_debug.png");
+	ofLog() << "<pick> souris " << x << ", " << y
+			<< " couleur " << (int)color.r << " " << (int)color.g << " " << (int)color.b
+			<< " id " << id;
+
+	if (id <= 0 || id > static_cast<int>(elements.size()))
+		return nullptr;
+	return elements[id - 1].get();
 }

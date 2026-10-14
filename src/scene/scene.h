@@ -66,6 +66,7 @@ public:
 
   std::vector<SceneObject*> getSelection() const;
   SceneObject* getSingleSelection() const;
+  SceneObject * pickAt(int x, int y);
   bool hasElementAt(int x, int y) const;
   void selectInside(const ofRectangle& area);
   void clearSelection();
@@ -74,4 +75,6 @@ private:
 
   Group root;
   size_t created_count = 0;
+  ofFbo pick_fbo;
+  void drawTreeForPicking(const SceneObject & object, bool screen_space) const;
 };

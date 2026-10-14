@@ -15,6 +15,7 @@ public:
   void setSaturation(float value);
   std::string getTypeName() const override;
   std::unique_ptr<SceneObject> clone() const override;
+  void drawForPicking() const override;
   void customDraw(const ofBaseRenderer* renderer) const override;
 
   float getWidth() const override;
