@@ -25,23 +25,6 @@ void Scene::setup()
   image_width = 256;
   image_height = 256;
 
-  const std::vector<std::string> pochettes = {
-    "bep.png", "brocoli.jpg", "colocs.jpg",
-    "creed.jpg", "nirvana.jpg", "queen.jpg",
-    "shrek.jpg", "simple.jpg", "weezer.png" };
-
-  for (size_t i = 0; i < pochettes.size(); i++) {
-    auto pochette = std::make_unique<Image>();
-    pochette->load(pochettes[i]);
-    pochette->resize(image_width, image_height);
-    pochette->setPosition(
-      offset_horizontal + (image_width + offset_horizontal) * (i % 3),
-      offset_vertical + (image_height + offset_vertical) * (i / 3),
-      0);
-    pochette->name = ofFilePath::getBaseName(pochettes[i]);
-    add(std::move(pochette));
-  }
-
   //set up la camera pour regarder vers l'origine de la scène
   camera.setPosition(50, 50, 100);
   camera.lookAt(glm::vec3(0, 0, 0));
