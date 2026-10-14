@@ -47,9 +47,10 @@ void SelectTool::mouseReleased(int x, int y, int button)
 
 	const bool is_click = std::abs(x - selection_x) < 4 && std::abs(y - selection_y) < 4;
 	if (is_click) {
-		SceneObject * picked = scene->pickAt(x, y);
-		if (picked)
-			picked->selected = ctrl ? !picked->selected : true;
+		pending_pick = true;
+		pick_x = x;
+		pick_y = y;
+		pick_ctrl = ctrl;
 		return;
 	}
 
@@ -57,14 +58,20 @@ void SelectTool::mouseReleased(int x, int y, int button)
 	scene->selectInside(selection);
 }
 
-void SelectTool::drawOverlay()
-{
-  if (!is_selecting)
-    return;
+void SelectTool::drawOverlay() {
+	if (pending_pick) {
+		pending_pick = false;
+		SceneObject * picked = scene->pickAt(pick_x, pick_y);
+		if (picked)
+			picked->selected = pick_ctrl ? !picked->selected : true;
+	}
 
-  ofPushStyle();
-  ofNoFill();
-  ofSetColor(255);
-  ofDrawRectangle(selection_x, selection_y, ofGetMouseX() - selection_x, ofGetMouseY() - selection_y);
-  ofPopStyle();
+	if (!is_selecting)
+		return;
+
+	ofPushStyle();
+	ofNoFill();
+	ofSetColor(255);
+	ofDrawRectangle(selection_x, selection_y, ofGetMouseX() - selection_x, ofGetMouseY() - selection_y);
+	ofPopStyle();
 }

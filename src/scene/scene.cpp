@@ -321,6 +321,8 @@ SceneObject * Scene::pickAt(int x, int y) {
 
 	ofPixels pixels;
 	pick_fbo.readToPixels(pixels);
+	pick_fbo.readToPixels(pixels);
+	glPixelStorei(GL_PACK_ALIGNMENT, 4); 
 	ofColor color = pixels.getColor(x, y);
 	int id = color.r * 256 * 256 + color.g * 256 + color.b;
 

@@ -76,15 +76,18 @@ void CropTool::keyReleased(int key) {
 	if (ofGetKeyPressed(OF_KEY_CONTROL) && (key == 'v' || key == 'V' || key == 22))
 		pasteImage();
 
-	if ((key == 't' || key == 'T') && draw_copied_image) {
-		Model * model = dynamic_cast<Model *>(scene->pickAt(ofGetMouseX(), ofGetMouseY()));
-		if (model)
-			model->setCapturedImage(copied_image.getPixels());
-	}
+	if ((key == 't' || key == 'T') && draw_copied_image)
+		pending_dress = true;
 }
 
 void CropTool::drawOverlay()
 {
+	if (pending_dress) {
+		pending_dress = false;
+		Model * model = dynamic_cast<Model *>(scene->pickAt(ofGetMouseX(), ofGetMouseY()));
+		if (model)
+			model->setCapturedImage(copied_image.getPixels());
+	}
   if (pending_copy) {
     copyImage(ofGetMouseX(), ofGetMouseY());
     pending_copy = false;

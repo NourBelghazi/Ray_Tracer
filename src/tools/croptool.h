@@ -36,6 +36,7 @@ private:
   int selection_y = 0;
   bool is_selecting = false;
   bool pending_copy = false;
+  bool pending_dress = false;
   int min_crop_size = 10;
 
   bool isCropSizeValid(int x, int y) const;
