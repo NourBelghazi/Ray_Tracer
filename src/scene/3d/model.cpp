@@ -4,8 +4,23 @@ std::string Model::getTypeName() const {
 	return "modele 3D";
 }
 
-void Model::customDraw(const ofBaseRenderer * renderer) const{
-	model->draw(OF_MESH_FILL);
+std::string Model::getVariantName(int variant) {
+	switch (variant) {
+	case 1:
+		return "couleur unie";
+	case 2:
+		return "metal";
+	case 3:
+		return "texturee";
+	case 4:
+		return "gonflee";
+	default:
+		return "originale";
+	}
+}
+
+void Model::customDraw(const ofBaseRenderer * renderer) const {
+	drawVariant(false);
 }
 
 void Model::drawSelection() const {
@@ -71,14 +86,44 @@ std::unique_ptr<SceneObject> Model::clone() const {
 	return copy;
 }
 void Model::drawForPicking() const {
+	ofPushMatrix();
+	ofMultMatrix(getGlobalTransformMatrix());
+	drawVariant(true);
+	ofPopMatrix();
+}
+void Model::drawVariant(bool picking) const {
+	if (variant == 0 && !picking) {
+		model->draw(OF_MESH_FILL);
+		return;
+	}
+
 	model->disableMaterials();
 	model->disableTextures();
 	model->disableColors();
 
-	ofPushMatrix();
-	ofMultMatrix(getGlobalTransformMatrix());
+	ofMaterial material;
+	if (!picking) {
+		switch (variant) {
+		case 2:
+			material.setAmbientColor(ofColor(50, 35, 10));
+			material.setDiffuseColor(ofColor(120, 90, 25));
+			material.setSpecularColor(ofColor(255, 230, 150));
+			material.setShininess(90);
+			break;
+
+		default:
+			material.setDiffuseColor(getFillColor());
+			material.setSpecularColor(ofColor(40));
+			material.setShininess(10);
+			break;
+		}
+		material.begin();
+	}
+
 	model->draw(OF_MESH_FILL);
-	ofPopMatrix();
+
+	if (!picking)
+		material.end();
 
 	model->enableColors();
 	model->enableMaterials();

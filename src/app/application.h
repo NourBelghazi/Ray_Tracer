@@ -70,6 +70,7 @@ private:
   void drawRenameBox() const;
   void moveSelection(int offset);
   void duplicateSelection();
+  void cycleVariant();
 
   bool renaming = false;
   std::string rename_buffer;

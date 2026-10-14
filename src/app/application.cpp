@@ -155,6 +155,10 @@ void Application::keyReleased(int key) {
 	  onImportModelClicked();
   }
 
+  if (key == 'v' || key == 'V') {
+	  cycleVariant();
+  }
+
   if (key == 'g' || key == 'G') {
 	  GroupResult result = scene.groupSelection();
 	  if (result.group)
@@ -427,5 +431,13 @@ void Application::duplicateSelection()
 
 		object->selected = false;
 		added->selected = true;
+	}
+}
+
+void Application::cycleVariant() {
+	for (SceneObject * object : scene.getSelection()) {
+		Model * model = dynamic_cast<Model *>(object);
+		if (model)
+			model->variant = (model->variant + 1) % Model::variant_count;
 	}
 }
