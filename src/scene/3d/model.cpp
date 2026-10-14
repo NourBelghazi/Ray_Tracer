@@ -194,6 +194,25 @@ void Model::drawVariant(bool picking) const {
 			lowpoly_mesh.enableColors();
 		}
 		ofPopMatrix();
+	} else if (variant == 4) {
+		if (!voxel_built)
+			buildVoxel();
+
+		ofPushMatrix();
+		ofMultMatrix(model->getModelMatrix());
+		if (picking) {
+			voxel_mesh.disableColors();
+			voxel_mesh.draw();
+			voxel_mesh.enableColors();
+		} else {
+			const ofFloatColor tint = (color_mode == 1) ? ofFloatColor(getFillColor()) : ofFloatColor(1, 1, 1, 1);
+			applyTint(voxel_mesh, voxel_colors, voxel_tint, tint);
+			if (color_mode == 2)
+				voxel_mesh.disableColors();
+			voxel_mesh.draw();
+			voxel_mesh.enableColors();
+		}
+		ofPopMatrix();
 	} else if (variant == 5) {
 		if (!fabric_built)
 			buildFabric();
@@ -227,27 +246,16 @@ std::vector<glm::vec3> Model::collectTriangles(std::vector<ofFloatColor> * color
 	if (colors)
 		colors->clear();
 
-	glm::vec3 lo(FLT_MAX), hi(-FLT_MAX);
-	for (unsigned int i = 0; i < model->getNumMeshes(); i++) {
-		for (auto & v : model->getCurrentAnimatedMesh(i).getVertices()) {
-			lo = glm::min(lo, v);
-			hi = glm::max(hi, v);
-		}
-	}
-	const float mesh_size = glm::length(hi - lo);
-	if (mesh_size <= 0)
-		return triangles;
-	const float ratio = glm::length(model->getSceneMax() - model->getSceneMin()) / mesh_size;
-
 	for (unsigned int m = 0; m < model->getNumMeshes(); m++) {
 		const ofMesh mesh = model->getCurrentAnimatedMesh(m);
+		ofxAssimpMeshHelper & helper = model->getMeshHelper(m);
+		const glm::mat4 matrix = helper.matrix; 
 
 		ofPixels pixels;
 		bool use_texture = false;
 		bool arb = false;
 		ofFloatColor mesh_color = getFillColor();
 		if (colors) {
-			ofxAssimpMeshHelper & helper = model->getMeshHelper(m);
 			if (helper.hasTexture() && mesh.hasTexCoords()) {
 				ofTexture & texture = helper.getTextureRef();
 				texture.readToPixels(pixels);
@@ -264,7 +272,7 @@ std::vector<glm::vec3> Model::collectTriangles(std::vector<ofFloatColor> * color
 			glm::vec2 uv = mesh.getTexCoord(k);
 			if (arb)
 				uv /= glm::vec2(pixels.getWidth(), pixels.getHeight());
-			const float u = uv.x - std::floor(uv.x); // texture qui se repete : on garde 0..1
+			const float u = uv.x - std::floor(uv.x);
 			const float v = uv.y - std::floor(uv.y);
 			const int x = static_cast<int>(u * (pixels.getWidth() - 1));
 			const int y = static_cast<int>(v * (pixels.getHeight() - 1));
@@ -272,7 +280,7 @@ std::vector<glm::vec3> Model::collectTriangles(std::vector<ofFloatColor> * color
 		};
 
 		auto add = [&](ofIndexType k) {
-			triangles.push_back(mesh.getVertex(k) * ratio);
+			triangles.push_back(glm::vec3(matrix * glm::vec4(mesh.getVertex(k), 1.0f)));
 			if (colors)
 				colors->push_back(colorOf(k));
 		};

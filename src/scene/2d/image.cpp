@@ -11,6 +11,7 @@ bool Image::load(const std::string& path)
 
 void Image::grabScreen(int x, int y, int width, int height)
 {
+  glPixelStorei(GL_PACK_ALIGNMENT, 4);
   original.grabScreen(x, y, width, height);
   refresh();
 }
