@@ -24,6 +24,9 @@ private:
   ofParameter<float> rotation;
   ofParameter<float> scale;
   ofParameter<bool> visible;
+  ofParameter<float> opacity;
+  ofxLabel variant_name;
+  ofxLabel color_mode_name;
   ofEventListener attributes_listener;
 
   SceneObject* target = nullptr;

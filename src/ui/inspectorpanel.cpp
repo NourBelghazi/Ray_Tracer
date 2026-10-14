@@ -1,4 +1,5 @@
 #include "ui/inspectorpanel.h"
+#include "scene/3d/model.h"
 
 void InspectorPanel::setup()
 {
@@ -10,13 +11,17 @@ void InspectorPanel::setup()
 	  position_y.set("position y", 0.0f, -ofGetScreenHeight(), ofGetScreenHeight()),
     rotation.set("rotation", 0.0f, -180.0f, 180.0f),
     scale.set("echelle", 1.0f, 0.05f, 5.0f),
-    visible.set("visible", true));
+	  visible.set("visible", true),
+	  opacity.set("opacite", 0.55f, 0.05f, 1.0f));
 
   panel.add(position_x);
   panel.add(position_y);
   panel.add(rotation);
   panel.add(scale);
   panel.add(visible);
+  panel.add(opacity);
+  panel.add(variant_name.setup("variante", "-"));
+  panel.add(color_mode_name.setup("couleur", "-"));
 
   attributes_listener = attributes.parameterChangedE().newListener(
     [this](ofAbstractParameter& changed) { applyToTarget(changed); });
@@ -56,6 +61,19 @@ void InspectorPanel::loadFromTarget()
   rotation = ofWrapDegrees(target->rotation_z);
   scale = target->getScale().x;
   visible = target->visible;
+  auto setText = [](ofxLabel & label, const std::string & text) {
+	  if (label.getParameter().toString() != text)
+		  label = text;
+  };
+  Model * model = dynamic_cast<Model *>(target);
+  if (model) {
+	  opacity = model->opacity;
+	  setText(variant_name, Model::getVariantName(model->variant));
+	  setText(color_mode_name, Model::getColorModeName(model->color_mode));
+  } else {
+	  setText(variant_name, "-");
+	  setText(color_mode_name, "-");
+  }
   loading_from_target = false;
 }
 
@@ -83,5 +101,9 @@ void InspectorPanel::applyToTarget(const ofAbstractParameter& changed)
   else if (name == visible.getName())
   {
 		target->visible = visible;
+  } else if (name == opacity.getName()) {
+	  Model * model = dynamic_cast<Model *>(target);
+	  if (model)
+		  model->opacity = opacity;
   }
 }
