@@ -12,7 +12,7 @@ std::string SelectTool::getName() const
 
 std::string SelectTool::getUsageHint() const
 {
-	return "clic : selectionner    ctrl+clic : ajouter/retirer    glisser : rectangle    g : grouper    u : degrouper    i / m : importer";
+	return "clic : selectionner    ctrl+clic : ajouter/retirer    glisser : rectangle    g : grouper    u : degrouper    i / m : importer image / modele 3d     v : variante    c : couleur";
 }
 
 CursorType SelectTool::getCursor(int x, int y) const

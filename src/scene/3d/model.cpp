@@ -157,21 +157,40 @@ void Model::drawVariant(bool picking) const {
 			lowpoly_mesh.draw();
 			lowpoly_mesh.enableColors();
 		} else {
-			const ofFloatColor tint = (color_mode == 1) ? ofFloatColor(getFillColor()) : ofFloatColor(1, 1, 1, 1);
+			ofFloatColor tint = (color_mode == 1) ? ofFloatColor(getFillColor()) : ofFloatColor(1, 1, 1, 1);
+			tint.a = opacity;
 			applyTint(lowpoly_mesh, lowpoly_colors, lowpoly_tint, tint);
 			if (color_mode == 2)
 				lowpoly_mesh.disableColors();
-			ofEnableAlphaBlending();
+			glEnable(GL_BLEND);
+			glBlendColor(0.0f, 0.0f, 0.0f, opacity);
+			glBlendFunc(GL_CONSTANT_ALPHA, GL_ONE_MINUS_CONSTANT_ALPHA);
 			glDepthMask(GL_FALSE);
 			glEnable(GL_CULL_FACE);
 
+      glBlendColor(0.0f, 0.0f, 0.0f, opacity * 0.5f); 
 			glCullFace(GL_FRONT);
 			lowpoly_mesh.draw();
+			glBlendColor(0.0f, 0.0f, 0.0f, opacity); 
 			glCullFace(GL_BACK);
 			lowpoly_mesh.draw();
 
+			lowpoly_mesh.disableColors(); 
+			glBlendColor(0.0f, 0.0f, 0.0f, 0.35f); 
+			glBlendFunc(GL_CONSTANT_ALPHA, GL_ONE); 
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+			lowpoly_mesh.draw();
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+      updateRim();
+			material.end(); 
+			glBlendColor(0.0f, 0.0f, 0.0f, 0.8f); 
+			glBlendFunc(GL_CONSTANT_ALPHA, GL_ONE); 
+			rim_mesh.draw();
+			material.begin(); 
 			glDisable(GL_CULL_FACE);
 			glDepthMask(GL_TRUE);
+			ofEnableAlphaBlending(); 
 			lowpoly_mesh.enableColors();
 		}
 		ofPopMatrix();
@@ -429,6 +448,7 @@ void Model::buildLowPoly() const {
 	}
 	lowpoly_colors = lowpoly_mesh.getColors();
 	lowpoly_tint = ofFloatColor(1, 1, 1, 1);
+	rim_mesh = lowpoly_mesh;
 }
 
 void Model::applyTint(ofVboMesh & mesh, const std::vector<ofFloatColor> & base, ofFloatColor & current, const ofFloatColor & tint) const {
@@ -438,7 +458,7 @@ void Model::applyTint(ofVboMesh & mesh, const std::vector<ofFloatColor> & base, 
 
 	std::vector<ofFloatColor> & colors = mesh.getColors();
 	for (size_t k = 0; k < colors.size() && k < base.size(); k++)
-		colors[k] = ofFloatColor(base[k].r * tint.r, base[k].g * tint.g, base[k].b * tint.b, base[k].a);
+		colors[k] = ofFloatColor(base[k].r * tint.r, base[k].g * tint.g, base[k].b * tint.b, base[k].a * tint.a);
 }
 
 void Model::setCapturedImage(const ofPixels & pixels) {
@@ -525,4 +545,26 @@ void Model::applyFabricTint(const ofFloatColor & tint) const {
 		}
 	}
 	captured_texture.loadData(tinted);
+}
+
+void Model::updateRim() const {
+	if (!camera)
+		return;
+
+	const glm::mat4 to_world = getGlobalTransformMatrix() * model->getModelMatrix();
+	const glm::vec3 eye = glm::vec3(glm::inverse(to_world) * glm::vec4(camera->getGlobalPosition(), 1.0f));
+
+	const float f0 = 0.04f; 
+	const std::vector<glm::vec3> & vertices = rim_mesh.getVertices();
+	const std::vector<glm::vec3> & normals = rim_mesh.getNormals();
+	std::vector<ofFloatColor> & colors = rim_mesh.getColors();
+
+	for (size_t k = 0; k + 2 < vertices.size(); k += 3) {
+		const glm::vec3 center = (vertices[k] + vertices[k + 1] + vertices[k + 2]) / 3.0f;
+		const glm::vec3 v = glm::normalize(eye - center);
+		const float d = std::abs(glm::dot(normals[k], v));
+		const float f = f0 + (1.0f - f0) * std::pow(1.0f - d, 5.0f);
+		for (int j = 0; j < 3; j++)
+			colors[k + j] = ofFloatColor(f, f, f, 1.0f);
+	}
 }

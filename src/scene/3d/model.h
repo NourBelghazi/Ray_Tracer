@@ -17,6 +17,7 @@ public:
 	static const int variant_count = 6;
 	static std::string getVariantName(int variant);
 	int color_mode = 0;
+	float opacity = 0.55f;
 	static const int color_mode_count = 3;
 	static std::string getColorModeName(int mode);
 	void setCapturedImage(const ofPixels & pixels);
@@ -47,5 +48,7 @@ private:
 	void buildFabric() const;
 	mutable ofFloatColor fabric_tint = ofFloatColor(1, 1, 1, 1);
 	void applyFabricTint(const ofFloatColor & tint) const;
+	mutable ofVboMesh rim_mesh;
+	void updateRim() const;
   std::vector<glm::vec3> collectTriangles(std::vector<ofFloatColor> * colors = nullptr) const;
 };
