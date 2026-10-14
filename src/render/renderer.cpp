@@ -17,6 +17,15 @@ void Renderer::setup()
   shader.load(
     "image_tint_330_vs.glsl",
     "image_tint_330_fs.glsl");
+  // lumiere ponctuelle pour la 3D : en haut, a droite, devant la scene
+  light.setup();
+  light.setPointLight();
+  light.setDiffuseColor(ofColor(255));
+  light.setSpecularColor(ofColor(255));
+  light.setPosition(150, 200, 250);
+
+  // lumiere ambiante faible : les faces a l'ombre restent visibles
+  ofSetGlobalAmbientColor(ofColor(70));
 }
 
 void Renderer::draw(Scene& scene)
@@ -29,19 +38,23 @@ void Renderer::draw(Scene& scene)
   //shader.end();
 }
 
-void Renderer::draw3D(Scene& scene)
-{
-  scene.camera.begin();
-  ofEnableDepthTest();
+void Renderer::draw3D(Scene & scene) {
+	scene.camera.begin();
+	ofEnableDepthTest();
 
-  if (show_origin)
-    drawOrigin();
+	if (show_origin)
+		drawOrigin();
 
-  drawElements(scene, false);
-  drawSelections(scene, false);
+	ofEnableLighting();
+	light.enable();
+	drawElements(scene, false);
+	light.disable();
+	ofDisableLighting();
 
-  ofDisableDepthTest();
-  scene.camera.end();
+	drawSelections(scene, false);
+
+	ofDisableDepthTest();
+	scene.camera.end();
 }
 
 void Renderer::draw2D(const Scene& scene)

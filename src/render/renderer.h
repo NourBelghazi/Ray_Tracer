@@ -23,6 +23,7 @@ public:
 private:
 
   ofNode locator;
+	ofLight light;
 
   void draw3D(Scene& scene);
   void draw2D(const Scene& scene);

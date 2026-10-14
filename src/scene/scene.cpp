@@ -324,11 +324,6 @@ SceneObject * Scene::pickAt(int x, int y) {
 	ofColor color = pixels.getColor(x, y);
 	int id = color.r * 256 * 256 + color.g * 256 + color.b;
 
-	ofSaveImage(pixels, "pick_debug.png");
-	ofLog() << "<pick> souris " << x << ", " << y
-			<< " couleur " << (int)color.r << " " << (int)color.g << " " << (int)color.b
-			<< " id " << id;
-
 	if (id <= 0 || id > static_cast<int>(elements.size()))
 		return nullptr;
 	return elements[id - 1].get();
