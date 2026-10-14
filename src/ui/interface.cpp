@@ -13,6 +13,9 @@ void Interface::setup(const std::vector<Tool*>& tools)
   move_up_button.setup("Monter");
   move_down_button.setup("Descendre");
   rename_button.setup("Renommer");
+  duplicate_button.setup("Dupliquer");
+  variant_button.setup("Variante suivante (3D)");
+  color_mode_button.setup("Mode de couleur (3D)");
   saturation.setup("saturation", 1.0f, 0.0f, 2.0f);
   stroke_width.setup("epaisseur contour", 2.0f, 0.5f, 20.0f);
   hsb_mode.setup("mode HSB", false);
@@ -83,9 +86,12 @@ void Interface::rebuildPanel()
   panel.add(&undo_button);
   panel.add(&redo_button);
   panel.add(&delete_button);
+  panel.add(&duplicate_button);
   panel.add(&move_up_button);
   panel.add(&move_down_button);
   panel.add(&rename_button);
+  panel.add(&variant_button);
+  panel.add(&color_mode_button);
   panel.add(&import_image_button);
   panel.add(&import_model_button);
   panel.add(&stroke_width);

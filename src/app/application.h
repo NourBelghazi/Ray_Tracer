@@ -65,6 +65,9 @@ private:
   void onMoveUpClicked();
   void onMoveDownClicked();
   void onRenameClicked();
+  void onDuplicateClicked();
+  void onVariantClicked();
+  void onColorModeClicked();
   void renameSelection();
   void finishRename(bool apply);
   void drawRenameBox() const;

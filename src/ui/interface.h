@@ -24,6 +24,9 @@ public:
   ofxButton move_up_button;
   ofxButton move_down_button;
   ofxButton rename_button;
+  ofxButton duplicate_button;
+  ofxButton variant_button;
+  ofxButton color_mode_button;
 
   ToolBar toolbar;
   ofxFloatSlider stroke_width;

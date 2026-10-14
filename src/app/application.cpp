@@ -29,6 +29,9 @@ void Application::setup()
   gui.move_up_button.addListener(this, &Application::onMoveUpClicked);
   gui.move_down_button.addListener(this, &Application::onMoveDownClicked);
   gui.rename_button.addListener(this, &Application::onRenameClicked);
+  gui.duplicate_button.addListener(this, &Application::onDuplicateClicked);
+  gui.variant_button.addListener(this, &Application::onVariantClicked);
+  gui.color_mode_button.addListener(this, &Application::onColorModeClicked);
 
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
@@ -348,6 +351,18 @@ void Application::onMoveDownClicked() {
 
 void Application::onRenameClicked() {
 	renameSelection();
+}
+
+void Application::onDuplicateClicked() {
+	duplicateSelection();
+}
+
+void Application::onVariantClicked() {
+	cycleVariant();
+}
+
+void Application::onColorModeClicked() {
+	cycleColorMode();
 }
 
 void Application::renameSelection() {
