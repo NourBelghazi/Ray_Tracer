@@ -10,17 +10,10 @@ raccourci clavier et bouton dans l'interface) et du critère
 RGB/HSB pour contour, remplissage et fond) ; diagnostic de
 l'architecture actuelle (Renderer, Interface) ;
 rédaction d'un rapport de suivi pour l'équipe.
-* Sasha : mise en place du projet openFrameworks initial ; implémentation
-du critère 1.3 (échantillonnage d'images : mode crop permettant
-de sélectionner une région couvrant une ou plusieurs images et
-de la coller comme nouvelle image avec Ctrl+V, mise à l'échelle
-à la molette) ; ajustement de la saturation de l'image copiée
-(S + molette ou curseur dans l'interface) ; création des classes
-Image et Interface ; classe de base Element2D et liste
-d'affichage des éléments de la scène ; sélection multiple par
-rectangle et suppression des éléments sélectionnés (Backspace).
-\*Note : ce résumé a été rédigé avec l'aide d'une IA à
-partir de l'historique des commits git
+* Sasha : mise en place du projet ; critère 1.3, crop d'une ou plusieurs
+images collé comme nouvelle image, avec ajustement de la saturation ;
+critère 3.2, sélection multiple par rectangle et suppression des éléments ; refactorisation
+de l'architecture du projet.
 * Clara :
 * Nour :
 
@@ -28,7 +21,8 @@ partir de l'historique des commits git
 
 * Colombe : critère 3.3, déplacement, rotation (R) et redimensionnement (S)
 des éléments sélectionnés à la souris.
-* Sasha :
+* Sasha : critère 4.3, importation de modèles 3D ; critère 3.3,
+translation, rotation et échelle des modèles 3D avec un gizmo.
 * Clara :
 * Nour :
 
