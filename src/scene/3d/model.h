@@ -2,6 +2,11 @@
 
 #include "scene/3d/element3d.h"
 #include "ofxAssimpModelLoader.h"
+#include <set>
+#include <tuple>
+#include <map>
+#include <array>
+#include <algorithm>
 
 class Model : public Element3D {
 public:
@@ -9,8 +14,11 @@ public:
 	std::shared_ptr<ofxAssimpModelLoader> model = std::make_shared<ofxAssimpModelLoader>();
 	ofCamera * camera = nullptr;
 	int variant = 0;
-	static const int variant_count = 5;
+	static const int variant_count = 6;
 	static std::string getVariantName(int variant);
+	int color_mode = 0;
+	static const int color_mode_count = 3;
+	static std::string getColorModeName(int mode);
 	std::string getTypeName() const override;
 	void customDraw(const ofBaseRenderer * renderer) const override;
 	void drawSelection() const override;
@@ -20,4 +28,16 @@ public:
 
 private:
 	void drawVariant(bool picking) const;
+	mutable ofVboMesh voxel_mesh;
+	mutable bool voxel_built = false;
+	mutable std::vector<ofFloatColor> voxel_colors;
+	mutable ofFloatColor voxel_tint = ofFloatColor(1, 1, 1, 1);
+	void buildVoxel() const;
+	mutable ofVboMesh lowpoly_mesh;
+	mutable bool lowpoly_built = false;
+	void buildLowPoly() const;
+	mutable std::vector<ofFloatColor> lowpoly_colors;
+	mutable ofFloatColor lowpoly_tint = ofFloatColor(1, 1, 1, 1);
+	void applyTint(ofVboMesh & mesh, const std::vector<ofFloatColor> & base, ofFloatColor & current, const ofFloatColor & tint) const;
+	std::vector<glm::vec3> collectTriangles(std::vector<ofFloatColor> * colors = nullptr) const;
 };

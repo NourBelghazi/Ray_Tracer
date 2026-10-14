@@ -159,6 +159,10 @@ void Application::keyReleased(int key) {
 	  cycleVariant();
   }
 
+  if (key == 'c' || key == 'C') {
+	  cycleColorMode();
+  }
+
   if (key == 'g' || key == 'G') {
 	  GroupResult result = scene.groupSelection();
 	  if (result.group)
@@ -439,5 +443,13 @@ void Application::cycleVariant() {
 		Model * model = dynamic_cast<Model *>(object);
 		if (model)
 			model->variant = (model->variant + 1) % Model::variant_count;
+	}
+}
+
+void Application::cycleColorMode() {
+	for (SceneObject * object : scene.getSelection()) {
+		Model * model = dynamic_cast<Model *>(object);
+		if (model)
+			model->color_mode = (model->color_mode + 1) % Model::color_mode_count;
 	}
 }

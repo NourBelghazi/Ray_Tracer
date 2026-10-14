@@ -9,13 +9,26 @@ std::string Model::getVariantName(int variant) {
 	case 1:
 		return "couleur unie";
 	case 2:
-		return "metal";
+		return "or";
 	case 3:
-		return "texturee";
+		return "cristal";
 	case 4:
-		return "gonflee";
+		return "voxel";
+	case 5:
+		return "texture capturee";
 	default:
 		return "originale";
+	}
+}
+
+std::string Model::getColorModeName(int mode) {
+	switch (mode) {
+	case 1:
+		return "teinte";
+	case 2:
+		return "remplissage";
+	default:
+		return "couleurs du modele";
 	}
 }
 
@@ -110,7 +123,15 @@ void Model::drawVariant(bool picking) const {
 			material.setSpecularColor(ofColor(255, 230, 150));
 			material.setShininess(90);
 			break;
-
+		case 3: {
+			const ofColor fill = getFillColor();
+			const ofColor tint = (color_mode == 2) ? fill : ofColor(255);
+			material.setAmbientColor(ofColor(tint.r * 0.25f, tint.g * 0.25f, tint.b * 0.25f, 140));
+			material.setDiffuseColor(ofColor(tint.r, tint.g, tint.b, 140));
+			material.setSpecularColor(ofColor(255, 255, 255, 255));
+			material.setShininess(120);
+			break;
+		}
 		default:
 			material.setDiffuseColor(getFillColor());
 			material.setSpecularColor(ofColor(40));
@@ -120,7 +141,57 @@ void Model::drawVariant(bool picking) const {
 		material.begin();
 	}
 
-	model->draw(OF_MESH_FILL);
+	if (variant == 3) {
+		if (!lowpoly_built)
+			buildLowPoly();
+
+		ofPushMatrix();
+		ofMultMatrix(model->getModelMatrix());
+		if (picking) {
+			lowpoly_mesh.disableColors();
+			lowpoly_mesh.draw();
+			lowpoly_mesh.enableColors();
+		} else {
+			const ofFloatColor tint = (color_mode == 1) ? ofFloatColor(getFillColor()) : ofFloatColor(1, 1, 1, 1);
+			applyTint(lowpoly_mesh, lowpoly_colors, lowpoly_tint, tint);
+			if (color_mode == 2)
+				lowpoly_mesh.disableColors();
+			ofEnableAlphaBlending();
+			glDepthMask(GL_FALSE);
+			glEnable(GL_CULL_FACE);
+
+			glCullFace(GL_FRONT);
+			lowpoly_mesh.draw();
+			glCullFace(GL_BACK);
+			lowpoly_mesh.draw();
+
+			glDisable(GL_CULL_FACE);
+			glDepthMask(GL_TRUE);
+			lowpoly_mesh.enableColors();
+		}
+		ofPopMatrix();
+	} else if (variant == 4) {
+		if (!voxel_built)
+			buildVoxel();
+
+		ofPushMatrix();
+		ofMultMatrix(model->getModelMatrix());
+		if (picking) {
+			voxel_mesh.disableColors();
+			voxel_mesh.draw();
+			voxel_mesh.enableColors();
+		} else {
+			const ofFloatColor tint = (color_mode == 1) ? ofFloatColor(getFillColor()) : ofFloatColor(1, 1, 1, 1);
+			applyTint(voxel_mesh, voxel_colors, voxel_tint, tint);
+			if (color_mode == 2)
+				voxel_mesh.disableColors();
+			voxel_mesh.draw();
+			voxel_mesh.enableColors();
+		}
+		ofPopMatrix();
+	} else {
+		model->draw(OF_MESH_FILL);
+	}
 
 	if (!picking)
 		material.end();
@@ -128,4 +199,242 @@ void Model::drawVariant(bool picking) const {
 	model->enableColors();
 	model->enableMaterials();
 	model->enableTextures();
+}
+
+std::vector<glm::vec3> Model::collectTriangles(std::vector<ofFloatColor> * colors) const {
+	std::vector<glm::vec3> triangles;
+	if (colors)
+		colors->clear();
+
+	glm::vec3 lo(FLT_MAX), hi(-FLT_MAX);
+	for (unsigned int i = 0; i < model->getNumMeshes(); i++) {
+		for (auto & v : model->getCurrentAnimatedMesh(i).getVertices()) {
+			lo = glm::min(lo, v);
+			hi = glm::max(hi, v);
+		}
+	}
+	const float mesh_size = glm::length(hi - lo);
+	if (mesh_size <= 0)
+		return triangles;
+	const float ratio = glm::length(model->getSceneMax() - model->getSceneMin()) / mesh_size;
+
+	for (unsigned int m = 0; m < model->getNumMeshes(); m++) {
+		const ofMesh mesh = model->getCurrentAnimatedMesh(m);
+
+		ofPixels pixels;
+		bool use_texture = false;
+		bool arb = false;
+		ofFloatColor mesh_color = getFillColor();
+		if (colors) {
+			ofxAssimpMeshHelper & helper = model->getMeshHelper(m);
+			if (helper.hasTexture() && mesh.hasTexCoords()) {
+				ofTexture & texture = helper.getTextureRef();
+				texture.readToPixels(pixels);
+				use_texture = pixels.isAllocated();
+				arb = texture.getTextureData().textureTarget == GL_TEXTURE_RECTANGLE_ARB;
+			}
+			if (!use_texture)
+				mesh_color = helper.material.getDiffuseColor();
+		}
+
+		auto colorOf = [&](ofIndexType k) {
+			if (!use_texture)
+				return mesh_color;
+			glm::vec2 uv = mesh.getTexCoord(k);
+			if (arb)
+				uv /= glm::vec2(pixels.getWidth(), pixels.getHeight());
+			const float u = uv.x - std::floor(uv.x); // texture qui se repete : on garde 0..1
+			const float v = uv.y - std::floor(uv.y);
+			const int x = static_cast<int>(u * (pixels.getWidth() - 1));
+			const int y = static_cast<int>(v * (pixels.getHeight() - 1));
+			return ofFloatColor(pixels.getColor(x, y));
+		};
+
+		auto add = [&](ofIndexType k) {
+			triangles.push_back(mesh.getVertex(k) * ratio);
+			if (colors)
+				colors->push_back(colorOf(k));
+		};
+
+		if (mesh.hasIndices())
+			for (ofIndexType i : mesh.getIndices())
+				add(i);
+		else
+			for (ofIndexType k = 0; k < mesh.getNumVertices(); k++)
+				add(k);
+	}
+	return triangles;
+}
+
+void Model::buildVoxel() const {
+	voxel_mesh.clear();
+	voxel_mesh.setMode(OF_PRIMITIVE_TRIANGLES);
+	voxel_built = true;
+
+	std::vector<ofFloatColor> colors;
+	std::vector<glm::vec3> triangles = collectTriangles(&colors);
+	if (triangles.size() < 3)
+		return;
+
+	glm::vec3 min = triangles[0];
+	glm::vec3 max = triangles[0];
+	for (const glm::vec3 & p : triangles) {
+		min = glm::min(min, p);
+		max = glm::max(max, p);
+	}
+
+	const glm::vec3 extent = max - min;
+	const float size = std::max({ extent.x, extent.y, extent.z }) / 40.0f;
+	if (size <= 0)
+		return;
+
+	using Cell = std::tuple<int, int, int>;
+	struct Voxel {
+		glm::vec3 color_sum = glm::vec3(0.0f);
+		int count = 0;
+	};
+	std::map<Cell, Voxel> voxels;
+	auto addPoint = [&](const glm::vec3 & p, const glm::vec3 & color) {
+		glm::ivec3 i = glm::ivec3(glm::floor((p - min) / size));
+		Voxel & v = voxels[Cell(i.x, i.y, i.z)];
+		v.color_sum += color;
+		v.count++;
+	};
+
+	for (size_t t = 0; t + 2 < triangles.size(); t += 3) {
+		const glm::vec3 & A = triangles[t];
+		const glm::vec3 & B = triangles[t + 1];
+		const glm::vec3 & C = triangles[t + 2];
+		const glm::vec3 cA(colors[t].r, colors[t].g, colors[t].b);
+		const glm::vec3 cB(colors[t + 1].r, colors[t + 1].g, colors[t + 1].b);
+		const glm::vec3 cC(colors[t + 2].r, colors[t + 2].g, colors[t + 2].b);
+
+		const float longest = std::max({ glm::length(B - A), glm::length(C - B), glm::length(A - C) });
+		const int steps = std::min(16, std::max(1, static_cast<int>(std::ceil(longest / (size * 0.5f)))));
+
+		for (int u = 0; u <= steps; u++) {
+			for (int w = 0; u + w <= steps; w++) {
+				const float a = static_cast<float>(u) / steps;
+				const float b = static_cast<float>(w) / steps;
+				addPoint(A + a * (B - A) + b * (C - A), cA + a * (cB - cA) + b * (cC - cA));
+			}
+		}
+	}
+
+	ofMesh box = ofMesh::box(size, size, size, 1, 1, 1);
+
+	for (const auto & entry : voxels) {
+		const Cell & cell = entry.first;
+		const Voxel & v = entry.second;
+
+		const glm::vec3 index(std::get<0>(cell), std::get<1>(cell), std::get<2>(cell));
+		const glm::vec3 center = min + (index + 0.5f) * size;
+		const glm::vec3 rgb = v.color_sum / static_cast<float>(v.count);
+		const ofFloatColor color(rgb.r, rgb.g, rgb.b, 1.0f);
+
+		for (ofIndexType i : box.getIndices()) {
+			voxel_mesh.addVertex(box.getVertex(i) + center);
+			voxel_mesh.addNormal(box.getNormal(i));
+			voxel_mesh.addColor(color);
+		}
+	}
+
+	voxel_colors = voxel_mesh.getColors();
+	voxel_tint = ofFloatColor(1, 1, 1, 1);
+}
+void Model::buildLowPoly() const {
+	lowpoly_mesh.clear();
+	lowpoly_mesh.setMode(OF_PRIMITIVE_TRIANGLES);
+	lowpoly_built = true;
+
+	std::vector<ofFloatColor> colors;
+	std::vector<glm::vec3> triangles = collectTriangles(&colors);
+	if (triangles.size() < 3)
+		return;
+
+	glm::vec3 min = triangles[0];
+	glm::vec3 max = triangles[0];
+	for (const glm::vec3 & p : triangles) {
+		min = glm::min(min, p);
+		max = glm::max(max, p);
+	}
+
+	const glm::vec3 extent = max - min;
+	const float size = std::max({ extent.x, extent.y, extent.z }) / 25.0f;
+	if (size <= 0)
+		return;
+
+	using Cell = std::tuple<int, int, int>;
+	auto cellOf = [&](const glm::vec3 & p) {
+		glm::ivec3 i = glm::ivec3(glm::floor((p - min) / size));
+		return Cell(i.x, i.y, i.z);
+	};
+
+	struct Cluster {
+		glm::vec3 sum = glm::vec3(0.0f);
+		glm::vec3 color_sum = glm::vec3(0.0f);
+		int count = 0;
+	};
+	std::map<Cell, Cluster> clusters;
+	for (size_t k = 0; k < triangles.size(); k++) {
+		Cluster & c = clusters[cellOf(triangles[k])];
+		c.sum += triangles[k];
+		c.color_sum += glm::vec3(colors[k].r, colors[k].g, colors[k].b);
+		c.count++;
+	}
+
+	auto average = [&](const Cell & cell) {
+		const Cluster & c = clusters[cell];
+		return c.sum / static_cast<float>(c.count);
+	};
+	auto averageColor = [&](const Cell & cell) {
+		const Cluster & c = clusters[cell];
+		return c.color_sum / static_cast<float>(c.count);
+	};
+
+	std::set<std::array<Cell, 3>> done;
+	for (size_t t = 0; t + 2 < triangles.size(); t += 3) {
+		const Cell ca = cellOf(triangles[t]);
+		const Cell cb = cellOf(triangles[t + 1]);
+		const Cell cc = cellOf(triangles[t + 2]);
+
+		if (ca == cb || cb == cc || ca == cc)
+			continue;
+
+		std::array<Cell, 3> key = { ca, cb, cc };
+		std::sort(key.begin(), key.end());
+		if (!done.insert(key).second)
+			continue;
+
+		const glm::vec3 A = average(ca);
+		const glm::vec3 B = average(cb);
+		const glm::vec3 C = average(cc);
+
+		glm::vec3 normal = glm::cross(B - A, C - A);
+		const float length = glm::length(normal);
+		if (length <= 0)
+			continue;
+		normal /= length;
+
+		const glm::vec3 rgb = (averageColor(ca) + averageColor(cb) + averageColor(cc)) / 3.0f;
+		const ofFloatColor face_color(rgb.r, rgb.g, rgb.b, 1.0f);
+
+		for (const glm::vec3 & p : { A, B, C }) {
+			lowpoly_mesh.addVertex(p);
+			lowpoly_mesh.addNormal(normal);
+			lowpoly_mesh.addColor(face_color);
+		}
+	}
+	lowpoly_colors = lowpoly_mesh.getColors();
+	lowpoly_tint = ofFloatColor(1, 1, 1, 1);
+}
+
+void Model::applyTint(ofVboMesh & mesh, const std::vector<ofFloatColor> & base, ofFloatColor & current, const ofFloatColor & tint) const {
+	if (tint == current)
+		return;
+	current = tint;
+
+	std::vector<ofFloatColor> & colors = mesh.getColors();
+	for (size_t k = 0; k < colors.size() && k < base.size(); k++)
+		colors[k] = ofFloatColor(base[k].r * tint.r, base[k].g * tint.g, base[k].b * tint.b, base[k].a);
 }

@@ -71,6 +71,7 @@ private:
   void moveSelection(int offset);
   void duplicateSelection();
   void cycleVariant();
+  void cycleColorMode();
 
   bool renaming = false;
   std::string rename_buffer;
