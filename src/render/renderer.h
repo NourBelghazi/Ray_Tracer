@@ -143,7 +143,7 @@ private:
   void draw2DBehind(const Scene& scene);
   void drawGridLayer(Scene& scene);
   void drawOrigin();
-  void drawGrid();
+  void drawGrid(const ofCamera& camera);
   void drawElements(const Scene& scene, bool screen_space, const Filter& filter = nullptr);
   void drawSelections(const Scene& scene, bool screen_space);
 };

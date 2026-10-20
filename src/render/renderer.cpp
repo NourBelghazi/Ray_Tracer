@@ -342,7 +342,7 @@ void Renderer::drawGridLayer(Scene& scene)
 
   scene.camera.begin();
   ofDisableDepthTest();
-  drawGrid();
+  drawGrid(scene.camera);
   scene.camera.end();
 }
 
@@ -379,30 +379,77 @@ void Renderer::drawOrigin() {
   ofPopMatrix();
 }
 
-void Renderer::drawGrid() {
-  const int line_count = 20;
-  const float spacing = 10.0f;
-  const float extent = line_count * spacing;
+void Renderer::drawGrid(const ofCamera& camera) {
+  // grille au sol (Sasha), amelioree : espacement adapte au zoom, lignes principales
+  // toutes les 5 lignes, grille centree sous le regard (semble infinie) et fondu avec la distance
+  const glm::vec3 eye = camera.getGlobalPosition();
 
-  ofPushStyle();
-  ofSetLineWidth(1);
+  // espacement : puissance de 10 selon la hauteur de la camera (1, 10, 100...)
+  const float height = std::max(std::abs(eye.y), 1.0f);
+  const float spacing = std::max(1.0f, std::pow(10.0f, std::floor(std::log10(height / 2.0f))));
+  const int half_count = 40;
+  const float extent = half_count * spacing;
 
-  for (int i = -line_count; i <= line_count; i++) {
-    const float offset = i * spacing;
+  // centre : point du sol vise par la camera (sol y = 0 : t = -eye.y / look.y),
+  // limite a mi-distance de la grille, puis aligne sur l'espacement
+  glm::vec3 center(eye.x, 0.0f, eye.z);
+  const glm::vec3 look = camera.getLookAtDir();
+  if (std::abs(look.y) > 1e-3f) {
+    const float t = -eye.y / look.y;
+    if (t > 0.0f)
+      center = eye + t * look;
+  }
+  glm::vec2 offset(center.x - eye.x, center.z - eye.z);
+  if (glm::length(offset) > extent * 0.5f)
+    offset = glm::normalize(offset) * extent * 0.5f;
+  center.x = std::round((eye.x + offset.x) / spacing) * spacing;
+  center.z = std::round((eye.z + offset.y) / spacing) * spacing;
 
-    if (i == 0)
-      ofSetColor(200, 60, 60);
+  // couleur des lignes selon le fond : claires sur fond sombre, sombres sur fond clair
+  const ofColor background = ofGetBackgroundColor();
+  const float luminance = 0.299f * background.r + 0.587f * background.g + 0.114f * background.b;
+  const ofColor ink = luminance < 128.0f ? ofColor(255) : ofColor(0);
+
+  // chaque ligne est coupee en segments pour le fondu : alpha x (1 - (d / etendue)^2)
+  ofMesh mesh;
+  mesh.setMode(OF_PRIMITIVE_LINES);
+  const int segments = 16;
+  auto addLine = [&](const glm::vec3& a, const glm::vec3& b, const ofColor& color, float alpha) {
+    for (int k = 0; k < segments; k++) {
+      const glm::vec3 p = a + (b - a) * (static_cast<float>(k) / segments);
+      const glm::vec3 q = a + (b - a) * (static_cast<float>(k + 1) / segments);
+      for (const glm::vec3& v : { p, q }) {
+        const float d = glm::length(glm::vec2(v.x - center.x, v.z - center.z)) / extent;
+        const float fade = std::max(0.0f, 1.0f - d * d);
+        mesh.addVertex(v);
+        mesh.addColor(ofColor(color, alpha * fade));
+      }
+    }
+  };
+
+  for (int i = -half_count; i <= half_count; i++) {
+    const float x = center.x + i * spacing;
+    const float z = center.z + i * spacing;
+    const int index_x = static_cast<int>(std::round(x / spacing));
+    const int index_z = static_cast<int>(std::round(z / spacing));
+
+    // ligne parallele a X (a hauteur z) : axe X en rouge si z = 0
+    if (index_z == 0)
+      addLine({ center.x - extent, 0.0f, z }, { center.x + extent, 0.0f, z }, ofColor(220, 70, 70), 230.0f);
     else
-      ofSetColor(90);
-    ofDrawLine(-extent, 0, offset, extent, 0, offset);
+      addLine({ center.x - extent, 0.0f, z }, { center.x + extent, 0.0f, z }, ink, index_z % 5 == 0 ? 90.0f : 35.0f);
 
-    if (i == 0)
-      ofSetColor(60, 90, 200);
+    // ligne parallele a Z (a la position x) : axe Z en bleu si x = 0
+    if (index_x == 0)
+      addLine({ x, 0.0f, center.z - extent }, { x, 0.0f, center.z + extent }, ofColor(70, 110, 230), 230.0f);
     else
-      ofSetColor(90);
-    ofDrawLine(offset, 0, -extent, offset, 0, extent);
+      addLine({ x, 0.0f, center.z - extent }, { x, 0.0f, center.z + extent }, ink, index_x % 5 == 0 ? 90.0f : 35.0f);
   }
 
+  ofPushStyle();
+  ofEnableAlphaBlending();
+  ofSetLineWidth(1.0f);
+  mesh.draw();
   ofPopStyle();
 }
 
