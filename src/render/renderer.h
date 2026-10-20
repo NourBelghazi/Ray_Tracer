@@ -28,6 +28,7 @@ private:
   void draw3D(Scene& scene);
   void draw2D(const Scene& scene);
   void drawOrigin();
+  void drawGrid();
   void drawElements(const Scene& scene, bool screen_space);
   void drawSelections(const Scene& scene, bool screen_space);
 };

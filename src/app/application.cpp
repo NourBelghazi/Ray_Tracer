@@ -14,6 +14,9 @@ void Application::setup()
   cursor_manager.setup();
   gui.setup({ &select_tool, &crop_tool, &transform_tool });
   scene.setup();
+  SceneObject * tree = scene.loadModel(ofToDataPath("tree/Lowpoly_tree_sample.obj"));
+  if (tree)
+    tree->setPosition(0, 0, 0);
 
   select_tool.setup(&scene);
   crop_tool.setup(&scene, &gui, &history);
@@ -51,6 +54,7 @@ void Application::update()
   const int y = ofGetMouseY();
   cursor_manager.apply(isOverInterface(x, y) ? CursorType::Arrow : active_tool->getCursor(x, y));
 
+  scene.camera.update();
   transform_tool.update();
 
   inspector_panel.inspect(scene.getSingleSelection());
@@ -107,6 +111,9 @@ void Application::keyPressed(int key)
 		return;
 	}
 
+  if (scene.camera.keyPressed(key))
+    return;
+
   bool ctrl = ofGetKeyPressed(OF_KEY_LEFT_CONTROL) || ofGetKeyPressed(OF_KEY_RIGHT_CONTROL);
 	if (!ctrl)
 		return;
@@ -136,6 +143,9 @@ void Application::keyReleased(int key) {
 
 	if (renaming || keys_typed_while_renaming.erase(key))
 		return;
+
+  if (scene.camera.keyReleased(key))
+    return;
 
   if (key == ' ')
     renderer.imageExport("render", "png");
@@ -196,11 +206,15 @@ void Application::mousePressed(int x, int y, int button) {
   else if (hierarchy_panel.contains(x, y))
     hierarchy_panel.mousePressed(x, y, button);
   else if (!isOverInterface(x, y))
+  {
+    scene.camera.mousePressed(x, y, button);
     active_tool->mousePressed(x, y, button);
+  }
 }
 
 void Application::mouseReleased(int x, int y, int button)
 {
+  scene.camera.mouseReleased(x, y, button);
   active_tool->mouseReleased(x, y, button);
 }
 
@@ -209,6 +223,7 @@ void Application::mouseScrolled(int x, int y, float scroll_x, float scroll_y) {
 }
 
 void Application::mouseDragged(int x, int y, int button) {
+	scene.camera.mouseDragged(x, y, button);
 	active_tool->mouseDragged(x, y, button);
 }
 

@@ -3,6 +3,7 @@
 #include "ofMain.h"
 #include "scene/sceneobject.h"
 #include "scene/group.h"
+#include "scene/camera.h"
 
 struct DeletedEntry {
 	SceneObject * parent = nullptr; 
@@ -49,7 +50,7 @@ public:
   int offset_vertical;
   int offset_horizontal;
 
-  ofCamera camera;
+  Camera camera;
 
   void setup();
 
