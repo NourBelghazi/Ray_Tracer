@@ -57,3 +57,15 @@ Scène vide au démarrage.
 * Sasha :
 * Clara :
 * Nour :
+
+## Semaine du 19 octobre 2026
+
+* Colombe :
+* Sasha : caméra interactive (classe Camera) qui remplace la caméra de la
+scène : clic droit maintenu pour piloter, souris pour le lacet et le
+tangage, W/A/S/D pour avancer, reculer et se déplacer latéralement, R/F
+pour monter et descendre, Q/E pour le roulis ; grille au sol sur le plan
+X/Z (axe X en rouge, axe Z en bleu) ; modèle d'arbre low-poly chargé à
+l'origine de la scène au démarrage.
+* Clara :
+* Nour :
