@@ -4,24 +4,20 @@
 void InspectorPanel::setup()
 {
   panel.setup("Inspecteur", "inspector.xml");
-  panel.add(target_name.setup("objet", ""));
+  target_name.setup("objet", "");
+  variant_name.setup("variante", "-");
+  color_mode_name.setup("couleur", "-");
 
   attributes.add(
     position_x.set("position x", 0.0f, -ofGetScreenWidth(), ofGetScreenWidth()),
-	  position_y.set("position y", 0.0f, -ofGetScreenHeight(), ofGetScreenHeight()),
+    position_y.set("position y", 0.0f, -ofGetScreenHeight(), ofGetScreenHeight()),
     rotation.set("rotation", 0.0f, -180.0f, 180.0f),
     scale.set("echelle", 1.0f, 0.05f, 5.0f),
-	  visible.set("visible", true),
-	  opacity.set("opacite", 0.55f, 0.05f, 1.0f));
+    visible.set("visible", true),
+    opacity.set("opacite", 0.55f, 0.05f, 1.0f),
+    behind_3d.set("derriere la 3D", false));
 
-  panel.add(position_x);
-  panel.add(position_y);
-  panel.add(rotation);
-  panel.add(scale);
-  panel.add(visible);
-  panel.add(opacity);
-  panel.add(variant_name.setup("variante", "-"));
-  panel.add(color_mode_name.setup("couleur", "-"));
+  rebuildPanel(TargetKind::Other);
 
   attributes_listener = attributes.parameterChangedE().newListener(
     [this](ofAbstractParameter& changed) { applyToTarget(changed); });
@@ -30,8 +26,50 @@ void InspectorPanel::setup()
 void InspectorPanel::inspect(SceneObject* target)
 {
   this->target = target;
-  if (target)
-    loadFromTarget();
+  if (!target)
+    return;
+
+  // le panneau change de contenu seulement quand le type d'objet change
+  const TargetKind kind = kindOf(target);
+  if (kind != shown_kind)
+    rebuildPanel(kind);
+
+  loadFromTarget();
+}
+
+InspectorPanel::TargetKind InspectorPanel::kindOf(const SceneObject* target)
+{
+  if (!target)
+    return TargetKind::None;
+  if (dynamic_cast<const Model*>(target))
+    return TargetKind::Model3D;
+  if (target->screen_space)
+    return TargetKind::Element2D;
+  return TargetKind::Other;
+}
+
+void InspectorPanel::rebuildPanel(TargetKind kind)
+{
+  panel.clear();
+  panel.add(&target_name);
+  panel.add(position_x);
+  panel.add(position_y);
+  panel.add(rotation);
+  panel.add(scale);
+  panel.add(visible);
+
+  // 2D : choix de la couche (devant ou derriere les elements 3D)
+  if (kind == TargetKind::Element2D)
+    panel.add(behind_3d);
+
+  // modeles 3D : opacite, variante et mode de couleur (4.4)
+  if (kind == TargetKind::Model3D) {
+    panel.add(opacity);
+    panel.add(&variant_name);
+    panel.add(&color_mode_name);
+  }
+
+  shown_kind = kind;
 }
 
 void InspectorPanel::place(const glm::vec2& top_left)
@@ -61,6 +99,7 @@ void InspectorPanel::loadFromTarget()
   rotation = ofWrapDegrees(target->rotation_z);
   scale = target->getScale().x;
   visible = target->visible;
+  behind_3d = target->behind_3d;
   auto setText = [](ofxLabel & label, const std::string & text) {
 	  if (label.getParameter().toString() != text)
 		  label = text;
@@ -101,6 +140,8 @@ void InspectorPanel::applyToTarget(const ofAbstractParameter& changed)
   else if (name == visible.getName())
   {
 		target->visible = visible;
+  } else if (name == behind_3d.getName()) {
+	  target->behind_3d = behind_3d;
   } else if (name == opacity.getName()) {
 	  Model * model = dynamic_cast<Model *>(target);
 	  if (model)

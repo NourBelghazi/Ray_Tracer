@@ -20,6 +20,7 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 		state.rotation_z = element.rotation_z;
 		state.fill_color = element.getFillColor();
 		state.visible = element.visible;
+		state.behind_3d = element.behind_3d;
 		state.name = element.name;
 		return state;
 	}
@@ -32,6 +33,7 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
            a.rotation_z == b.rotation_z &&
             a.fill_color == b.fill_color &&
             a.visible == b.visible &&
+            a.behind_3d == b.behind_3d &&
             a.name == b.name;
   }
 
@@ -50,6 +52,7 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	    element->rotation_z = state.rotation_z;
 		  element->setFillColor(state.fill_color);
 		  element->visible = state.visible;
+		  element->behind_3d = state.behind_3d;
 		  element->name = state.name;
 	  }
   }

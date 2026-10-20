@@ -6,8 +6,18 @@ SceneObject::SceneObject(const SceneObject& other)
     selected(other.selected),
     visible(other.visible),
     screen_space(other.screen_space),
+    behind_3d(other.behind_3d),
     fill_color(other.fill_color)
 {
+}
+
+bool SceneObject::isBehind3D() const
+{
+  // un element est derriere la 3D s'il l'est lui-meme ou si un de ses groupes parents l'est
+  for (const SceneObject* current = this; current; current = current->getParentObject())
+    if (current->behind_3d)
+      return true;
+  return false;
 }
 
 void SceneObject::setFillColor(const ofColor& color)

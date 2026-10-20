@@ -10,6 +10,7 @@ public:
   bool selected = false;
   bool visible = true;
   bool screen_space = true;
+  bool behind_3d = false;   // elements 2D : dessines derriere les elements 3D
   float rotation_z = 0.0f;
 
   SceneObject() = default;
@@ -23,6 +24,7 @@ public:
   virtual std::unique_ptr<SceneObject> clone() const { return nullptr; }
   virtual void drawForPicking() const { draw(); }
   virtual void setFillColor(const ofColor& color);
+  bool isBehind3D() const;
   const ofColor & getFillColor() const;
 
   SceneObject* addChild(std::unique_ptr<SceneObject> child);

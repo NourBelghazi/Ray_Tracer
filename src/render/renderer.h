@@ -140,6 +140,8 @@ private:
   void drawEffects(const Scene& scene);
   static float toDistance(float depth, const ofCamera& camera);
   void draw2D(const Scene& scene);
+  void draw2DBehind(const Scene& scene);
+  void drawGridLayer(Scene& scene);
   void drawOrigin();
   void drawGrid();
   void drawElements(const Scene& scene, bool screen_space, const Filter& filter = nullptr);

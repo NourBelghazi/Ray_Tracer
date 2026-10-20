@@ -235,21 +235,39 @@ SceneObject * Scene::loadModel(const string & file_path)
 		model->model->setScale(f, f, f);
 	}
 
+	// pose le modele sur le sol (grille, y = 0) : point le plus bas des 8 coins
+	// de sa boite englobante, puis on le remonte de -min.y
+	const glm::mat4 matrix = model->model->getModelMatrix();
+	const glm::vec3 scene_min = model->model->getSceneMin();
+	const glm::vec3 scene_max = model->model->getSceneMax();
+	float lowest = std::numeric_limits<float>::max();
+	for (int i = 0; i < 8; i++) {
+		const glm::vec3 corner(
+			(i & 1) ? scene_max.x : scene_min.x,
+			(i & 2) ? scene_max.y : scene_min.y,
+			(i & 4) ? scene_max.z : scene_min.z);
+		lowest = std::min(lowest, (matrix * glm::vec4(corner, 1.0f)).y);
+	}
+	if (std::isfinite(lowest))
+		model->setPosition(0.0f, -lowest, 0.0f);
+
 	model->camera = &camera;
 	model->name = ofFilePath::getBaseName(file_path);
 
 	return add(std::move(model));
 }
 
-void Scene::drawTreeForPicking(const SceneObject & object, bool screen_space) const {
+void Scene::drawTreeForPicking(const SceneObject & object, bool screen_space, bool behind) const {
 	if (!object.visible)
 		return;
 
-	if (object.screen_space == screen_space)
+	// en 2D, on ne dessine que la couche demandee (derriere ou devant la 3D)
+	const bool right_layer = !screen_space || object.isBehind3D() == behind;
+	if (object.screen_space == screen_space && right_layer)
 		object.drawForPicking();
 
 	for (const auto & child : object.getChildren())
-		drawTreeForPicking(*child, screen_space);
+		drawTreeForPicking(*child, screen_space, behind);
 }
 
 SceneObject * Scene::pickAt(int x, int y) {
@@ -283,6 +301,12 @@ SceneObject * Scene::pickAt(int x, int y) {
 	pick_fbo.begin();
 	ofClear(0, 0, 0, 0);
 
+	// meme ordre que le rendu : 2D derriere, puis 3D, puis 2D devant
+	for (size_t i = 0; i < elements.size(); i++) {
+		setPickColor(static_cast<int>(i) + 1);
+		drawTreeForPicking(*elements[i], true, true);
+	}
+
 	camera.begin();
 	ofEnableDepthTest();
 	for (size_t i = 0; i < elements.size(); i++) {
@@ -294,7 +318,7 @@ SceneObject * Scene::pickAt(int x, int y) {
 
 	for (size_t i = 0; i < elements.size(); i++) {
 		setPickColor(static_cast<int>(i) + 1);
-		drawTreeForPicking(*elements[i], true);
+		drawTreeForPicking(*elements[i], true, false);
 	}
 
 	pick_fbo.end();

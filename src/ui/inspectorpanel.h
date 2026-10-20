@@ -25,6 +25,7 @@ private:
   ofParameter<float> scale;
   ofParameter<bool> visible;
   ofParameter<float> opacity;
+  ofParameter<bool> behind_3d;
   ofxLabel variant_name;
   ofxLabel color_mode_name;
   ofEventListener attributes_listener;
@@ -32,6 +33,18 @@ private:
   SceneObject* target = nullptr;
   bool loading_from_target = false;
 
+  // controles affiches selon le type de l'objet inspecte
+  enum class TargetKind
+  {
+    None,
+    Element2D,
+    Model3D,
+    Other
+  };
+  TargetKind shown_kind = TargetKind::None;
+
+  static TargetKind kindOf(const SceneObject* target);
+  void rebuildPanel(TargetKind kind);
   void loadFromTarget();
   void applyToTarget(const ofAbstractParameter& changed);
 };

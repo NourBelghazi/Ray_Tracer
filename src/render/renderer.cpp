@@ -72,6 +72,8 @@ void Renderer::draw(Scene& scene)
     allocateSceneFbo();
     scene_fbo.begin();
     ofClear(ofGetBackgroundColor());
+    drawGridLayer(scene);
+    draw2DBehind(scene);
     draw3D(scene, nullptr, false);
     scene_fbo.end();
 
@@ -85,10 +87,12 @@ void Renderer::draw(Scene& scene)
     ofDisableDepthTest();
     scene.camera.end();
   } else {
+    drawGridLayer(scene);
+    draw2DBehind(scene);
     draw3D(scene);
   }
 
-  // images 2D par-dessus : elles sont dans l'espace ecran, sans profondeur
+  // elements 2D devant la 3D (par defaut) et contours de selection 2D
   draw2D(scene);
 
   for (index = 0; index < buffer_count; ++index) {
@@ -305,10 +309,6 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 		drawRepere(r, 150);
 	}
 
-	// grille au sol (Sasha) : pas dans les rendus filtres (ex. histogramme de la selection)
-	if (show_grid && !filter)
-		drawGrid();
-
 	// la lumiere suit la camera (en haut a droite) : la face visible reste eclairee
 	const ofCamera& camera = scene.camera;
 	light.setGlobalPosition(camera.getGlobalPosition()
@@ -329,8 +329,27 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 
 void Renderer::draw2D(const Scene& scene)
 {
-  drawElements(scene, true);
+  drawElements(scene, true, [](const SceneObject& object) { return !object.isBehind3D(); });
   drawSelections(scene, true);
+}
+
+void Renderer::drawGridLayer(Scene& scene)
+{
+  // grille au sol (Sasha) dessinee en premier et sans profondeur :
+  // elle reste toujours au fond, derriere les images et les modeles
+  if (!show_grid)
+    return;
+
+  scene.camera.begin();
+  ofDisableDepthTest();
+  drawGrid();
+  scene.camera.end();
+}
+
+void Renderer::draw2DBehind(const Scene& scene)
+{
+  // dessines avant la 3D, sans ecrire de profondeur : les modeles passent devant
+  drawElements(scene, true, [](const SceneObject& object) { return object.isBehind3D(); });
 }
 
 void Renderer::drawElements(const Scene& scene, bool screen_space, const Filter& filter)

@@ -77,5 +77,5 @@ private:
   Group root;
   size_t created_count = 0;
   ofFbo pick_fbo;
-  void drawTreeForPicking(const SceneObject & object, bool screen_space) const;
+  void drawTreeForPicking(const SceneObject & object, bool screen_space, bool behind = false) const;
 };

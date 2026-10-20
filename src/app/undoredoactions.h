@@ -24,6 +24,7 @@ struct TransformState
 	float rotation_z;
 	ofColor fill_color;
 	bool visible;
+	bool behind_3d;
 	std::string name;
 };
 
