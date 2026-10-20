@@ -13,6 +13,7 @@ public:
   void place(const glm::vec2& top_left);
   void draw();
   bool contains(int x, int y) const;
+  ofRectangle getShape() const;
 
 private:
 

@@ -99,6 +99,7 @@ private:
   StatusReport buildStatusReport() const;
   bool isOverInterface(int x, int y) const;
   void layoutSidePanels();
+  void setupWindow();
   void onToolSelected(Tool*& tool);
   void onPaletteFillPicked(const ofColor& color);
   void onFillColorChanged(ofColor & color);

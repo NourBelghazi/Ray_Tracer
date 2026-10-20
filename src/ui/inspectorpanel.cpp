@@ -84,6 +84,12 @@ void InspectorPanel::draw()
     panel.draw();
 }
 
+ofRectangle InspectorPanel::getShape() const
+{
+  // rien n'est affiche sans objet selectionne
+  return target ? panel.getShape() : ofRectangle();
+}
+
 bool InspectorPanel::contains(int x, int y) const
 {
   return target && panel.getShape().inside(x, y);

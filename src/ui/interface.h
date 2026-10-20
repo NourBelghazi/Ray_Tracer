@@ -20,6 +20,9 @@ public:
   ofxButton import_model_button;
   ofxButton undo_button;
   ofxButton redo_button;
+  ofxGuiGroup object_group;
+  ofxGuiGroup file_group;
+  ofxGuiGroup drawing_group;
   ofxGuiGroup camera_group;
   ofxFloatSlider camera_fov;
   ofxFloatSlider camera_near;
@@ -58,6 +61,8 @@ public:
   ColorControl background_color;
 
   void setup(const std::vector<Tool*>& tools);
+  void update();
+  ofRectangle getPanelShape() const;
   void draw(const StatusReport& report);
   bool contains(int x, int y) const;
   void setShowSaturation(bool show);
@@ -72,6 +77,10 @@ private:
   bool show_saturation = false;
   bool panel_needs_rebuild = true;
   bool show_transform = false;
+
+  // accordeon : un seul groupe ouvert a la fois, pour que le panneau tienne dans la fenetre
+  std::vector<ofxGuiGroup*> accordion_groups;
+  std::vector<bool> accordion_was_open;
 
   void rebuildPanel();
   void onHsbModeChanged(bool & enabled);

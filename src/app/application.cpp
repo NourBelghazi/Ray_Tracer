@@ -1,6 +1,8 @@
 #include "app/application.h"
 #include "app/history.h"
 #include "scene/3d/model.h"
+#include "ofAppGLFWWindow.h"
+#include <GLFW/glfw3.h>
 
 bool vector_mode = false;
 
@@ -9,6 +11,7 @@ void Application::setup()
 
   ofSetWindowTitle("Ray_Tracer");
 	ofSetEscapeQuitsApp(false);
+  setupWindow();
 
   ofLog() << "<app::setup>";
 
@@ -75,6 +78,7 @@ void Application::update()
   transform_tool.update();
 
   inspector_panel.inspect(scene.getSingleSelection());
+  gui.update();
   layoutSidePanels();
 
   histogram_panel.setPointerOverScene(!isOverInterface(x, y));
@@ -421,9 +425,36 @@ void Application::layoutSidePanels() {
 	// (symetrique du repere XYZ en bas a gauche)
 	const float status_bar_height = style::getTextLinesHeight(2) + 2.0f * style::padding;
 	const ofRectangle histogram_shape = histogram_panel.getShape();
-	histogram_panel.place(glm::vec2(
+	glm::vec2 histogram_position(
 		ofGetWidth() - histogram_shape.getWidth() - style::margin,
-		ofGetHeight() - status_bar_height - histogram_shape.getHeight() - style::margin));
+		ofGetHeight() - status_bar_height - histogram_shape.getHeight() - style::margin);
+
+	// s'il touche l'inspecteur (fenetre basse), il se place a gauche de la colonne de droite
+	const ofRectangle inspector_shape = inspector_panel.getShape();
+	const ofRectangle wanted(histogram_position, histogram_shape.getWidth(), histogram_shape.getHeight());
+	if (inspector_shape.getArea() > 0 && wanted.intersects(inspector_shape))
+		histogram_position.x = column_left - histogram_shape.getWidth() - style::panel_gap;
+
+	histogram_panel.place(histogram_position);
+}
+
+void Application::setupWindow()
+{
+	// fenetre de depart : 85 % de l'ecran, centree (au lieu de 1280 x 720 fixe)
+	const int screen_width = ofGetScreenWidth();
+	const int screen_height = ofGetScreenHeight();
+	const int width = static_cast<int>(screen_width * 0.85f);
+	const int height = static_cast<int>(screen_height * 0.85f);
+	ofSetWindowShape(width, height);
+	ofSetWindowPosition((screen_width - width) / 2, (screen_height - height) / 2);
+
+	// taille minimale : 1280 x 720, ou un peu moins si l'ecran est plus petit
+	auto * glfw_window = dynamic_cast<ofAppGLFWWindow *>(ofGetWindowPtr());
+	if (glfw_window) {
+		const int min_width = std::min(1280, static_cast<int>(screen_width * 0.9f));
+		const int min_height = std::min(720, static_cast<int>(screen_height * 0.9f));
+		glfwSetWindowSizeLimits(glfw_window->getGLFWWindow(), min_width, min_height, GLFW_DONT_CARE, GLFW_DONT_CARE);
+	}
 }
 
 void Application::undo() {

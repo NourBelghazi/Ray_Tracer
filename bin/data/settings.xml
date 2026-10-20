@@ -3,3 +3,41 @@
 	<saturation>1.34</saturation>
 	<crop_mode>0</crop_mode>
 </Paramètres>
+<Parametres>
+	<outils>
+		<selection__Q_>0</selection__Q_>
+		<decoupage__E_>0</decoupage__E_>
+		<transformation__W_>1</transformation__W_>
+	</outils>
+	<translation>0</translation>
+	<rotation_X>0</rotation_X>
+	<rotation_Y>0</rotation_Y>
+	<rotation_Z>0</rotation_Z>
+	<echelle>0.545</echelle>
+	<camera>
+		<champ_de_vision>98.0612</champ_de_vision>
+		<plan_avant>1</plan_avant>
+		<plan_arriere>5000</plan_arriere>
+		<mode_vol__Tab_>0</mode_vol__Tab_>
+		<grille>1</grille>
+		<orthogonale>0</orthogonale>
+		<pave_tactile__P_>1</pave_tactile__P_>
+		<repere_XYZ__A_>1</repere_XYZ__A_>
+	</camera>
+	<profondeur_de_champ>
+		<actif__D_>0</actif__D_>
+		<net_sur_le_point_vise>1</net_sur_le_point_vise>
+		<distance_nette>120</distance_nette>
+		<plage_nette>40</plage_nette>
+		<flou_max__px_>8</flou_max__px_>
+		<voir_la_mise_au_point>0</voir_la_mise_au_point>
+		<filtre__0-3_>0</filtre__0-3_>
+	</profondeur_de_champ>
+	<duree__s_>3</duree__s_>
+	<images_par_seconde>15</images_par_seconde>
+	<epaisseur_contour>2</epaisseur_contour>
+	<mode_HSB>0</mode_HSB>
+	<couleur_contour>0, 0, 0, 255</couleur_contour>
+	<couleur_remplissage>255, 255, 255, 255</couleur_remplissage>
+	<couleur_fond>205, 130, 78, 255</couleur_fond>
+</Parametres>
