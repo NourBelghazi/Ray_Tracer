@@ -2,6 +2,8 @@
 #include "app/history.h"
 #include "scene/3d/model.h"
 
+bool vector_mode = false;
+
 void Application::setup()
 {
 
@@ -161,13 +163,13 @@ void Application::keyPressed(int key)
 
 void Application::keyReleased(int key) {
 
-	if (renaming || keys_typed_while_renaming.erase(key))
+  if (renaming || keys_typed_while_renaming.erase(key))
 		return;
 
   if (scene.camera.keyReleased(key))
     return;
 
-  if (key == ' ')
+  if (key == 'x')
     renderer.imageExport("render", "png");
 
   if (key == OF_KEY_BACKSPACE || key == OF_KEY_DEL) {
@@ -240,6 +242,39 @@ void Application::keyReleased(int key) {
 		  history.push(std::make_unique<UngroupAction>(std::move(entries)));
   }
 
+  if (key == '2') {
+	  renderer.draw_mode = VectorPrimitiveType::pixel;
+	  vector_mode = true;
+	  ofLog() << "<draw mode: pixel>";
+  }
+
+  if (key == '4') {
+	  renderer.draw_mode = VectorPrimitiveType::point;
+	  vector_mode = true;
+	  ofLog() << "<draw mode: point>";
+  }
+
+  if (key == '5') {
+	  renderer.draw_mode = VectorPrimitiveType::line;
+	  vector_mode = true;
+	  ofLog() << "<draw mode: line>";
+  }
+
+  if (key == '6') {
+	  renderer.draw_mode = VectorPrimitiveType::rectangle;
+	  vector_mode = true;
+	  ofLog() << "<draw mode: rectangle>";
+  }
+
+  if (key == '8') {
+	  renderer.draw_mode = VectorPrimitiveType::ellipse;
+	  vector_mode = true;
+	  ofLog() << "<draw mode: ellipse>";
+  }
+
+  if (key == OF_KEY_ESC)
+	  vector_mode = false;
+
   inspector_panel.inspect(scene.getSingleSelection());
 
   active_tool->keyReleased(key);
@@ -269,11 +304,24 @@ void Application::mousePressed(int x, int y, int button) {
       }
       return;
     }
+
+	if (vector_mode) {
+		renderer.is_mouse_button_pressed = true;
+		renderer.mouse_press_x = renderer.mouse_current_x = x;
+		renderer.mouse_press_y = renderer.mouse_current_y = y;
+	} else {
+	  active_tool->mousePressed(x, y, button);
+  }
     // clic droit : camera de vol (mode vol) ou orbite ; milieu : panoramique ; gauche : outil actif
     if (button == OF_MOUSE_BUTTON_RIGHT && gui.camera_fly)
       scene.camera.mousePressed(x, y, button);
     else if (button == OF_MOUSE_BUTTON_RIGHT || button == OF_MOUSE_BUTTON_MIDDLE)
       camera_controller.mousePressed(x, y, button);
+	  else if (vector_mode) {
+		  renderer.is_mouse_button_pressed = true;
+		  renderer.mouse_press_x = renderer.mouse_current_x = x;
+		  renderer.mouse_press_y = renderer.mouse_current_y = y;
+	  }
     else
       active_tool->mousePressed(x, y, button);
   }
@@ -284,6 +332,16 @@ void Application::mouseReleased(int x, int y, int button)
   camera_controller.mouseReleased();
   scene.camera.mouseReleased(x, y, button);
   active_tool->mouseReleased(x, y, button);
+
+	if (renderer.is_mouse_button_pressed) {
+		renderer.mouse_current_x = x;
+		renderer.mouse_current_y = y;
+		renderer.is_mouse_button_pressed = false;
+		renderer.add_vector_shape(renderer.draw_mode);
+	} else {
+		active_tool->mouseReleased(x, y, button);
+		active_tool->mouseDragged(x, y, button);
+	}
 }
 
 void Application::mouseScrolled(int x, int y, float scroll_x, float scroll_y) {
@@ -299,7 +357,10 @@ void Application::mouseDragged(int x, int y, int button) {
 		scene.camera.mouseDragged(x, y, button);
 	else if (camera_controller.isDragging())
 		camera_controller.mouseDragged(x, y);
-	else
+	else if (renderer.is_mouse_button_pressed) {
+		renderer.mouse_current_x = x;
+		renderer.mouse_current_y = y;
+	} else
 		active_tool->mouseDragged(x, y, button);
 }
 
@@ -391,6 +452,7 @@ string Application::askForFilePath() {
 }
 
 void Application::onToolSelected(Tool*& tool) {
+	vector_mode = false;
   setTool(tool);
 }
 
