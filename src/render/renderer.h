@@ -29,6 +29,7 @@ public:
 
   bool filter;
   bool show_origin = false;
+  bool show_grid = true;
   PostSettings post;
 
   void setup();
@@ -52,6 +53,7 @@ private:
   static float toDistance(float depth, const ofCamera& camera);
   void draw2D(const Scene& scene);
   void drawOrigin();
+  void drawGrid();
   void drawElements(const Scene& scene, bool screen_space, const Filter& filter = nullptr);
   void drawSelections(const Scene& scene, bool screen_space);
 };

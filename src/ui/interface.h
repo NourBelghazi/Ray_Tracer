@@ -25,6 +25,8 @@ public:
   ofxFloatSlider camera_near;
   ofxFloatSlider camera_far;
   ofxToggle camera_ortho;
+  ofxToggle camera_fly;
+  ofxToggle camera_grid;
   ofxToggle camera_touchpad;
   ofxToggle camera_gizmo;
   ofxButton camera_reset_button;

@@ -90,6 +90,14 @@ void main()
   if (dof_enabled == 1)
     color = depthOfField(color);
 
+  // fond : aucun objet dessine (profondeur = 1) ; il garde exactement la couleur choisie
+  bool is_background = texture(depth_texture, uv).r >= 0.9999;
+  if (is_background) {
+    fragment_color = vec4(color, 1.0);
+    gl_FragDepth = 1.0;
+    return;
+  }
+
   color = applyFilter(color);
 
   if (dof_enabled == 1 && show_focus == 1) {

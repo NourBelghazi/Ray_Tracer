@@ -17,6 +17,18 @@ void CameraController::update()
 {
   applyAttributes();
 
+  // mode vol : la camera de Sasha se deplace elle-meme, on ne la replace pas
+  if (gui->camera_fly) {
+    was_flying = true;
+    return;
+  }
+
+  // retour en orbite : on repart de la ou la camera se trouve, sans saut
+  if (was_flying) {
+    syncFromCamera();
+    was_flying = false;
+  }
+
   // amorti : actuel <- actuel + (vise - actuel) x (1 - e^(-k dt))
   const float dt = static_cast<float>(ofGetLastFrameTime());
   const float a = 1.0f - std::exp(-smoothing * dt);
@@ -50,10 +62,14 @@ void CameraController::reset()
   gui->camera_near = 1.0f;
   gui->camera_far = 5000.0f;
   gui->camera_ortho = false;
+  gui->camera_fly = false;
+  was_flying = false;
 }
 
 void CameraController::setView(float yaw, float pitch)
 {
+  gui->camera_fly = false;
+  was_flying = false;
   // on choisit le tour equivalent le plus proche (ex. 360 au lieu de 0)
   // pour que la transition ne fasse pas plusieurs tours complets
   goal.yaw = yaw + 360.0f * std::round((goal.yaw - yaw) / 360.0f);
@@ -100,6 +116,12 @@ void CameraController::mouseReleased()
 
 void CameraController::mouseScrolled(int x, int y, float scroll_x, float scroll_y)
 {
+  // mode vol : la molette avance ou recule dans la direction du regard
+  if (gui->camera_fly) {
+    scene->camera.move(scene->camera.getLookAtDir() * scroll_y * 10.0f);
+    return;
+  }
+
   if (!gui->camera_touchpad) {
     // souris : la molette zoome vers le point sous le curseur
     zoomToward(x, y, scroll_y);
@@ -150,6 +172,8 @@ std::string CameraController::describe() const
   const std::string lens = scene->camera.getOrtho()
     ? "ortho"
     : "fov " + ofToString(static_cast<int>(scene->camera.getFov()));
+  if (gui->camera_fly)
+    return "camera  vol  " + lens;
   return "camera  r " + ofToString(static_cast<int>(current.distance))
     + "  theta " + ofToString(static_cast<int>(ofWrapDegrees(current.yaw)))
     + "  phi " + ofToString(static_cast<int>(current.pitch))
@@ -262,6 +286,21 @@ void CameraController::drawAxesGizmo() const
     }
   }
   ofPopStyle();
+}
+
+void CameraController::syncFromCamera()
+{
+  // point vise = devant la camera, a la distance actuelle
+  const ofCamera& camera = scene->camera;
+  const glm::vec3 position = camera.getGlobalPosition();
+  goal.target = position + camera.getLookAtDir() * goal.distance;
+
+  // angles retrouves a partir de la direction cible -> camera :
+  // theta = atan2(x, z)   phi = asin(y / r)
+  const glm::vec3 offset = position - goal.target;
+  goal.yaw = glm::degrees(std::atan2(offset.x, offset.z));
+  goal.pitch = ofClamp(glm::degrees(std::asin(ofClamp(offset.y / goal.distance, -1.0f, 1.0f))), -max_pitch, max_pitch);
+  current = goal;
 }
 
 void CameraController::onResetClicked()

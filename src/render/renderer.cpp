@@ -157,6 +157,10 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 	if (show_origin && !filter)
 		drawOrigin();
 
+	// grille au sol (Sasha) : pas dans les rendus filtres (ex. histogramme de la selection)
+	if (show_grid && !filter)
+		drawGrid();
+
 	// la lumiere suit la camera (en haut a droite) : la face visible reste eclairee
 	const ofCamera& camera = scene.camera;
 	light.setGlobalPosition(camera.getGlobalPosition()
@@ -206,6 +210,33 @@ void Renderer::drawOrigin() {
   locator.draw();
   ofPopStyle();
   ofPopMatrix();
+}
+
+void Renderer::drawGrid() {
+  const int line_count = 20;
+  const float spacing = 10.0f;
+  const float extent = line_count * spacing;
+
+  ofPushStyle();
+  ofSetLineWidth(1);
+
+  for (int i = -line_count; i <= line_count; i++) {
+    const float offset = i * spacing;
+
+    if (i == 0)
+      ofSetColor(200, 60, 60);
+    else
+      ofSetColor(90);
+    ofDrawLine(-extent, 0, offset, extent, 0, offset);
+
+    if (i == 0)
+      ofSetColor(60, 90, 200);
+    else
+      ofSetColor(90);
+    ofDrawLine(offset, 0, -extent, offset, 0, extent);
+  }
+
+  ofPopStyle();
 }
 
 void Renderer::imageExport(const string name, const string extension) const {

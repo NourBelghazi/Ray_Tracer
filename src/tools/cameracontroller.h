@@ -5,6 +5,7 @@
 //   pave tactile (option)            : 2 doigts = orbite, maj = panoramique, pincer = zoom
 //   1 / 3 / 7                        : vues de face, de cote, de dessus
 //   0                                : reinitialiser
+//   tab                              : mode vol (camera de Sasha, W/A/S/D) <-> orbite
 // La souris modifie des valeurs visees ; la camera les rejoint en douceur
 // (amorti exponentiel).
 
@@ -62,6 +63,7 @@ private:
 
   bool orbiting = false;
   bool panning = false;
+  bool was_flying = false;
   int last_x = 0;
   int last_y = 0;
 
@@ -71,4 +73,5 @@ private:
   void drawAxesGizmo() const;
   void zoomToward(int x, int y, float steps);
   void onResetClicked();
+  void syncFromCamera();
 };

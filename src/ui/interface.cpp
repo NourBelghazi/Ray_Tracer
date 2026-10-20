@@ -14,6 +14,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
   camera_group.add(camera_fov.setup("champ de vision", 60.0f, 20.0f, 120.0f));
   camera_group.add(camera_near.setup("plan avant", 1.0f, 0.1f, 500.0f));
   camera_group.add(camera_far.setup("plan arriere", 5000.0f, 10.0f, 10000.0f));
+  camera_group.add(camera_fly.setup("mode vol (Tab)", false));
+  camera_group.add(camera_grid.setup("grille", true));
   camera_group.add(camera_ortho.setup("orthogonale", false));
   camera_group.add(camera_touchpad.setup("pave tactile (P)", false));
   camera_group.add(camera_gizmo.setup("repere XYZ (A)", true));

@@ -15,6 +15,11 @@ void Application::setup()
   cursor_manager.setup();
   gui.setup({ &select_tool, &crop_tool, &transform_tool });
   scene.setup();
+  SceneObject * tree = scene.loadModel(ofToDataPath("tree/Lowpoly_tree_sample.obj"));
+  if (tree) {
+    tree->setPosition(0, 0, 0);
+    tree->visible = false;   // masque au demarrage : clic droit dans le panneau Scene pour l'afficher
+  }
 
   select_tool.setup(&scene);
   crop_tool.setup(&scene, &gui, &history);
@@ -59,8 +64,11 @@ void Application::update()
     cursor = CursorType::Move;
   cursor_manager.apply(cursor);
 
+  // mode vol (Sasha) : W/A/S/D deplacent la camera ; mode orbite : CameraController
+  scene.camera.update();
   camera_controller.update();
   updateSceneEffects();
+  renderer.show_grid = gui.camera_grid;
   transform_tool.update();
 
   inspector_panel.inspect(scene.getSingleSelection());
@@ -123,6 +131,9 @@ void Application::keyPressed(int key)
 		return;
 	}
 
+  if (scene.camera.keyPressed(key))
+    return;
+
   bool ctrl = ofGetKeyPressed(OF_KEY_LEFT_CONTROL) || ofGetKeyPressed(OF_KEY_RIGHT_CONTROL);
 	if (!ctrl)
 		return;
@@ -152,6 +163,9 @@ void Application::keyReleased(int key) {
 
 	if (renaming || keys_typed_while_renaming.erase(key))
 		return;
+
+  if (scene.camera.keyReleased(key))
+    return;
 
   if (key == ' ')
     renderer.imageExport("render", "png");
@@ -185,6 +199,8 @@ void Application::keyReleased(int key) {
     gui.camera_gizmo = !gui.camera_gizmo;
   if (key == 'p' || key == 'P')
     gui.camera_touchpad = !gui.camera_touchpad;
+  if (key == OF_KEY_TAB)
+    gui.camera_fly = !gui.camera_fly;
   if ((key == 'd' || key == 'D') && !ofGetKeyPressed(OF_KEY_CONTROL))
     gui.dof_enabled = !gui.dof_enabled;
 
@@ -253,8 +269,10 @@ void Application::mousePressed(int x, int y, int button) {
       }
       return;
     }
-    // clic droit / milieu : camera ; clic gauche : outil actif
-    if (button == OF_MOUSE_BUTTON_RIGHT || button == OF_MOUSE_BUTTON_MIDDLE)
+    // clic droit : camera de vol (mode vol) ou orbite ; milieu : panoramique ; gauche : outil actif
+    if (button == OF_MOUSE_BUTTON_RIGHT && gui.camera_fly)
+      scene.camera.mousePressed(x, y, button);
+    else if (button == OF_MOUSE_BUTTON_RIGHT || button == OF_MOUSE_BUTTON_MIDDLE)
       camera_controller.mousePressed(x, y, button);
     else
       active_tool->mousePressed(x, y, button);
@@ -264,6 +282,7 @@ void Application::mousePressed(int x, int y, int button) {
 void Application::mouseReleased(int x, int y, int button)
 {
   camera_controller.mouseReleased();
+  scene.camera.mouseReleased(x, y, button);
   active_tool->mouseReleased(x, y, button);
 }
 
@@ -276,7 +295,9 @@ void Application::mouseScrolled(int x, int y, float scroll_x, float scroll_y) {
 }
 
 void Application::mouseDragged(int x, int y, int button) {
-	if (camera_controller.isDragging())
+	if (scene.camera.isFlying())
+		scene.camera.mouseDragged(x, y, button);
+	else if (camera_controller.isDragging())
 		camera_controller.mouseDragged(x, y);
 	else
 		active_tool->mouseDragged(x, y, button);
