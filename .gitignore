@@ -106,3 +106,4 @@ Thumbs.db
 *.vcxproj
 *.vcxproj.filters
 *.vcxproj.user
+bin/data/sequence-*/

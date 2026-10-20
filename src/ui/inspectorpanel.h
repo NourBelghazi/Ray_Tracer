@@ -27,6 +27,7 @@ private:
   ofParameter<bool> visible;
   ofParameter<float> opacity;
   ofParameter<bool> behind_3d;
+  ofxLabel finish_name;
   ofxLabel variant_name;
   ofxLabel color_mode_name;
   ofEventListener attributes_listener;
@@ -40,6 +41,7 @@ private:
     None,
     Element2D,
     Model3D,
+    Primitive3D,
     Other
   };
   TargetKind shown_kind = TargetKind::None;

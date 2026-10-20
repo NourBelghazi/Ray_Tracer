@@ -1,6 +1,7 @@
 #include "app/application.h"
 #include "app/history.h"
 #include "scene/3d/model.h"
+#include "scene/3d/primitive.h"
 #include "ofAppGLFWWindow.h"
 #include <GLFW/glfw3.h>
 
@@ -18,7 +19,7 @@ void Application::setup()
   renderer.setup();
   recorder.setup();
   cursor_manager.setup();
-  gui.setup({ &select_tool, &crop_tool, &transform_tool });
+  gui.setup({ &select_tool, &crop_tool, &transform_tool, &primitive_tool });
   scene.setup();
   SceneObject * tree = scene.loadModel(ofToDataPath("tree/Lowpoly_tree_sample.obj"));
   if (tree) {
@@ -29,6 +30,7 @@ void Application::setup()
   select_tool.setup(&scene);
   crop_tool.setup(&scene, &gui, &history);
   transform_tool.setup(&scene, &gui, &history);
+  primitive_tool.setup(&scene, &gui, &history);
   camera_controller.setup(&scene, &gui);
   edit_tracker.setup(&scene, &gui, &palette, &history);
 
@@ -46,6 +48,7 @@ void Application::setup()
   gui.duplicate_button.addListener(this, &Application::onDuplicateClicked);
   gui.variant_button.addListener(this, &Application::onVariantClicked);
   gui.color_mode_button.addListener(this, &Application::onColorModeClicked);
+  gui.finish_button.addListener(this, &Application::onFinishClicked);
 
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
@@ -209,11 +212,13 @@ void Application::keyReleased(int key) {
   if (key == OF_KEY_TAB)
     gui.camera_fly = !gui.camera_fly;
   if ((key == 'd' || key == 'D') && !ofGetKeyPressed(OF_KEY_CONTROL))
-    gui.dof_enabled = !gui.dof_enabled;
+    changeSettings([this] { gui.dof_enabled = !gui.dof_enabled; });
 
   // raccourcis d'outils : Q selection, W transformation, E decoupage, echap selection
   if (key == 'q' || key == 'Q' || key == OF_KEY_ESC)
     gui.toolbar.select(&select_tool);
+  if (key == 'b' || key == 'B')
+    gui.toolbar.select(&primitive_tool);
   if (key == 'w' || key == 'W')
     gui.toolbar.select(&transform_tool);
   if (key == 'e' || key == 'E')
@@ -230,6 +235,9 @@ void Application::keyReleased(int key) {
   if (key == 'v' || key == 'V') {
 	  cycleVariant();
   }
+
+  if (key == 'f' || key == 'F')
+    cycleFinish();
 
   if (key == 'c' || key == 'C') {
 	  cycleColorMode();
@@ -304,8 +312,10 @@ void Application::mousePressed(int x, int y, int button) {
     if (button == OF_MOUSE_BUTTON_LEFT && ofGetKeyPressed(OF_KEY_ALT)) {
       float distance = 0.0f;
       if (renderer.readDistanceAt(x, y, scene.camera, distance)) {
-        gui.dof_follow_target = false;
-        gui.dof_focus = distance;
+        changeSettings([this, distance] {
+          gui.dof_follow_target = false;
+          gui.dof_focus = distance;
+        });
       }
       return;
     }
@@ -566,6 +576,40 @@ void Application::onColorModeClicked() {
 	cycleColorMode();
 }
 
+void Application::onFinishClicked() {
+	cycleFinish();
+}
+
+void Application::changeSettings(const std::function<void()> & change) {
+	// changement de reglage fait au clavier ou dans la scene (pas dans le panneau) :
+	// on memorise avant / apres pour qu'il soit annulable comme les autres
+	const SceneSettings before = SettingsAction::capture(gui, palette);
+	change();
+	const SceneSettings after = SettingsAction::capture(gui, palette);
+	if (!SettingsAction::isSame(before, after))
+		history.push(std::make_unique<SettingsAction>(&gui, &palette, before, after));
+}
+
+void Application::cycleFinish() {
+	// finition (2.2) : seulement pour les formes creees dans l'application
+	std::vector<SceneObject *> changed;
+	std::vector<TransformState> before;
+	std::vector<TransformState> after;
+
+	for (SceneObject * object : scene.getSelection()) {
+		Primitive * primitive = dynamic_cast<Primitive *>(object);
+		if (!primitive)
+			continue;
+		changed.push_back(primitive);
+		before.push_back(TransformAction::capture(*primitive));
+		primitive->finish = (primitive->finish + 1) % Model::finish_count;
+		after.push_back(TransformAction::capture(*primitive));
+	}
+
+	if (!changed.empty())
+		history.push(std::make_unique<TransformAction>(changed, before, after));
+}
+
 void Application::renameSelection() {
 	SceneObject * target = scene.getSingleSelection();
 	if (!target)
@@ -655,21 +699,43 @@ void Application::duplicateSelection()
 }
 
 void Application::cycleVariant() {
+	// chaque changement de variante va dans l'historique (Ctrl+Z / Ctrl+Y)
+	std::vector<SceneObject *> changed;
+	std::vector<TransformState> before;
+	std::vector<TransformState> after;
+
 	for (SceneObject * object : scene.getSelection()) {
 		Model * model = dynamic_cast<Model *>(object);
-		if (model)
-			model->variant = (model->variant + 1) % Model::variant_count;
+		if (!model)
+			continue;
+		changed.push_back(model);
+		before.push_back(TransformAction::capture(*model));
+		model->variant = (model->variant + 1) % Model::variant_count;
+		after.push_back(TransformAction::capture(*model));
 	}
+
+	if (!changed.empty())
+		history.push(std::make_unique<TransformAction>(changed, before, after));
 }
 
 void Application::cycleColorMode() {
+	std::vector<SceneObject *> changed;
+	std::vector<TransformState> before;
+	std::vector<TransformState> after;
+
 	for (SceneObject * object : scene.getSelection()) {
 		Model * model = dynamic_cast<Model *>(object);
-		if (model) {
-			const int count = (model->variant == 5) ? 2 : Model::color_mode_count;
-			model->color_mode = (model->color_mode + 1) % count;
-		}
+		if (!model)
+			continue;
+		changed.push_back(model);
+		before.push_back(TransformAction::capture(*model));
+		const int count = (model->variant == 5) ? 2 : Model::color_mode_count;
+		model->color_mode = (model->color_mode + 1) % count;
+		after.push_back(TransformAction::capture(*model));
 	}
+
+	if (!changed.empty())
+		history.push(std::make_unique<TransformAction>(changed, before, after));
 }
 
 void Application::updateSceneEffects()

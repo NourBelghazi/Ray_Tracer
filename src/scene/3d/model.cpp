@@ -21,6 +21,56 @@ std::string Model::getVariantName(int variant) {
 	}
 }
 
+std::string Model::getFinishName(int finish) {
+	switch (finish) {
+	case 0:
+		return "mat";
+	case 2:
+		return "brillant";
+	default:
+		return "satine";
+	}
+}
+
+void Model::applyFinish(ofMaterial & material, int finish) {
+	// reflet speculaire : mat = aucun, satine = faible et large, brillant = fort et serre
+	switch (finish) {
+	case 0:
+		material.setSpecularColor(ofColor(0));
+		material.setShininess(1);
+		break;
+	case 2:
+		material.setSpecularColor(ofColor(255));
+		material.setShininess(48);
+		break;
+	default:
+		material.setSpecularColor(ofColor(90));
+		material.setShininess(6);
+		break;
+	}
+}
+
+void Model::drawOriginal() const {
+	model->draw(OF_MESH_FILL);
+}
+
+void Model::drawGeometry() const {
+	model->draw(OF_MESH_FILL);
+}
+
+void Model::drawGeometryWireframe() const {
+	model->drawWireframe();
+}
+
+glm::mat4 Model::getLocalMatrix() const {
+	return model->getModelMatrix();
+}
+
+void Model::getLocalBounds(glm::vec3 & min, glm::vec3 & max) const {
+	min = model->getSceneMin();
+	max = model->getSceneMax();
+}
+
 std::string Model::getColorModeName(int mode) {
 	switch (mode) {
 	case 1:
@@ -47,7 +97,7 @@ void Model::drawSelection() const {
 
 	glEnable(GL_POLYGON_OFFSET_LINE);
 	glPolygonOffset(-1.0f, -1.0f);
-	model->drawWireframe();
+	drawGeometryWireframe();
 	glDisable(GL_POLYGON_OFFSET_LINE);
 
 	model->enableTextures();
@@ -59,9 +109,10 @@ void Model::drawSelection() const {
 
 bool Model::isInside(const ofRectangle & area) const
 {
-	glm::mat4 matrix = getGlobalTransformMatrix() * model->getModelMatrix();
-	glm::vec3 min = model->getSceneMin();
-	glm::vec3 max = model->getSceneMax();
+	glm::mat4 matrix = getGlobalTransformMatrix() * getLocalMatrix();
+	glm::vec3 min;
+	glm::vec3 max;
+	getLocalBounds(min, max);
 
 	ofRectangle bounds;
 	bool found = false;
@@ -91,6 +142,7 @@ bool Model::isInside(const ofRectangle & area) const
 
 std::unique_ptr<SceneObject> Model::clone() const {
 	auto copy = std::make_unique<Model>(*this);
+	copy->detachCaches();
 	copy->selected = false;
 	copy->name = name + " copie";
 	float width = (model->getSceneMax().x - model->getSceneMin().x) * model->getScale().x * getScale().x;
@@ -106,7 +158,7 @@ void Model::drawForPicking() const {
 }
 void Model::drawVariant(bool picking) const {
 	if (variant == 0 && !picking) {
-		model->draw(OF_MESH_FILL);
+		drawOriginal();
 		return;
 	}
 
@@ -118,10 +170,11 @@ void Model::drawVariant(bool picking) const {
 	if (!picking) {
 		switch (variant) {
 		case 2:
-			material.setAmbientColor(ofColor(50, 35, 10));
-			material.setDiffuseColor(ofColor(120, 90, 25));
-			material.setSpecularColor(ofColor(255, 230, 150));
-			material.setShininess(90);
+			// or : reflet chaud et plus large pour qu'il soit visible meme sur des faces planes
+			material.setAmbientColor(ofColor(70, 50, 15));
+			material.setDiffuseColor(ofColor(170, 125, 35));
+			material.setSpecularColor(ofColor(255, 235, 160));
+			material.setShininess(25);
 			break;
 		case 3: {
 			const ofColor fill = getFillColor();
@@ -139,8 +192,7 @@ void Model::drawVariant(bool picking) const {
 			break;
 		default:
 			material.setDiffuseColor(getFillColor());
-			material.setSpecularColor(ofColor(40));
-			material.setShininess(10);
+			applyFinish(material, finish);
 			break;
 		}
 		material.begin();
@@ -151,7 +203,7 @@ void Model::drawVariant(bool picking) const {
 			buildLowPoly();
 
 		ofPushMatrix();
-		ofMultMatrix(model->getModelMatrix());
+		ofMultMatrix(getLocalMatrix());
 		if (picking) {
 			lowpoly_mesh.disableColors();
 			lowpoly_mesh.draw();
@@ -199,7 +251,7 @@ void Model::drawVariant(bool picking) const {
 			buildVoxel();
 
 		ofPushMatrix();
-		ofMultMatrix(model->getModelMatrix());
+		ofMultMatrix(getLocalMatrix());
 		if (picking) {
 			voxel_mesh.disableColors();
 			voxel_mesh.draw();
@@ -218,7 +270,7 @@ void Model::drawVariant(bool picking) const {
 			buildFabric();
 
 		ofPushMatrix();
-		ofMultMatrix(model->getModelMatrix());
+		ofMultMatrix(getLocalMatrix());
 		if (picking || !captured_texture.isAllocated()) {
 			fabric_mesh.draw();
 		} else {
@@ -230,7 +282,7 @@ void Model::drawVariant(bool picking) const {
 		}
 		ofPopMatrix();
 	} else {
-		model->draw(OF_MESH_FILL);
+		drawGeometry();
 	}
 
 	if (!picking)
@@ -474,16 +526,39 @@ void Model::setCapturedImage(const ofPixels & pixels) {
 		return;
 
 	captured_pixels = pixels;
+	uploadCapturedTexture();
+	variant = 5;
+}
+
+void Model::uploadCapturedTexture() {
+	captured_texture = ofTexture();
+	if (!captured_pixels.isAllocated())
+		return;
 
 	const bool was_arb = ofGetUsingArbTex();
 	ofDisableArbTex();
-	captured_texture.allocate(pixels);
-	captured_texture.loadData(pixels);
+	captured_texture.allocate(captured_pixels);
+	captured_texture.loadData(captured_pixels);
 	captured_texture.setTextureWrap(GL_REPEAT, GL_REPEAT);
 	if (was_arb)
 		ofEnableArbTex();
 	fabric_tint = ofFloatColor(1, 1, 1, 1);
-	variant = 5;
+}
+
+void Model::detachCaches() {
+	// une copie (dupliquer) recoit ses propres maillages et sa propre texture :
+	// sinon la copie et l'original partagent les memes donnees OpenGL
+	// et modifier l'un modifie l'autre
+	voxel_mesh = ofVboMesh();
+	voxel_built = false;
+	voxel_tint = ofFloatColor(1, 1, 1, 1);
+	lowpoly_mesh = ofVboMesh();
+	lowpoly_built = false;
+	lowpoly_tint = ofFloatColor(1, 1, 1, 1);
+	rim_mesh = ofVboMesh();
+	fabric_mesh = ofVboMesh();
+	fabric_built = false;
+	uploadCapturedTexture();
 }
 
 void Model::buildFabric() const {
@@ -559,7 +634,7 @@ void Model::updateRim() const {
 	if (!camera)
 		return;
 
-	const glm::mat4 to_world = getGlobalTransformMatrix() * model->getModelMatrix();
+	const glm::mat4 to_world = getGlobalTransformMatrix() * getLocalMatrix();
 	const glm::vec3 eye = glm::vec3(glm::inverse(to_world) * glm::vec4(camera->getGlobalPosition(), 1.0f));
 
 	const float f0 = 0.04f; 

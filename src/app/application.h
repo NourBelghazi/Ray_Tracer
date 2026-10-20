@@ -17,6 +17,7 @@
 #include "tools/selecttool.h"
 #include "tools/croptool.h"
 #include "tools/transformtool.h"
+#include "tools/primitivetool.h"
 #include "tools/cameracontroller.h"
 #include "app/history.h"
 #include "app/undoredoactions.h"
@@ -43,6 +44,7 @@ public:
   SelectTool select_tool;
   CropTool crop_tool;
   TransformTool transform_tool;
+  PrimitiveTool primitive_tool;
   CameraController camera_controller;
   Tool* active_tool = nullptr;
 
@@ -80,6 +82,9 @@ private:
   void onDuplicateClicked();
   void onVariantClicked();
   void onColorModeClicked();
+  void onFinishClicked();
+  void cycleFinish();
+  void changeSettings(const std::function<void()> & change);
   void renameSelection();
   void finishRename(bool apply);
   void drawRenameBox() const;

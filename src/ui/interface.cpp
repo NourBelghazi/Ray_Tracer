@@ -43,6 +43,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   duplicate_button.setup("Dupliquer");
   variant_button.setup("Variante suivante (3D)");
   color_mode_button.setup("Mode de couleur (3D)");
+  finish_button.setup("Finition suivante (F)");
   saturation.setup("saturation", 1.0f, 0.0f, 2.0f);
   stroke_width.setup("epaisseur contour", 2.0f, 0.5f, 20.0f);
   hsb_mode.setup("mode HSB", false);
@@ -66,6 +67,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   object_group.add(&rename_button);
   object_group.add(&variant_button);
   object_group.add(&color_mode_button);
+  object_group.add(&finish_button);
   object_group.minimize();
 
   file_group.setup("fichiers");
@@ -100,6 +102,7 @@ void Interface::draw(const StatusReport& report)
 
 void Interface::update()
 {
+
   // un groupe qui vient d'etre ouvert referme tous les autres
   int opened = -1;
   for (size_t i = 0; i < accordion_groups.size(); i++) {

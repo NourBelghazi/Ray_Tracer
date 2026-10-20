@@ -1,4 +1,5 @@
 #include "app/undoredoactions.h"
+#include "scene/3d/model.h"
 
 
 TransformAction::TransformAction(std::vector<SceneObject *> elements,
@@ -21,6 +22,13 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 		state.fill_color = element.getFillColor();
 		state.visible = element.visible;
 		state.behind_3d = element.behind_3d;
+		// modeles 3D et primitives : variante, mode de couleur, opacite, finition
+		if (const Model * model = dynamic_cast<const Model *>(&element)) {
+			state.variant = model->variant;
+			state.color_mode = model->color_mode;
+			state.opacity = model->opacity;
+			state.finish = model->finish;
+		}
 		state.name = element.name;
 		return state;
 	}
@@ -34,6 +42,10 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
             a.fill_color == b.fill_color &&
             a.visible == b.visible &&
             a.behind_3d == b.behind_3d &&
+            a.variant == b.variant &&
+            a.color_mode == b.color_mode &&
+            a.opacity == b.opacity &&
+            a.finish == b.finish &&
             a.name == b.name;
   }
 
@@ -53,6 +65,12 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 		  element->setFillColor(state.fill_color);
 		  element->visible = state.visible;
 		  element->behind_3d = state.behind_3d;
+		  if (Model * model = dynamic_cast<Model *>(element)) {
+			  model->variant = state.variant;
+			  model->color_mode = state.color_mode;
+			  model->opacity = state.opacity;
+			  model->finish = state.finish;
+		  }
 		  element->name = state.name;
 	  }
   }
@@ -73,6 +91,19 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  settings.stroke_width = gui.stroke_width;
 	  for (size_t i = 0; i < palette.size(); i++)
 		  settings.palette_colors.push_back(palette.at(i));
+
+	  settings.camera_fov = gui.camera_fov;
+	  settings.camera_near = gui.camera_near;
+	  settings.camera_far = gui.camera_far;
+	  settings.camera_ortho = gui.camera_ortho;
+	  settings.camera_grid = gui.camera_grid;
+	  settings.dof_enabled = gui.dof_enabled;
+	  settings.dof_follow_target = gui.dof_follow_target;
+	  settings.dof_focus = gui.dof_focus;
+	  settings.dof_range = gui.dof_range;
+	  settings.dof_blur = gui.dof_blur;
+	  settings.dof_show_focus = gui.dof_show_focus;
+	  settings.scene_filter = gui.scene_filter;
 	  return settings;
   }
 
@@ -80,7 +111,19 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  return a.background == b.background
 		  && a.stroke == b.stroke
 		  && a.stroke_width == b.stroke_width
-		  && a.palette_colors == b.palette_colors;
+		  && a.palette_colors == b.palette_colors
+		  && a.camera_fov == b.camera_fov
+		  && a.camera_near == b.camera_near
+		  && a.camera_far == b.camera_far
+		  && a.camera_ortho == b.camera_ortho
+		  && a.camera_grid == b.camera_grid
+		  && a.dof_enabled == b.dof_enabled
+		  && a.dof_follow_target == b.dof_follow_target
+		  && a.dof_focus == b.dof_focus
+		  && a.dof_range == b.dof_range
+		  && a.dof_blur == b.dof_blur
+		  && a.dof_show_focus == b.dof_show_focus
+		  && a.scene_filter == b.scene_filter;
   }
 
   void SettingsAction::apply(const SceneSettings & settings) {
@@ -88,6 +131,19 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  gui->stroke_color.set(settings.stroke);
 	  gui->stroke_width = settings.stroke_width;
 	  palette->replaceWith(settings.palette_colors);
+
+	  gui->camera_fov = settings.camera_fov;
+	  gui->camera_near = settings.camera_near;
+	  gui->camera_far = settings.camera_far;
+	  gui->camera_ortho = settings.camera_ortho;
+	  gui->camera_grid = settings.camera_grid;
+	  gui->dof_enabled = settings.dof_enabled;
+	  gui->dof_follow_target = settings.dof_follow_target;
+	  gui->dof_focus = settings.dof_focus;
+	  gui->dof_range = settings.dof_range;
+	  gui->dof_blur = settings.dof_blur;
+	  gui->dof_show_focus = settings.dof_show_focus;
+	  gui->scene_filter = settings.scene_filter;
   }
 
   

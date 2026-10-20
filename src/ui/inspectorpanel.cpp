@@ -1,5 +1,6 @@
 #include "ui/inspectorpanel.h"
 #include "scene/3d/model.h"
+#include "scene/3d/primitive.h"
 
 void InspectorPanel::setup()
 {
@@ -7,6 +8,7 @@ void InspectorPanel::setup()
   target_name.setup("objet", "");
   variant_name.setup("variante", "-");
   color_mode_name.setup("couleur", "-");
+  finish_name.setup("finition", "satine");
 
   attributes.add(
     position_x.set("position x", 0.0f, -ofGetScreenWidth(), ofGetScreenWidth()),
@@ -41,6 +43,8 @@ InspectorPanel::TargetKind InspectorPanel::kindOf(const SceneObject* target)
 {
   if (!target)
     return TargetKind::None;
+  if (dynamic_cast<const Primitive*>(target))
+    return TargetKind::Primitive3D;
   if (dynamic_cast<const Model*>(target))
     return TargetKind::Model3D;
   if (target->screen_space)
@@ -63,11 +67,16 @@ void InspectorPanel::rebuildPanel(TargetKind kind)
     panel.add(behind_3d);
 
   // modeles 3D : opacite, variante et mode de couleur (4.4)
-  if (kind == TargetKind::Model3D) {
+  if (kind == TargetKind::Model3D || kind == TargetKind::Primitive3D) {
     panel.add(opacity);
     panel.add(&variant_name);
     panel.add(&color_mode_name);
   }
+
+  // formes creees dans l'application (2.2) : finition mat / satine / brillant
+  // (les modeles importes gardent les reglages de leur fichier)
+  if (kind == TargetKind::Primitive3D)
+    panel.add(&finish_name);
 
   shown_kind = kind;
 }
@@ -115,6 +124,7 @@ void InspectorPanel::loadFromTarget()
 	  opacity = model->opacity;
 	  setText(variant_name, Model::getVariantName(model->variant));
 	  setText(color_mode_name, Model::getColorModeName(model->color_mode));
+	  setText(finish_name, Model::getFinishName(model->finish));
   } else {
 	  setText(variant_name, "-");
 	  setText(color_mode_name, "-");

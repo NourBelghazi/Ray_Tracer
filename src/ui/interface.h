@@ -52,6 +52,7 @@ public:
   ofxButton duplicate_button;
   ofxButton variant_button;
   ofxButton color_mode_button;
+  ofxButton finish_button;
 
   ToolBar toolbar;
   ofxFloatSlider stroke_width;

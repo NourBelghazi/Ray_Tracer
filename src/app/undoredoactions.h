@@ -25,6 +25,10 @@ struct TransformState
 	ofColor fill_color;
 	bool visible;
 	bool behind_3d;
+	int variant = -1;      // modeles 3D seulement (-1 = pas un modele)
+	int color_mode = -1;
+	float opacity = 1.0f;
+	int finish = -1;
 	std::string name;
 };
 
@@ -56,6 +60,20 @@ struct SceneSettings {
 	ofColor stroke;
 	float stroke_width;
 	std::vector<ofColor> palette_colors;
+
+	// reglages qui changent l'image de la scene (camera, profondeur de champ, filtre)
+	float camera_fov = 60.0f;
+	float camera_near = 1.0f;
+	float camera_far = 5000.0f;
+	bool camera_ortho = false;
+	bool camera_grid = true;
+	bool dof_enabled = false;
+	bool dof_follow_target = true;
+	float dof_focus = 120.0f;
+	float dof_range = 40.0f;
+	float dof_blur = 8.0f;
+	bool dof_show_focus = false;
+	int scene_filter = 0;
 };
 
 class SettingsAction : public Action {
