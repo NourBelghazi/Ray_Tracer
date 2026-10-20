@@ -8,6 +8,7 @@ struct StatusReport
   std::string tool_hint;
   size_t element_count = 0;
   size_t selection_count = 0;
+  std::string camera_info;
   bool recording = false;
   float record_elapsed = 0.0f;
   float record_duration = 0.0f;

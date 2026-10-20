@@ -19,4 +19,9 @@ namespace style
 
   float getTextLinesHeight(size_t line_count);
   void drawTextLines(const std::vector<std::string>& lines, float left, float top, const ofColor& color);
+
+  // panneau mat en relief : ombre portee, degrade vertical, biseau clair / sombre
+  void drawMatteBox(const ofRectangle& box);
+  // zone creusee dans un panneau : biseau inverse (sombre en haut, clair en bas)
+  void drawInsetBox(const ofRectangle& box, const ofColor& fill);
 }

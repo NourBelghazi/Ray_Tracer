@@ -17,6 +17,11 @@ void Renderer::setup()
   shader.load(
     "image_tint_330_vs.glsl",
     "image_tint_330_fs.glsl");
+
+  // effets de scene : profondeur de champ (5.5) et filtres
+  effects_shader.load(
+    "scene_effects_330_vs.glsl",
+    "scene_effects_330_fs.glsl");
   // lumiere ponctuelle pour la 3D : en haut, a droite, devant la scene
   light.setup();
   light.setPointLight();
@@ -30,12 +35,111 @@ void Renderer::setup()
 
 void Renderer::draw(Scene& scene)
 {
-  //shader.begin();
+  effects_active = post.dof_enabled || post.filter_mode != 0;
 
-  draw3D(scene);
+  if (effects_active) {
+    // 1. la scene 3D est dessinee dans une image invisible (couleur + profondeur)
+    allocateSceneFbo();
+    scene_fbo.begin();
+    ofClear(ofGetBackgroundColor());
+    draw3D(scene, nullptr, false);
+    scene_fbo.end();
+
+    // 2. le shader l'affiche a l'ecran avec le flou et le filtre
+    drawEffects(scene);
+
+    // 3. contours de selection dessines nets, apres le flou
+    scene.camera.begin();
+    ofEnableDepthTest();
+    drawSelections(scene, false);
+    ofDisableDepthTest();
+    scene.camera.end();
+  } else {
+    draw3D(scene);
+  }
+
+  // images 2D par-dessus : elles sont dans l'espace ecran, sans profondeur
   draw2D(scene);
+}
 
-  //shader.end();
+void Renderer::allocateSceneFbo()
+{
+  const int width = ofGetWidth();
+  const int height = ofGetHeight();
+  if (scene_fbo.isAllocated() && scene_fbo.getWidth() == width && scene_fbo.getHeight() == height)
+    return;
+
+  ofFboSettings settings;
+  settings.width = width;
+  settings.height = height;
+  settings.internalformat = GL_RGBA;
+  settings.textureTarget = GL_TEXTURE_2D;
+  settings.useDepth = true;
+  settings.depthStencilAsTexture = true;   // la profondeur est lisible par le shader
+  settings.numSamples = 0;
+  scene_fbo.allocate(settings);
+}
+
+void Renderer::drawEffects(const Scene& scene)
+{
+  const ofCamera& camera = scene.camera;
+
+  // le shader ecrit aussi la profondeur (gl_FragDepth) : on l'autorise sans la tester
+  glEnable(GL_DEPTH_TEST);
+  glDepthFunc(GL_ALWAYS);
+
+  effects_shader.begin();
+  effects_shader.setUniformTexture("depth_texture", scene_fbo.getDepthTexture(), 1);
+  effects_shader.setUniform2f("texel_size", 1.0f / scene_fbo.getWidth(), 1.0f / scene_fbo.getHeight());
+  effects_shader.setUniform1f("near_clip", camera.getNearClip());
+  effects_shader.setUniform1f("far_clip", camera.getFarClip());
+  effects_shader.setUniform1i("is_ortho", camera.getOrtho() ? 1 : 0);
+  effects_shader.setUniform1i("dof_enabled", post.dof_enabled ? 1 : 0);
+  effects_shader.setUniform1f("focus_distance", post.focus_distance);
+  effects_shader.setUniform1f("focus_range", std::max(post.focus_range, 0.001f));
+  effects_shader.setUniform1f("max_blur", post.max_blur);
+  effects_shader.setUniform1i("show_focus", post.show_focus ? 1 : 0);
+  effects_shader.setUniform1i("filter_mode", post.filter_mode);
+  scene_fbo.draw(0, 0);
+  effects_shader.end();
+
+  glDepthFunc(GL_LESS);
+  glDisable(GL_DEPTH_TEST);
+}
+
+float Renderer::toDistance(float depth, const ofCamera& camera)
+{
+  // meme calcul que dans le shader :
+  // z = 2d - 1   distance = 2nf / (f + n - z (f - n))
+  const float n = camera.getNearClip();
+  const float f = camera.getFarClip();
+  if (camera.getOrtho())
+    return n + depth * (f - n);
+  const float z = depth * 2.0f - 1.0f;
+  return 2.0f * n * f / (f + n - z * (f - n));
+}
+
+bool Renderer::readDistanceAt(int x, int y, const ofCamera& camera, float& distance)
+{
+  // lecture de la profondeur du pixel clique dans l'image de la scene
+  if (!effects_active || !scene_fbo.isAllocated())
+    return false;
+
+  if (x < 0 || y < 0 || x >= scene_fbo.getWidth() || y >= scene_fbo.getHeight())
+    return false;
+
+  // un seul pixel lu directement dans l'image invisible (meme orientation que l'ecran)
+  float d = 1.0f;
+  GLint previous = 0;
+  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, scene_fbo.getId());
+  glReadPixels(x, y, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &d);
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, previous);
+  if (d >= 0.9999f)
+    return false;   // fond : aucun objet sous la souris
+
+  distance = toDistance(d, camera);
+  return true;
 }
 
 // dessine seulement les elements acceptes par le filtre (sans origine ni contours de selection)
@@ -46,12 +150,17 @@ void Renderer::drawOnly(Scene& scene, const Filter& filter)
   drawElements(scene, true, filter);
 }
 
-void Renderer::draw3D(Scene & scene, const Filter& filter) {
+void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections) {
 	scene.camera.begin();
 	ofEnableDepthTest();
 
 	if (show_origin && !filter)
 		drawOrigin();
+
+	// la lumiere suit la camera (en haut a droite) : la face visible reste eclairee
+	const ofCamera& camera = scene.camera;
+	light.setGlobalPosition(camera.getGlobalPosition()
+		+ camera.getSideDir() * 100.0f + camera.getUpDir() * 100.0f);
 
 	ofEnableLighting();
 	light.enable();
@@ -59,7 +168,7 @@ void Renderer::draw3D(Scene & scene, const Filter& filter) {
 	light.disable();
 	ofDisableLighting();
 
-	if (!filter)
+	if (!filter && with_selections)
 		drawSelections(scene, false);
 
 	ofDisableDepthTest();

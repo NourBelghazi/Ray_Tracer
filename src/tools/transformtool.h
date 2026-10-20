@@ -19,6 +19,7 @@ public:
   void mousePressed(int x, int y, int button) override;
   void mouseDragged(int x, int y, int button) override;
   void mouseReleased(int x, int y, int button) override;
+  void keyReleased(int key) override;
   void drawOverlay() override;
   void update();
   void syncScaleSlider();
@@ -56,6 +57,17 @@ private:
   float gizmo_length_2d = 80.0f;
   float gizmo_pick_radius = 8.0f;
 
+  // selection directe (clic sur un objet) : picking differe au prochain dessin
+  bool pending_pick = false;
+  bool released_before_pick = false;
+  bool release_is_click = false;
+  bool picked_nothing = false;
+  bool press_ctrl = false;
+  int press_x = 0;
+  int press_y = 0;
+
+  void resolvePick();
+  void startTransform();
   void applyTransform(float dx, float dy);
 
   glm::vec3 axisVector(int axis) const;

@@ -19,6 +19,7 @@ void Application::setup()
   select_tool.setup(&scene);
   crop_tool.setup(&scene, &gui, &history);
   transform_tool.setup(&scene, &gui, &history);
+  camera_controller.setup(&scene, &gui);
   edit_tracker.setup(&scene, &gui, &palette, &history);
 
   ofAddListener(gui.toolbar.tool_selected, this, &Application::onToolSelected);
@@ -26,6 +27,7 @@ void Application::setup()
   gui.import_model_button.addListener(this, &Application::onImportModelClicked);
   gui.undo_button.addListener(this, &Application::onUndoClicked);
   gui.redo_button.addListener(this, &Application::onRedoClicked);
+  gui.dof_focus_selection.addListener(this, &Application::onFocusSelectionClicked);
   gui.record_button.addListener(this, &Application::onRecordClicked);
   gui.delete_button.addListener(this, &Application::onDeleteClicked);
   gui.move_up_button.addListener(this, &Application::onMoveUpClicked);
@@ -52,8 +54,13 @@ void Application::update()
 {
   const int x = ofGetMouseX();
   const int y = ofGetMouseY();
-  cursor_manager.apply(isOverInterface(x, y) ? CursorType::Arrow : active_tool->getCursor(x, y));
+  CursorType cursor = isOverInterface(x, y) ? CursorType::Arrow : active_tool->getCursor(x, y);
+  if (camera_controller.isDragging())
+    cursor = CursorType::Move;
+  cursor_manager.apply(cursor);
 
+  camera_controller.update();
+  updateSceneEffects();
   transform_tool.update();
 
   inspector_panel.inspect(scene.getSingleSelection());
@@ -71,6 +78,7 @@ void Application::draw()
   recorder.capture(); // capture la scene seulement, avant l'interface
   histogram_panel.capture();
   active_tool->drawOverlay();
+  camera_controller.drawOverlay();
   gui.draw(buildStatusReport());
   palette_panel.draw();
   hierarchy_panel.draw();
@@ -164,6 +172,30 @@ void Application::keyReleased(int key) {
   if (key == 'h' || key == 'H')
     histogram_panel.toggle();
 
+  // vues de la camera : 1 face, 3 cote, 7 dessus, 0 reinitialiser
+  if (key == '1')
+    camera_controller.setView(0.0f, 0.0f);
+  if (key == '3')
+    camera_controller.setView(90.0f, 0.0f);
+  if (key == '7')
+    camera_controller.setView(0.0f, 89.0f);
+  if (key == '0')
+    camera_controller.reset();
+  if (key == 'a' || key == 'A')
+    gui.camera_gizmo = !gui.camera_gizmo;
+  if (key == 'p' || key == 'P')
+    gui.camera_touchpad = !gui.camera_touchpad;
+  if ((key == 'd' || key == 'D') && !ofGetKeyPressed(OF_KEY_CONTROL))
+    gui.dof_enabled = !gui.dof_enabled;
+
+  // raccourcis d'outils : Q selection, W transformation, E decoupage, echap selection
+  if (key == 'q' || key == 'Q' || key == OF_KEY_ESC)
+    gui.toolbar.select(&select_tool);
+  if (key == 'w' || key == 'W')
+    gui.toolbar.select(&transform_tool);
+  if (key == 'e' || key == 'E')
+    gui.toolbar.select(&crop_tool);
+
   if (key == 'i' || key == 'I') {
     importImage();
   }
@@ -211,21 +243,43 @@ void Application::mousePressed(int x, int y, int button) {
     hierarchy_panel.mousePressed(x, y, button);
   else if (histogram_panel.contains(x, y))
     histogram_panel.mousePressed(x, y, button);
-  else if (!isOverInterface(x, y))
-    active_tool->mousePressed(x, y, button);
+  else if (!isOverInterface(x, y)) {
+    // alt + clic : mise au point sur le point clique (profondeur de champ)
+    if (button == OF_MOUSE_BUTTON_LEFT && ofGetKeyPressed(OF_KEY_ALT)) {
+      float distance = 0.0f;
+      if (renderer.readDistanceAt(x, y, scene.camera, distance)) {
+        gui.dof_follow_target = false;
+        gui.dof_focus = distance;
+      }
+      return;
+    }
+    // clic droit / milieu : camera ; clic gauche : outil actif
+    if (button == OF_MOUSE_BUTTON_RIGHT || button == OF_MOUSE_BUTTON_MIDDLE)
+      camera_controller.mousePressed(x, y, button);
+    else
+      active_tool->mousePressed(x, y, button);
+  }
 }
 
 void Application::mouseReleased(int x, int y, int button)
 {
+  camera_controller.mouseReleased();
   active_tool->mouseReleased(x, y, button);
 }
 
 void Application::mouseScrolled(int x, int y, float scroll_x, float scroll_y) {
-  active_tool->mouseScrolled(x, y, scroll_x, scroll_y);
+  // dans l'outil decoupage, la molette garde son role (echelle / saturation)
+  if (active_tool == &crop_tool)
+    active_tool->mouseScrolled(x, y, scroll_x, scroll_y);
+  else if (!isOverInterface(x, y))
+    camera_controller.mouseScrolled(x, y, scroll_x, scroll_y);
 }
 
 void Application::mouseDragged(int x, int y, int button) {
-	active_tool->mouseDragged(x, y, button);
+	if (camera_controller.isDragging())
+		camera_controller.mouseDragged(x, y);
+	else
+		active_tool->mouseDragged(x, y, button);
 }
 
 void Application::importImage() {
@@ -262,6 +316,7 @@ StatusReport Application::buildStatusReport() const {
 	report.tool_hint = active_tool->getUsageHint();
 	report.element_count = scene.count();
 	report.selection_count = scene.getSelection().size();
+	report.camera_info = camera_controller.describe() + effects_info;
 	report.recording = recorder.isRecording();
 	report.record_elapsed = recorder.getElapsed();
 	report.record_duration = recorder.duration;
@@ -287,11 +342,12 @@ void Application::layoutSidePanels() {
 	const ofRectangle hierarchy_shape = hierarchy_panel.getShape();
 	inspector_panel.place(glm::vec2(column_left, hierarchy_shape.getBottom() + style::panel_gap));
 
-	// histogramme : en bas, a gauche de la colonne de droite, au-dessus de la barre d'etat
+	// histogramme : coin en bas a droite, au-dessus de la barre d'etat
+	// (symetrique du repere XYZ en bas a gauche)
 	const float status_bar_height = style::getTextLinesHeight(2) + 2.0f * style::padding;
 	const ofRectangle histogram_shape = histogram_panel.getShape();
 	histogram_panel.place(glm::vec2(
-		column_left - histogram_shape.getWidth() - style::panel_gap,
+		ofGetWidth() - histogram_shape.getWidth() - style::margin,
 		ofGetHeight() - status_bar_height - histogram_shape.getHeight() - style::margin));
 }
 
@@ -507,4 +563,49 @@ void Application::cycleColorMode() {
 			model->color_mode = (model->color_mode + 1) % count;
 		}
 	}
+}
+
+void Application::updateSceneEffects()
+{
+  // distance visee : le point vise par la camera, ou la valeur du curseur
+  const float goal = gui.dof_follow_target ? camera_controller.getDistance() : static_cast<float>(gui.dof_focus);
+
+  // mise au point fluide, comme un autofocus :
+  // actuel <- actuel + (vise - actuel) x (1 - e^(-k dt))
+  const float dt = static_cast<float>(ofGetLastFrameTime());
+  focus_distance += (goal - focus_distance) * (1.0f - std::exp(-8.0f * dt));
+
+  renderer.post.dof_enabled = gui.dof_enabled;
+  renderer.post.focus_distance = focus_distance;
+  renderer.post.focus_range = gui.dof_range;
+  renderer.post.max_blur = gui.dof_blur;
+  renderer.post.show_focus = gui.dof_show_focus;
+  renderer.post.filter_mode = gui.scene_filter;
+
+  // texte pour la barre d'etat (prepare ici : les controles de l'interface ne se lisent pas dans une fonction const)
+  const std::string filter_names[] = { "", "noir et blanc", "sepia", "inversion" };
+  effects_info = "";
+  if (renderer.post.dof_enabled)
+    effects_info += "  net a " + ofToString(static_cast<int>(focus_distance));
+  if (renderer.post.filter_mode > 0 && renderer.post.filter_mode <= 3)
+    effects_info += "  filtre " + filter_names[renderer.post.filter_mode];
+}
+
+void Application::onFocusSelectionClicked()
+{
+  // distance entre la camera et le centre des elements 3D selectionnes
+  glm::vec3 center(0.0f);
+  int count = 0;
+  for (SceneObject * object : scene.getSelection()) {
+    if (object->screen_space)
+      continue;
+    center += object->getGlobalPosition();
+    count++;
+  }
+  if (count == 0)
+    return;
+
+  center /= static_cast<float>(count);
+  gui.dof_follow_target = false;
+  gui.dof_focus = glm::distance(scene.camera.getGlobalPosition(), center);
 }

@@ -9,6 +9,27 @@ void Interface::setup(const std::vector<Tool*>& tools)
   import_model_button.setup("Importer un modele 3D");
   undo_button.setup("Annuler");
   redo_button.setup("Retablir");
+
+  camera_group.setup("camera");
+  camera_group.add(camera_fov.setup("champ de vision", 60.0f, 20.0f, 120.0f));
+  camera_group.add(camera_near.setup("plan avant", 1.0f, 0.1f, 500.0f));
+  camera_group.add(camera_far.setup("plan arriere", 5000.0f, 10.0f, 10000.0f));
+  camera_group.add(camera_ortho.setup("orthogonale", false));
+  camera_group.add(camera_touchpad.setup("pave tactile (P)", false));
+  camera_group.add(camera_gizmo.setup("repere XYZ (A)", true));
+  camera_group.add(camera_reset_button.setup("reinitialiser (0)"));
+  camera_group.minimize();
+
+  dof_group.setup("profondeur de champ");
+  dof_group.add(dof_enabled.setup("actif (D)", false));
+  dof_group.add(dof_follow_target.setup("net sur le point vise", true));
+  dof_group.add(dof_focus.setup("distance nette", 120.0f, 1.0f, 3000.0f));
+  dof_group.add(dof_range.setup("plage nette", 40.0f, 1.0f, 500.0f));
+  dof_group.add(dof_blur.setup("flou max (px)", 8.0f, 0.0f, 25.0f));
+  dof_group.add(dof_show_focus.setup("voir la mise au point", false));
+  dof_group.add(dof_focus_selection.setup("net sur la selection"));
+  dof_group.add(scene_filter.setup("filtre (0-3)", 0, 0, 3));
+  dof_group.minimize();
   record_button.setup("Enregistrer une sequence (R)");
   record_duration.setup("duree (s)", 3.0f, 1.0f, 10.0f);
   record_frame_rate.setup("images par seconde", 15, 5, 30);
@@ -86,6 +107,8 @@ void Interface::rebuildPanel()
     panel.add(&rotate_z_mode);
     panel.add(&scale);
   }
+  panel.add(&camera_group);
+  panel.add(&dof_group);
   panel.add(&undo_button);
   panel.add(&redo_button);
   panel.add(&delete_button);

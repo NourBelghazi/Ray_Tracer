@@ -52,6 +52,7 @@ std::string StatusBar::summarize(const StatusReport& report) const
   return "outil : " + report.tool_name
     + "    elements : " + ofToString(report.element_count)
     + "    selection : " + ofToString(report.selection_count)
+    + "    " + report.camera_info
     + "    souris : " + ofToString(ofGetMouseX()) + ", " + ofToString(ofGetMouseY())
     + "    " + ofToString(ofGetFrameRate(), 0) + " fps";
 }

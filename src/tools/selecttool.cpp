@@ -7,7 +7,7 @@ void SelectTool::setup(Scene* scene)
 
 std::string SelectTool::getName() const
 {
-  return "selection";
+  return "selection (Q)";
 }
 
 std::string SelectTool::getUsageHint() const

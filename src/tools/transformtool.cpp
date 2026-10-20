@@ -11,12 +11,12 @@ void TransformTool::setup(Scene* scene, Interface* gui, History* history)
 
 std::string TransformTool::getName() const
 {
-	return "transformation";
+	return "transformation (W)";
 }
 
 std::string TransformTool::getUsageHint() const
 {
-	return "glisser : deplacer   r + glisser : rotation   s + glisser : echelle   ctrl+z / ctrl+y : annuler / retablir";
+	return "clic : selectionner   glisser : deplacer   x/y/z : rotation   t : fleches   r + glisser : rotation   s + glisser : echelle   ctrl+z / ctrl+y : annuler / retablir";
 }
 
 CursorType TransformTool::getCursor(int x, int y) const
@@ -40,16 +40,63 @@ void TransformTool::mousePressed(int x, int y, int button)
 
   last_mouse_x = x;
   last_mouse_y = y;
+  press_x = x;
+  press_y = y;
+  press_ctrl = ofGetKeyPressed(OF_KEY_LEFT_CONTROL) || ofGetKeyPressed(OF_KEY_RIGHT_CONTROL);
 
   if (gui->translate_mode) {
     active_axis = hitTestGizmo(x, y);
     is_transforming = active_axis != -1;
     transform_mode = TransformMode::TranslateAxis;
-    if (is_transforming)
+    if (is_transforming) {
       beginHistory();
+      return;
+    }
+  }
+
+  // l'objet sous la souris est cherche au prochain dessin (picking dans un FBO),
+  // comme dans l'outil selection
+  pending_pick = true;
+  released_before_pick = false;
+}
+
+void TransformTool::resolvePick()
+{
+  pending_pick = false;
+  SceneObject * picked = scene->pickAt(press_x, press_y);
+  picked_nothing = (picked == nullptr);
+
+  // ctrl + clic : ajouter ou retirer de la selection, sans transformer
+  if (picked && press_ctrl) {
+    picked->selected = !picked->selected;
+    released_before_pick = false;
     return;
   }
 
+  // clic sur un objet non selectionne : il devient la selection
+  if (picked && !picked->selected) {
+    scene->clearSelection();
+    picked->selected = true;
+  }
+
+  // bouton deja relache (clic tres rapide) : pas de transformation
+  if (released_before_pick) {
+    released_before_pick = false;
+    if (picked_nothing && release_is_click)
+      scene->clearSelection();
+    picked_nothing = false;
+    return;
+  }
+
+  // en mode translation par axes, seules les fleches deplacent
+  if (gui->translate_mode || scene->getSelection().empty())
+    return;
+
+  startTransform();
+}
+
+void TransformTool::startTransform()
+{
   is_transforming = true;
   beginHistory();
 
@@ -92,15 +139,47 @@ void TransformTool::mouseReleased(int x, int y, int button)
   if (button != 0)
     return;
 
+  const bool is_click = std::abs(x - press_x) < 4 && std::abs(y - press_y) < 4;
+
+  if (pending_pick) {
+    released_before_pick = true;
+    release_is_click = is_click;
+    return;
+  }
+
   if (is_transforming)
 	  commitHistory();
 
   is_transforming = false;
   active_axis = -1;
+
+  // clic dans le vide (sans glisser) : tout deselectionner
+  if (is_click && picked_nothing && !press_ctrl)
+    scene->clearSelection();
+  picked_nothing = false;
+}
+
+void TransformTool::keyReleased(int key)
+{
+  // ctrl+z / ctrl+y servent a annuler / retablir : pas des axes
+  if (ofGetKeyPressed(OF_KEY_CONTROL))
+    return;
+
+  if (key == 'x' || key == 'X')
+    gui->rotate_x_mode = !gui->rotate_x_mode;
+  else if (key == 'y' || key == 'Y')
+    gui->rotate_y_mode = !gui->rotate_y_mode;
+  else if (key == 'z' || key == 'Z')
+    gui->rotate_z_mode = !gui->rotate_z_mode;
+  else if (key == 't' || key == 'T')
+    gui->translate_mode = !gui->translate_mode;
 }
 
 void TransformTool::drawOverlay()
 {
+  if (pending_pick)
+    resolvePick();
+
   if (!gui->translate_mode)
     return;
 

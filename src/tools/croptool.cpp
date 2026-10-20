@@ -12,7 +12,7 @@ void CropTool::setup(Scene * scene, Interface * gui, History * history)
 
 std::string CropTool::getName() const
 {
-  return "decoupage";
+  return "decoupage (E)";
 }
 
 std::string CropTool::getUsageHint() const

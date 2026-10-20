@@ -92,12 +92,13 @@ void HistogramPanel::draw() const
 
   const ofRectangle shape = getShape();
 
+  // meme design que le repere XYZ : panneau mat en relief
+  style::drawMatteBox(shape);
+
+  // fine ligne sous le titre
   ofPushStyle();
-  ofFill();
-  ofSetColor(style::panel_background);
-  ofDrawRectangle(shape);
-  ofSetColor(style::header_background);
-  ofDrawRectangle(shape.x, shape.y, shape.width, header_height);
+  ofSetColor(0, 0, 0, 120);
+  ofDrawLine(shape.x + style::padding, shape.y + header_height, shape.getRight() - style::padding, shape.y + header_height);
   ofPopStyle();
 
   const std::string short_name = source_name.size() > 24 ? source_name.substr(0, 23) + "." : source_name;
@@ -276,10 +277,10 @@ void HistogramPanel::drawGrid() const
 {
   const ofRectangle graph = getGraphRect();
 
+  // graphique creuse dans le panneau
+  style::drawInsetBox(graph, ofColor(14, 14, 16));
+
   ofPushStyle();
-  ofFill();
-  ofSetColor(12);
-  ofDrawRectangle(graph);
 
   // reperes verticaux a 64, 128 et 192
   ofSetColor(255, 255, 255, 28);

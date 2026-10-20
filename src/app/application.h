@@ -17,6 +17,7 @@
 #include "tools/selecttool.h"
 #include "tools/croptool.h"
 #include "tools/transformtool.h"
+#include "tools/cameracontroller.h"
 #include "app/history.h"
 #include "app/undoredoactions.h"
 #include "app/edittracker.h"
@@ -42,6 +43,7 @@ public:
   SelectTool select_tool;
   CropTool crop_tool;
   TransformTool transform_tool;
+  CameraController camera_controller;
   Tool* active_tool = nullptr;
 
   void setup();
@@ -66,6 +68,10 @@ private:
   void onRedoClicked();
   void onRecordClicked();
   void toggleRecording();
+  void updateSceneEffects();
+  void onFocusSelectionClicked();
+  std::string effects_info;
+  float focus_distance = 120.0f;   // distance nette affichee (rejoint la cible en douceur)
   void onDeleteClicked();
   void deleteSelection();
   void onMoveUpClicked();
