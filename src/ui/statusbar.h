@@ -8,6 +8,10 @@ struct StatusReport
   std::string tool_hint;
   size_t element_count = 0;
   size_t selection_count = 0;
+  bool recording = false;
+  float record_elapsed = 0.0f;
+  float record_duration = 0.0f;
+  int record_frames = 0;
 };
 
 class StatusBar
@@ -20,4 +24,5 @@ public:
 private:
 
   std::string summarize(const StatusReport& report) const;
+  void drawRecording(const StatusReport& report) const;
 };

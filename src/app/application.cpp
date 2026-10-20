@@ -11,6 +11,7 @@ void Application::setup()
   ofLog() << "<app::setup>";
 
   renderer.setup();
+  recorder.setup();
   cursor_manager.setup();
   gui.setup({ &select_tool, &crop_tool, &transform_tool });
   scene.setup();
@@ -25,6 +26,7 @@ void Application::setup()
   gui.import_model_button.addListener(this, &Application::onImportModelClicked);
   gui.undo_button.addListener(this, &Application::onUndoClicked);
   gui.redo_button.addListener(this, &Application::onRedoClicked);
+  gui.record_button.addListener(this, &Application::onRecordClicked);
   gui.delete_button.addListener(this, &Application::onDeleteClicked);
   gui.move_up_button.addListener(this, &Application::onMoveUpClicked);
   gui.move_down_button.addListener(this, &Application::onMoveDownClicked);
@@ -41,6 +43,7 @@ void Application::setup()
 
   hierarchy_panel.setup(scene);
   inspector_panel.setup();
+  histogram_panel.setup(scene, renderer);
 
   gui.toolbar.select(&select_tool);
 }
@@ -56,6 +59,7 @@ void Application::update()
   inspector_panel.inspect(scene.getSingleSelection());
   layoutSidePanels();
 
+  histogram_panel.setPointerOverScene(!isOverInterface(x, y));
   edit_tracker.update(isOverInterface(x, y));  
 }
 
@@ -64,17 +68,21 @@ void Application::draw()
   ofSetBackgroundColor(gui.background_color.get());
 
   renderer.draw(scene);
+  recorder.capture(); // capture la scene seulement, avant l'interface
+  histogram_panel.capture();
   active_tool->drawOverlay();
   gui.draw(buildStatusReport());
   palette_panel.draw();
   hierarchy_panel.draw();
   inspector_panel.draw();
+  histogram_panel.draw();
   if (renaming)
 	  drawRenameBox();
 }
 
 void Application::exit()
 {
+  recorder.exit();
   ofLog() << "<app::exit>";
 }
 
@@ -150,6 +158,12 @@ void Application::keyReleased(int key) {
   if (key == OF_KEY_DOWN)
 	  moveSelection(-1);
 
+  if (key == 'r' || key == 'R')
+    toggleRecording();
+
+  if (key == 'h' || key == 'H')
+    histogram_panel.toggle();
+
   if (key == 'i' || key == 'I') {
     importImage();
   }
@@ -195,6 +209,8 @@ void Application::mousePressed(int x, int y, int button) {
     palette_panel.mousePressed(x, y, button);
   else if (hierarchy_panel.contains(x, y))
     hierarchy_panel.mousePressed(x, y, button);
+  else if (histogram_panel.contains(x, y))
+    histogram_panel.mousePressed(x, y, button);
   else if (!isOverInterface(x, y))
     active_tool->mousePressed(x, y, button);
 }
@@ -246,6 +262,10 @@ StatusReport Application::buildStatusReport() const {
 	report.tool_hint = active_tool->getUsageHint();
 	report.element_count = scene.count();
 	report.selection_count = scene.getSelection().size();
+	report.recording = recorder.isRecording();
+	report.record_elapsed = recorder.getElapsed();
+	report.record_duration = recorder.duration;
+	report.record_frames = recorder.getFrameCount();
 	return report;
 }
 
@@ -253,7 +273,8 @@ bool Application::isOverInterface(int x, int y) const {
 	return gui.contains(x, y)
 		|| palette_panel.contains(x, y)
 		|| hierarchy_panel.contains(x, y)
-		|| inspector_panel.contains(x, y);
+		|| inspector_panel.contains(x, y)
+		|| histogram_panel.contains(x, y);
 }
 
 void Application::layoutSidePanels() {
@@ -265,6 +286,13 @@ void Application::layoutSidePanels() {
 
 	const ofRectangle hierarchy_shape = hierarchy_panel.getShape();
 	inspector_panel.place(glm::vec2(column_left, hierarchy_shape.getBottom() + style::panel_gap));
+
+	// histogramme : en bas, a gauche de la colonne de droite, au-dessus de la barre d'etat
+	const float status_bar_height = style::getTextLinesHeight(2) + 2.0f * style::padding;
+	const ofRectangle histogram_shape = histogram_panel.getShape();
+	histogram_panel.place(glm::vec2(
+		column_left - histogram_shape.getWidth() - style::panel_gap,
+		ofGetHeight() - status_bar_height - histogram_shape.getHeight() - style::margin));
 }
 
 void Application::undo() {
@@ -309,6 +337,16 @@ void Application::onUndoClicked() {
 
 void Application::onRedoClicked() {
 	redo();
+}
+
+void Application::onRecordClicked() {
+	toggleRecording();
+}
+
+void Application::toggleRecording() {
+	recorder.duration = gui.record_duration;
+	recorder.frame_rate = gui.record_frame_rate;
+	recorder.toggle();
 }
 
 void Application::onPaletteFillPicked(const ofColor& color) {

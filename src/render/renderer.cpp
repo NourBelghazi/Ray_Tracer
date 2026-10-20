@@ -38,20 +38,29 @@ void Renderer::draw(Scene& scene)
   //shader.end();
 }
 
-void Renderer::draw3D(Scene & scene) {
+// dessine seulement les elements acceptes par le filtre (sans origine ni contours de selection)
+// utilise par l'histogramme pour analyser la selection telle qu'elle est rendue
+void Renderer::drawOnly(Scene& scene, const Filter& filter)
+{
+  draw3D(scene, filter);
+  drawElements(scene, true, filter);
+}
+
+void Renderer::draw3D(Scene & scene, const Filter& filter) {
 	scene.camera.begin();
 	ofEnableDepthTest();
 
-	if (show_origin)
+	if (show_origin && !filter)
 		drawOrigin();
 
 	ofEnableLighting();
 	light.enable();
-	drawElements(scene, false);
+	drawElements(scene, false, filter);
 	light.disable();
 	ofDisableLighting();
 
-	drawSelections(scene, false);
+	if (!filter)
+		drawSelections(scene, false);
 
 	ofDisableDepthTest();
 	scene.camera.end();
@@ -63,10 +72,10 @@ void Renderer::draw2D(const Scene& scene)
   drawSelections(scene, true);
 }
 
-void Renderer::drawElements(const Scene& scene, bool screen_space)
+void Renderer::drawElements(const Scene& scene, bool screen_space, const Filter& filter)
 {
-  scene.forEachVisible([screen_space](SceneObject& object, int) {
-    if (object.screen_space == screen_space)
+  scene.forEachVisible([screen_space, &filter](SceneObject& object, int) {
+    if (object.screen_space == screen_space && (!filter || filter(object)))
       object.draw();
   });
 }

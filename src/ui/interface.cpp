@@ -9,6 +9,9 @@ void Interface::setup(const std::vector<Tool*>& tools)
   import_model_button.setup("Importer un modele 3D");
   undo_button.setup("Annuler");
   redo_button.setup("Retablir");
+  record_button.setup("Enregistrer une sequence (R)");
+  record_duration.setup("duree (s)", 3.0f, 1.0f, 10.0f);
+  record_frame_rate.setup("images par seconde", 15, 5, 30);
   delete_button.setup("Supprimer");
   move_up_button.setup("Monter");
   move_down_button.setup("Descendre");
@@ -94,6 +97,9 @@ void Interface::rebuildPanel()
   panel.add(&color_mode_button);
   panel.add(&import_image_button);
   panel.add(&import_model_button);
+  panel.add(&record_button);
+  panel.add(&record_duration);
+  panel.add(&record_frame_rate);
   panel.add(&stroke_width);
   panel.add(&hsb_mode);
 

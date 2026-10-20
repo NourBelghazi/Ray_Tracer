@@ -6,10 +6,13 @@
 #include "ofMain.h"
 #include "scene/scene.h"
 #include "scene/2d/image.h"
+#include <functional>
 
 class Renderer
 {
 public:
+
+  using Filter = std::function<bool(const SceneObject&)>;
 
   ofShader shader;
 
@@ -18,6 +21,7 @@ public:
 
   void setup();
   void draw(Scene& scene);
+  void drawOnly(Scene& scene, const Filter& filter);
   void imageExport(const string name, const string extension) const;
 
 private:
@@ -25,9 +29,9 @@ private:
   ofNode locator;
 	ofLight light;
 
-  void draw3D(Scene& scene);
+  void draw3D(Scene& scene, const Filter& filter = nullptr);
   void draw2D(const Scene& scene);
   void drawOrigin();
-  void drawElements(const Scene& scene, bool screen_space);
+  void drawElements(const Scene& scene, bool screen_space, const Filter& filter = nullptr);
   void drawSelections(const Scene& scene, bool screen_space);
 };

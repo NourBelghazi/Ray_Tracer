@@ -20,6 +20,9 @@ public:
   ofxButton import_model_button;
   ofxButton undo_button;
   ofxButton redo_button;
+  ofxButton record_button;
+  ofxFloatSlider record_duration;
+  ofxIntSlider record_frame_rate;
   ofxButton delete_button;
   ofxButton move_up_button;
   ofxButton move_down_button;

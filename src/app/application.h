@@ -5,11 +5,13 @@
 #include "ofMain.h"
 #include "scene/scene.h"
 #include "render/renderer.h"
+#include "render/recorder.h"
 #include "ui/interface.h"
 #include "ui/palettepanel.h"
 #include "ui/cursormanager.h"
 #include "ui/hierarchypanel.h"
 #include "ui/inspectorpanel.h"
+#include "ui/histogrampanel.h"
 #include "ui/style.h"
 #include "color/palette.h"
 #include "tools/selecttool.h"
@@ -28,12 +30,14 @@ public:
 	EditTracker edit_tracker;
   Scene scene;
   Renderer renderer;
+  Recorder recorder;
   Interface gui;
   Palette palette;
   PalettePanel palette_panel;
   CursorManager cursor_manager;
   HierarchyPanel hierarchy_panel;
   InspectorPanel inspector_panel;
+  HistogramPanel histogram_panel;
 
   SelectTool select_tool;
   CropTool crop_tool;
@@ -60,6 +64,8 @@ private:
   void onImportModelClicked();
   void onUndoClicked();
   void onRedoClicked();
+  void onRecordClicked();
+  void toggleRecording();
   void onDeleteClicked();
   void deleteSelection();
   void onMoveUpClicked();
