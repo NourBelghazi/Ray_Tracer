@@ -71,6 +71,7 @@ void Application::update()
   camera_controller.update();
   updateSceneEffects();
   renderer.show_grid = gui.camera_grid;
+  renderer.show_draw_cursor = vector_mode;
   transform_tool.update();
 
   inspector_panel.inspect(scene.getSingleSelection());
@@ -169,7 +170,7 @@ void Application::keyReleased(int key) {
   if (scene.camera.keyReleased(key))
     return;
 
-  if (key == 'x')
+  if (key == ' ')
     renderer.imageExport("render", "png");
 
   if (key == OF_KEY_BACKSPACE || key == OF_KEY_DEL) {
@@ -305,19 +306,13 @@ void Application::mousePressed(int x, int y, int button) {
       return;
     }
 
-	if (vector_mode) {
-		renderer.is_mouse_button_pressed = true;
-		renderer.mouse_press_x = renderer.mouse_current_x = x;
-		renderer.mouse_press_y = renderer.mouse_current_y = y;
-	} else {
-	  active_tool->mousePressed(x, y, button);
-  }
     // clic droit : camera de vol (mode vol) ou orbite ; milieu : panoramique ; gauche : outil actif
     if (button == OF_MOUSE_BUTTON_RIGHT && gui.camera_fly)
       scene.camera.mousePressed(x, y, button);
     else if (button == OF_MOUSE_BUTTON_RIGHT || button == OF_MOUSE_BUTTON_MIDDLE)
       camera_controller.mousePressed(x, y, button);
-	  else if (vector_mode) {
+	  else if (vector_mode && button == OF_MOUSE_BUTTON_LEFT) {
+		  // mode dessin vectoriel (2.3) : seulement au clic gauche
 		  renderer.is_mouse_button_pressed = true;
 		  renderer.mouse_press_x = renderer.mouse_current_x = x;
 		  renderer.mouse_press_y = renderer.mouse_current_y = y;
@@ -331,16 +326,14 @@ void Application::mouseReleased(int x, int y, int button)
 {
   camera_controller.mouseReleased();
   scene.camera.mouseReleased(x, y, button);
-  active_tool->mouseReleased(x, y, button);
 
-	if (renderer.is_mouse_button_pressed) {
+	if (renderer.is_mouse_button_pressed && button == OF_MOUSE_BUTTON_LEFT) {
 		renderer.mouse_current_x = x;
 		renderer.mouse_current_y = y;
 		renderer.is_mouse_button_pressed = false;
 		renderer.add_vector_shape(renderer.draw_mode);
 	} else {
 		active_tool->mouseReleased(x, y, button);
-		active_tool->mouseDragged(x, y, button);
 	}
 }
 

@@ -67,8 +67,6 @@ void Renderer::draw(Scene& scene)
 {
   effects_active = post.dof_enabled || post.filter_mode != 0;
 
-  shader.begin();
-
   if (effects_active) {
     // 1. la scene 3D est dessinee dans une image invisible (couleur + profondeur)
     allocateSceneFbo();
@@ -92,8 +90,6 @@ void Renderer::draw(Scene& scene)
 
   // images 2D par-dessus : elles sont dans l'espace ecran, sans profondeur
   draw2D(scene);
-
-  shader.end();
 
   for (index = 0; index < buffer_count; ++index) {
 	  switch (shapes[index].type) {
@@ -206,7 +202,9 @@ void Renderer::draw(Scene& scene)
 		  mouse_current_y);
   }
 
-  draw_cursor(mouse_current_x, mouse_current_y);
+  // curseur de dessin seulement en mode dessin vectoriel
+  if (show_draw_cursor)
+    draw_cursor(ofGetMouseX(), ofGetMouseY());
 }
 
 void Renderer::allocateSceneFbo()

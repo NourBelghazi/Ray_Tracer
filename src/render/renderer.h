@@ -104,6 +104,7 @@ public:
   unsigned char fill_color_a;
 
   bool is_mouse_button_pressed;
+  bool show_draw_cursor = false;
 
   void reset();
 
