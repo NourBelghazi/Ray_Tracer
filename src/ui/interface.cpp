@@ -39,7 +39,10 @@ void Interface::setup(const std::vector<Tool*>& tools)
   stroke_width.setup(label("Épaisseur du contour"), 2.0f, 0.5f, 20.0f);
   stroke_color.setup(label("du contour"), ofColor::black);
   fill_color.setup(label("de remplissage"), ofColor::white);
-  background_color.setup(label("de fond"), ofColor(31));
+  background_color.setup(label("de fond (horizon)"), ofColor(31));
+  background_gradient.setup(label("Fond en dégradé"), false);
+  sky_color.setup(label("du ciel"), ofColor(20, 25, 60));
+  sky_preset_button.setup(label("Ambiance suivante"));
 
   // ---- Modèles 3D (4.4)
   variant_button.setup(label("Variante suivante (V)"));
@@ -108,6 +111,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   flyout.unregisterMouseEvents();
 
   color_space_button.addListener(this, &Interface::onColorSpaceClicked);
+  background_gradient.addListener(this, &Interface::onBackgroundGradientChanged);
   translate_mode.addListener(this, &Interface::onTranslateModeChanged);
   rotate_x_mode.addListener(this, &Interface::onRotateXModeChanged);
   rotate_y_mode.addListener(this, &Interface::onRotateYModeChanged);
@@ -250,6 +254,11 @@ void Interface::rebuildFlyout()
     stroke_color.addTo(flyout, mode);
     fill_color.addTo(flyout, mode);
     background_color.addTo(flyout, mode);
+    // fond en degrade : la couleur du ciel n'apparait que si le degrade est actif
+    flyout.add(&background_gradient);
+    if (background_gradient)
+      sky_color.addTo(flyout, mode);
+    flyout.add(&sky_preset_button);
   } else {
     for (ofxBaseGui* control : section_controls[open_item])
       flyout.add(control);
@@ -343,6 +352,11 @@ void Interface::setShowTransform(bool show)
 
   show_transform = show;
   panel_needs_rebuild = true;
+}
+
+void Interface::onBackgroundGradientChanged(bool& enabled)
+{
+  panel_needs_rebuild = true;   // affiche ou cache la couleur du ciel
 }
 
 void Interface::onColorSpaceClicked()

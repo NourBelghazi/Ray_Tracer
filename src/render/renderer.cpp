@@ -73,6 +73,7 @@ void Renderer::draw(Scene& scene)
     allocateSceneFbo();
     scene_fbo.begin();
     ofClear(ofGetBackgroundColor());
+    drawBackground(scene.camera);
     drawGridLayer(scene);
     draw2DBehind(scene);
     draw3D(scene, nullptr, false);
@@ -88,6 +89,7 @@ void Renderer::draw(Scene& scene)
     ofDisableDepthTest();
     scene.camera.end();
   } else {
+    drawBackground(scene.camera);
     drawGridLayer(scene);
     draw2DBehind(scene);
     draw3D(scene);
@@ -408,6 +410,54 @@ void Renderer::groundArea(const ofCamera& camera, glm::vec3& center, float& spac
     offset = glm::normalize(offset) * extent * 0.5f;
   center.x = std::round((eye.x + offset.x) / spacing) * spacing;
   center.z = std::round((eye.z + offset.y) / spacing) * spacing;
+}
+
+void Renderer::drawBackground(const ofCamera& camera) {
+  // fond en degrade, comme un ciel : couleur du ciel en haut de l'ecran, couleur de fond
+  // a la ligne d'horizon, puis couleur de fond en dessous (le sol au loin).
+  // Il est dessine dans l'image de la scene : les filtres s'y appliquent aussi.
+  if (!background_gradient)
+    return;
+
+  const float width = ofGetWidth();
+  const float height = ofGetHeight();
+  const ofColor horizon_color = ofGetBackgroundColor();
+
+  // ligne d'horizon : un point tres loin devant, a la hauteur de l'oeil, projete a l'ecran
+  const glm::vec3 eye = camera.getGlobalPosition();
+  const glm::vec3 look = camera.getLookAtDir();
+  glm::vec3 forward(look.x, 0.0f, look.z);
+  float horizon = look.y < 0.0f ? -1.0f : height * 10.0f;   // regard vertical : tout sol ou tout ciel
+  if (camera.getOrtho()) {
+    // orthogonale : pas de point de fuite, donc pas d'horizon ; degrade sur toute la hauteur
+    horizon = height;
+  } else if (glm::length(forward) > 1e-3f) {
+    forward = glm::normalize(forward);
+    horizon = camera.worldToScreen(eye + forward * camera.getFarClip() * 0.5f).y;
+  }
+
+  // couleur a la hauteur y : melange ciel -> horizon, t = y / y_horizon (borne a [0, 1])
+  auto colorAt = [&](float y) {
+    if (horizon <= 0.0f)
+      return horizon_color;
+    return sky_color.getLerped(horizon_color, ofClamp(y / horizon, 0.0f, 1.0f));
+  };
+
+  // 2 bandes : haut -> horizon (degrade), horizon -> bas (couleur de fond)
+  const float middle = ofClamp(horizon, 0.0f, height);
+  ofMesh mesh;
+  mesh.setMode(OF_PRIMITIVE_TRIANGLE_STRIP);
+  for (float y : { 0.0f, middle, height }) {
+    mesh.addVertex(glm::vec3(0.0f, y, 0.0f));
+    mesh.addColor(colorAt(y));
+    mesh.addVertex(glm::vec3(width, y, 0.0f));
+    mesh.addColor(colorAt(y));
+  }
+
+  ofPushStyle();
+  ofDisableDepthTest();
+  mesh.draw();
+  ofPopStyle();
 }
 
 void Renderer::drawFloor(const ofCamera& camera) {

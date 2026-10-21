@@ -35,7 +35,9 @@ void HelpPanel::setup()
     { "Couleurs : RGB", "Cliquer pour passer en HSB et inversement" },
     { "Contour", "Couleur et épaisseur du contour" },
     { "Remplissage", "Couleur de l'intérieur des formes" },
-    { "Fond", "Couleur de l'arrière-plan" },
+    { "Fond", "Couleur de l'arrière-plan (l'horizon en dégradé)" },
+    { "Fond en dégradé", "Ciel en haut, couleur de fond à l'horizon" },
+    { "Ambiance suivante", "Jour, coucher de soleil, soirée, nuit" },
     { "2 / 4 / 5", "Dessiner : pixel, point, ligne" },
     { "6 / 8", "Dessiner : rectangle, ellipse" } });
 

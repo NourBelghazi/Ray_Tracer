@@ -58,6 +58,7 @@ void Application::setup()
   gui.view_top_button.addListener(this, &Application::onViewTopClicked);
   gui.next_shape_button.addListener(this, &Application::onNextShapeClicked);
   gui.histogram_button.addListener(this, &Application::onHistogramClicked);
+  gui.sky_preset_button.addListener(this, &Application::onSkyPresetClicked);
 
   // messages courts quand un mode change (touche, clic ou annulation)
   announceToggle(gui.camera_touchpad,
@@ -72,6 +73,7 @@ void Application::setup()
   announceToggle(gui.camera_show_others, "Autres caméras affichées", "Autres caméras masquées");
   announceToggle(gui.camera_gizmo, "Repère XYZ affiché", "Repère XYZ masqué");
   announceToggle(gui.camera_grid, "Grille affichée", "Grille masquée");
+  announceToggle(gui.background_gradient, "Fond en dégradé : ciel en haut, couleur de fond à l'horizon", "Fond uni");
   announceToggle(gui.camera_floor, "Sol affiché (J), couleur et transparence dans Caméra", "Sol masqué (J)");
   announceToggle(gui.show_bounding_box, "Boîtes de délimitation affichées (L)", "Boîtes de délimitation masquées (L)");
 
@@ -103,6 +105,8 @@ void Application::update()
   updateSceneEffects();
   renderer.show_grid = gui.camera_grid;
   renderer.show_floor = gui.camera_floor;
+  renderer.background_gradient = gui.background_gradient;
+  renderer.sky_color = gui.sky_color.get();
   renderer.floor_color = gui.floor_color;
   renderer.show_draw_cursor = vector_mode;
   transform_tool.update();
@@ -686,6 +690,26 @@ void Application::onViewTopClicked() {
 
 void Application::onNextShapeClicked() {
 	primitive_tool.nextShape();
+}
+
+void Application::onSkyPresetClicked() {
+	// ambiances : couleur du ciel (haut) et de l'horizon (couleur de fond)
+	struct SkyPreset { const char* name; ofColor sky; ofColor horizon; };
+	static const SkyPreset presets[] = {
+		{ "Jour", ofColor(70, 130, 205), ofColor(190, 220, 240) },
+		{ "Coucher de soleil", ofColor(40, 40, 95), ofColor(245, 140, 70) },
+		{ "Soirée", ofColor(20, 25, 60), ofColor(125, 75, 125) },
+		{ "Nuit", ofColor(4, 6, 18), ofColor(28, 36, 62) } };
+	const int count = sizeof(presets) / sizeof(presets[0]);
+
+	sky_preset = (sky_preset + 1) % count;
+	const SkyPreset& preset = presets[sky_preset];
+	changeSettings([this, &preset] {
+		gui.background_gradient = true;
+		gui.sky_color.set(preset.sky);
+		gui.background_color.set(preset.horizon);
+	});
+	gui.showMessage(std::string("Ambiance : ") + preset.name + " (Dessin : Ambiance suivante)");
 }
 
 void Application::onHistogramClicked() {

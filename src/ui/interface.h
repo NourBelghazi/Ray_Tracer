@@ -74,6 +74,9 @@ public:
   ColorControl stroke_color;
   ColorControl fill_color;
   ColorControl background_color;
+  ofxToggle background_gradient;   // fond en degrade : ciel en haut, couleur de fond a l'horizon
+  ColorControl sky_color;
+  ofxButton sky_preset_button;     // ambiance suivante : jour, coucher de soleil, soiree, nuit
 
   void setup(const std::vector<Tool*>& tools);
   void update();
@@ -113,6 +116,7 @@ private:
   void rebuildFlyout();
   ofRectangle getOpenShape() const;
   void onColorSpaceClicked();
+  void onBackgroundGradientChanged(bool& enabled);
   void onTranslateModeChanged(bool & enabled);
   void onRotateXModeChanged(bool & enabled);
   void onRotateYModeChanged(bool & enabled);

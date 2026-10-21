@@ -57,6 +57,8 @@ private:
 
 struct SceneSettings {
 	ofColor background;
+	bool background_gradient = false;
+	ofColor sky;
 	ofColor stroke;
 	float stroke_width;
 	std::vector<ofColor> palette_colors;

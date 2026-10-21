@@ -87,6 +87,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
   SceneSettings SettingsAction::capture(Interface & gui, const Palette & palette) {
 	  SceneSettings settings;
 	  settings.background = gui.background_color.get();
+	  settings.background_gradient = gui.background_gradient;
+	  settings.sky = gui.sky_color.get();
 	  settings.stroke = gui.stroke_color.get();
 	  settings.stroke_width = gui.stroke_width;
 	  for (size_t i = 0; i < palette.size(); i++)
@@ -111,6 +113,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 
   bool SettingsAction::isSame(const SceneSettings & a, const SceneSettings & b) {
 	  return a.background == b.background
+		  && a.background_gradient == b.background_gradient
+		  && a.sky == b.sky
 		  && a.stroke == b.stroke
 		  && a.stroke_width == b.stroke_width
 		  && a.palette_colors == b.palette_colors
@@ -132,6 +136,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 
   void SettingsAction::apply(const SceneSettings & settings) {
 	  gui->background_color.set(settings.background);
+	  gui->background_gradient = settings.background_gradient;
+	  gui->sky_color.set(settings.sky);
 	  gui->stroke_color.set(settings.stroke);
 	  gui->stroke_width = settings.stroke_width;
 	  palette->replaceWith(settings.palette_colors);

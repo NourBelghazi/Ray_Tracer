@@ -98,6 +98,8 @@ private:
   void onNextShapeClicked();
   void onHistogramClicked();
   void changeSettings(const std::function<void()> & change);
+  void onSkyPresetClicked();
+  int sky_preset = -1;   // derniere ambiance choisie
   void renameSelection();
   void finishRename(bool apply);
   void drawRenameBox() const;

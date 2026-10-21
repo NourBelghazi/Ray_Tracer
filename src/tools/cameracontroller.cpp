@@ -20,14 +20,14 @@ void CameraController::setup(Scene* scene, Interface* gui)
   main_camera.orbit = goal;
 
   CameraSlot top_camera;
-  top_camera.name = "Caméra 2 (dessus, orthogonale)";
+  top_camera.name = "Caméra 2 (dessus)";
   top_camera.orbit = goal;
   top_camera.orbit.yaw = 0.0f;
   top_camera.orbit.pitch = max_pitch;
   top_camera.ortho = true;
 
   CameraSlot side_camera;
-  side_camera.name = "Caméra 3 (côté, téléobjectif)";
+  side_camera.name = "Caméra 3 (côté)";
   side_camera.orbit = goal;
   side_camera.orbit.yaw = 90.0f;
   side_camera.orbit.pitch = 10.0f;
@@ -126,6 +126,9 @@ void CameraController::update()
   const float a = 1.0f - std::exp(-smoothing * dt);
 
   current.target += (goal.target - current.target) * a;
+  // distance bornee : jamais au-dela de la moitie du plan arriere (sinon la scene disparait,
+  // ex. apres beaucoup de defilement au pave tactile)
+  goal.distance = ofClamp(goal.distance, min_distance, gui->camera_far * 0.5f);
   current.distance += (goal.distance - current.distance) * a;
   current.yaw += (goal.yaw - current.yaw) * a;
   current.pitch += (goal.pitch - current.pitch) * a;
@@ -279,7 +282,9 @@ void CameraController::applyAttributes()
 {
   ofCamera& camera = scene->camera;
   camera.setFov(gui->camera_fov);
-  camera.setNearClip(gui->camera_near);
+  // orthogonale : la profondeur ne change pas la taille, on garde aussi ce qui est
+  // derriere la camera (plan avant negatif), sinon le sol et la grille sont coupes
+  camera.setNearClip(gui->camera_ortho ? -gui->camera_far : gui->camera_near);
   camera.setFarClip(gui->camera_far);
 
   const bool ortho = gui->camera_ortho;

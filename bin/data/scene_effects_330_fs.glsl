@@ -87,18 +87,21 @@ void main()
 {
   vec3 color = texture(tex0, uv).rgb;
 
-  if (dof_enabled == 1)
+  // fond : aucun objet dessine (profondeur = 1) : le degrade, le sol et la grille,
+  // dessines sans profondeur. Ils restent nets (pas de distance a la camera),
+  // mais le filtre s'applique a toute l'image.
+  bool is_background = texture(depth_texture, uv).r >= 0.9999;
+
+  if (dof_enabled == 1 && !is_background)
     color = depthOfField(color);
 
-  // fond : aucun objet dessine (profondeur = 1) ; il garde exactement la couleur choisie
-  bool is_background = texture(depth_texture, uv).r >= 0.9999;
+  color = applyFilter(color);
+
   if (is_background) {
     fragment_color = vec4(color, 1.0);
     gl_FragDepth = 1.0;
     return;
   }
-
-  color = applyFilter(color);
 
   if (dof_enabled == 1 && show_focus == 1) {
     // visualisation : rouge = devant la zone nette, bleu = derriere
