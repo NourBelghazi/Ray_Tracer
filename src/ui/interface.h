@@ -33,6 +33,10 @@ public:
   ofxToggle camera_touchpad;
   ofxToggle camera_gizmo;
   ofxButton camera_reset_button;
+  ofxLabel camera_active_name;
+  ofxButton camera_next_button;
+  ofxButton camera_add_button;
+  ofxToggle camera_show_others;
   ofxGuiGroup dof_group;
   ofxToggle dof_enabled;
   ofxToggle dof_follow_target;

@@ -11,6 +11,10 @@ void Interface::setup(const std::vector<Tool*>& tools)
   redo_button.setup("Retablir");
 
   camera_group.setup("camera");
+  camera_group.add(camera_active_name.setup("active", "camera 1"));
+  camera_group.add(camera_next_button.setup("camera suivante (K)"));
+  camera_group.add(camera_add_button.setup("ajouter une camera"));
+  camera_group.add(camera_show_others.setup("voir les autres cameras (O)", false));
   camera_group.add(camera_fov.setup("champ de vision", 60.0f, 20.0f, 120.0f));
   camera_group.add(camera_near.setup("plan avant", 1.0f, 0.1f, 500.0f));
   camera_group.add(camera_far.setup("plan arriere", 5000.0f, 10.0f, 10000.0f));

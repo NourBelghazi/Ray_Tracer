@@ -6,6 +6,7 @@
 //   1 / 3 / 7                        : vues de face, de cote, de dessus
 //   0                                : reinitialiser
 //   tab                              : mode vol (camera de Sasha, W/A/S/D) <-> orbite
+//   k                                : camera suivante (5.2 : plusieurs cameras, chacune ses attributs)
 // La souris modifie des valeurs visees ; la camera les rejoint en douceur
 // (amorti exponentiel).
 
@@ -33,6 +34,10 @@ public:
   std::string describe() const;
   float getDistance() const;
 
+  void nextCamera();
+  void addCamera();
+  void selectCamera(int index);
+
 private:
 
   struct Orbit
@@ -57,6 +62,26 @@ private:
   Scene* scene = nullptr;
   Interface* gui = nullptr;
   glm::vec3 start_position;
+
+  // une camera = sa position (orbite) et ses propres attributs (5.2)
+  struct CameraSlot
+  {
+    std::string name;
+    Orbit orbit;
+    float fov = 60.0f;
+    float near_clip = 1.0f;
+    float far_clip = 5000.0f;
+    bool ortho = false;
+  };
+  static constexpr int max_cameras = 8;
+  std::vector<CameraSlot> cameras;
+  int active_camera = 0;
+
+  void saveActiveCamera();
+  void loadCamera(const CameraSlot& slot);
+  void drawOtherCameras() const;
+  void onNextCameraClicked();
+  void onAddCameraClicked();
 
   Orbit goal;
   Orbit current;

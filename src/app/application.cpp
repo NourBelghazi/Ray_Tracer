@@ -211,6 +211,10 @@ void Application::keyReleased(int key) {
     gui.camera_touchpad = !gui.camera_touchpad;
   if (key == OF_KEY_TAB)
     gui.camera_fly = !gui.camera_fly;
+  if (key == 'k' || key == 'K')
+    camera_controller.nextCamera();
+  if (key == 'o' || key == 'O')
+    gui.camera_show_others = !gui.camera_show_others;
   if ((key == 'd' || key == 'D') && !ofGetKeyPressed(OF_KEY_CONTROL))
     changeSettings([this] { gui.dof_enabled = !gui.dof_enabled; });
 
