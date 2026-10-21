@@ -32,6 +32,7 @@ public:
 	bool isInside(const ofRectangle& area) const override;
 	std::unique_ptr<SceneObject> clone() const override;
 	void drawForPicking() const override;
+	void drawBoundingBox() const;
 
 protected:
 	// points d'extension (4.2) : un modele importe passe par Assimp,

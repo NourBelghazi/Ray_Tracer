@@ -115,6 +115,8 @@ void Application::draw()
 {
   ofSetBackgroundColor(gui.background_color.get());
 
+  renderer.show_bounding_box = gui.show_bounding_box;
+
   renderer.draw(scene);
   recorder.capture(); // capture la scene seulement, avant l'interface
   histogram_panel.capture();
@@ -307,6 +309,10 @@ void Application::keyReleased(int key) {
 	  renderer.draw_mode = VectorPrimitiveType::ellipse;
 	  vector_mode = true;
 	  ofLog() << "<draw mode: ellipse>";
+  }
+
+  if (key == 'l' || key == 'L') {
+	  gui.show_bounding_box = !gui.show_bounding_box;
   }
 
   if (key == OF_KEY_ESC)

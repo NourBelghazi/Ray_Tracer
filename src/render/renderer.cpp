@@ -2,6 +2,7 @@
 // Classe responsable du rendu de l'application.
 
 #include "render/renderer.h"
+#include "scene/3d/model.h"
 
 void Renderer::setup()
 {
@@ -323,6 +324,9 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 	if (!filter && with_selections)
 		drawSelections(scene, false);
 
+  if (show_bounding_box)
+		drawBoundingBoxes(scene);
+
 	ofDisableDepthTest();
 	scene.camera.end();
 }
@@ -571,6 +575,16 @@ void Renderer::draw_cursor(float x, float y) const {
 	ofDrawLine(x - offset, y, x - offset - length, y);
 	ofDrawLine(x, y + offset, x, y + offset + length);
 	ofDrawLine(x, y - offset, x, y - offset - length);
+}
+
+void Renderer::drawBoundingBoxes(const Scene & scene) {
+	scene.forEachVisible([](SceneObject & object, int) {
+		if (object.screen_space)
+			return;
+		if (Model * model = dynamic_cast<Model *>(&object)) {
+			model->drawBoundingBox();
+		}
+	});
 }
 
 void Renderer::drawRepere(const Repere & r, float longueur) const {

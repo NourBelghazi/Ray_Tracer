@@ -63,6 +63,7 @@ public:
   ofShader shader;
 
   bool filter;
+  bool show_bounding_box = false;
   bool show_origin = false;
   bool show_grid = true;
   PostSettings post;
@@ -116,11 +117,10 @@ public:
   void draw_rectangle(float x1, float y1, float x2, float y2) const;
   void draw_ellipse(float x1, float y1, float x2, float y2) const;
 
-  //void random_color_stroke();
-  //void random_color_fill();
-
   void draw_zone(float x1, float y1, float x2, float y2) const;
   void draw_cursor(float x, float y) const;
+
+  void drawBoundingBoxes(const Scene & scene);
 
   void drawRepere(const Repere & r, float longueur = 100) const;
 

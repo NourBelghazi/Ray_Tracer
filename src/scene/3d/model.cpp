@@ -651,3 +651,16 @@ void Model::updateRim() const {
 			colors[k + j] = ofFloatColor(f, f, f, 1.0f);
 	}
 }
+
+void Model::drawBoundingBox() const {
+	glm::vec3 min;
+	glm::vec3 max;
+	getLocalBounds(min, max);
+	ofPushMatrix();
+	ofMultMatrix(getGlobalTransformMatrix() * getLocalMatrix());
+	ofNoFill();
+	ofSetLineWidth(2);
+	ofSetColor(0, 170, 255);
+	ofDrawBox((min + max) * 0.5f, max.x - min.x, max.y - min.y, max.z - min.z);
+	ofPopMatrix();
+}

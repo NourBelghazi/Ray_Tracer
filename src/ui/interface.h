@@ -64,6 +64,8 @@ public:
   ofxButton histogram_button;
   ofxLabel filter_name;
 
+  ofxToggle show_bounding_box;
+
   ToolBar toolbar;
   ofxFloatSlider stroke_width;
 
