@@ -64,7 +64,7 @@ void Application::setup()
     "Pavé tactile : 2 doigts pour tourner, pincer pour zoomer (P : revenir à la souris)",
     "Souris : clic droit pour tourner, molette pour zoomer (P : pavé tactile)");
   announceToggle(gui.camera_fly,
-    "Mode vol : clic droit + souris pour regarder, W A S D pour avancer (Tab : quitter)",
+    "Mode vol : maintenez le clic droit, puis souris pour regarder, W A S D avancer, R / F monter, Q / E pencher (Tab : quitter)",
     "Mode orbite : clic droit + glisser pour tourner autour de la scène");
   announceToggle(gui.dof_enabled,
     "Profondeur de champ activée (Alt+clic : mise au point)", "Profondeur de champ désactivée");

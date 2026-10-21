@@ -57,7 +57,13 @@ void HelpPanel::setup()
     { "K", "Caméra suivante" },
     { "O", "Afficher les autres caméras" },
     { "A", "Repère XYZ" },
-    { "Tab", "Mode vol (W, A, S, D pour avancer)" },
+    { "Tab", "Mode vol (Tab : revenir à l'orbite)" },
+    { "Vol : clic droit", "Maintenir, puis bouger la souris pour regarder" },
+    { "Vol : W / S", "Avancer / reculer (clic droit maintenu)" },
+    { "Vol : A / D", "Aller à gauche / à droite" },
+    { "Vol : R / F", "Monter / descendre" },
+    { "Vol : Q / E", "Pencher d'un côté / de l'autre" },
+    { "Vol : molette", "Avancer / reculer, sans clic droit" },
     { "P", "Pavé tactile ou souris" } });
 
   add("Rendu", {
