@@ -59,6 +59,20 @@ void Application::setup()
   gui.next_shape_button.addListener(this, &Application::onNextShapeClicked);
   gui.histogram_button.addListener(this, &Application::onHistogramClicked);
 
+  // messages courts quand un mode change (touche, clic ou annulation)
+  announceToggle(gui.camera_touchpad,
+    "Pavé tactile : 2 doigts pour tourner, pincer pour zoomer (P : revenir à la souris)",
+    "Souris : clic droit pour tourner, molette pour zoomer (P : pavé tactile)");
+  announceToggle(gui.camera_fly,
+    "Mode vol : clic droit + souris pour regarder, W A S D pour avancer (Tab : quitter)",
+    "Mode orbite : clic droit + glisser pour tourner autour de la scène");
+  announceToggle(gui.dof_enabled,
+    "Profondeur de champ activée (Alt+clic : mise au point)", "Profondeur de champ désactivée");
+  announceToggle(gui.camera_ortho, "Projection orthogonale", "Projection en perspective");
+  announceToggle(gui.camera_show_others, "Autres caméras affichées", "Autres caméras masquées");
+  announceToggle(gui.camera_gizmo, "Repère XYZ affiché", "Repère XYZ masqué");
+  announceToggle(gui.camera_grid, "Grille affichée", "Grille masquée");
+
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
   gui.fill_color.getParameter().addListener(this, &Application::onFillColorChanged);
@@ -187,7 +201,7 @@ void Application::keyReleased(int key) {
     return;
 
   if (key == ' ')
-    renderer.imageExport("render", "png");
+    captureScreen();
 
   if (key == OF_KEY_BACKSPACE || key == OF_KEY_DEL) {
 	  deleteSelection();
@@ -419,7 +433,8 @@ StatusReport Application::buildStatusReport() const {
 	report.tool_hint = active_tool->getUsageHint();
 	report.element_count = scene.count();
 	report.selection_count = scene.getSelection().size();
-	report.camera_info = camera_controller.describe() + effects_info;
+	report.camera_info = camera_controller.describe();
+	report.states = status_states;
 	report.recording = recorder.isRecording();
 	report.record_elapsed = recorder.getElapsed();
 	report.record_duration = recorder.duration;
@@ -447,11 +462,10 @@ void Application::layoutSidePanels() {
 
 	// histogramme : coin en bas a droite, au-dessus de la barre d'etat
 	// (symetrique du repere XYZ en bas a gauche)
-	const float status_bar_height = style::getTextLinesHeight(2) + 2.0f * style::padding;
 	const ofRectangle histogram_shape = histogram_panel.getShape();
 	glm::vec2 histogram_position(
 		ofGetWidth() - histogram_shape.getWidth() - style::margin,
-		ofGetHeight() - status_bar_height - histogram_shape.getHeight() - style::margin);
+		ofGetHeight() - style::status_bar_height - histogram_shape.getHeight() - style::margin);
 
 	// s'il touche l'inspecteur (fenetre basse), il se place a gauche de la colonne de droite
 	const ofRectangle inspector_shape = inspector_panel.getShape();
@@ -595,15 +609,31 @@ void Application::onFinishClicked() {
 }
 
 void Application::groupSelection() {
+	const size_t count = scene.getSelection().size();
+	if (count < 2) {
+		gui.showMessage("Grouper : sélectionnez au moins 2 éléments (Ctrl+clic)", true);
+		return;
+	}
+
 	GroupResult result = scene.groupSelection();
-	if (result.group)
-		history.push(std::make_unique<GroupAction>(result.group, std::move(result.entries)));
+	if (!result.group) {
+		gui.showMessage("Grouper : choisissez des éléments de même type (2D ou 3D)", true);
+		return;
+	}
+
+	history.push(std::make_unique<GroupAction>(result.group, std::move(result.entries)));
+	gui.showMessage("Groupe créé (" + ofToString(count) + " éléments)");
 }
 
 void Application::ungroupSelection() {
 	std::vector<UngroupedEntry> entries = scene.ungroupSelection();
-	if (!entries.empty())
-		history.push(std::make_unique<UngroupAction>(std::move(entries)));
+	if (entries.empty()) {
+		gui.showMessage("Dégrouper : sélectionnez un groupe", true);
+		return;
+	}
+
+	history.push(std::make_unique<UngroupAction>(std::move(entries)));
+	gui.showMessage("Groupe défait");
 }
 
 void Application::onGroupClicked() {
@@ -615,7 +645,19 @@ void Application::onUngroupClicked() {
 }
 
 void Application::onCaptureClicked() {
+	captureScreen();
+}
+
+void Application::captureScreen() {
 	renderer.imageExport("render", "png");
+	gui.showMessage("Capture d'écran enregistrée dans bin/data");
+}
+
+void Application::announceToggle(ofxToggle& toggle, const std::string& on, const std::string& off) {
+	// message court dans la barre d'etat, que le mode change par touche, par clic ou par annulation
+	status_listeners.push(toggle.getParameter().cast<bool>().newListener([this, on, off](bool& enabled) {
+		gui.showMessage(enabled ? on : off);
+	}));
 }
 
 void Application::onViewFrontClicked() {
@@ -813,13 +855,21 @@ void Application::updateSceneEffects()
   renderer.post.show_focus = gui.dof_show_focus;
   renderer.post.filter_mode = gui.scene_filter;
 
-  // texte pour la barre d'etat (prepare ici : les controles de l'interface ne se lisent pas dans une fonction const)
-  const std::string filter_names[] = { "", "noir et blanc", "sepia", "inversion" };
-  effects_info = "";
+  // modes actifs pour la barre d'etat (prepares ici : les controles de l'interface
+  // ne se lisent pas dans une fonction const). Le mode d'entree est toujours affiche.
+  const std::string filter_names[] = { "", "Noir et blanc", "Sépia", "Inversion" };
+  const std::string draw_names[] = { "", "pixel", "point", "ligne", "rectangle", "ellipse" };
+  status_states.clear();
+  status_states.push_back(style::label(gui.camera_touchpad ? "Pavé tactile" : "Souris"));
+  if (gui.camera_fly)
+    status_states.push_back("Vol");
   if (renderer.post.dof_enabled)
-    effects_info += "  net a " + ofToString(static_cast<int>(focus_distance));
+    status_states.push_back(style::label("Profondeur de champ, net à " + ofToString(static_cast<int>(focus_distance))));
   if (renderer.post.filter_mode > 0 && renderer.post.filter_mode <= 3)
-    effects_info += "  filtre " + filter_names[renderer.post.filter_mode];
+    status_states.push_back(style::label("Filtre : " + filter_names[renderer.post.filter_mode]));
+  const int draw_mode = static_cast<int>(renderer.draw_mode);
+  if (vector_mode && draw_mode > 0 && draw_mode <= 5)
+    status_states.push_back("Dessin : " + draw_names[draw_mode]);
 }
 
 void Application::onFocusSelectionClicked()

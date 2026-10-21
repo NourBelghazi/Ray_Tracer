@@ -79,6 +79,7 @@ public:
   bool mousePressed(int x, int y, int button);
   void setShowSaturation(bool show);
   void setShowTransform(bool show);
+  void showMessage(const std::string& text, bool warning = false);
 
 private:
 

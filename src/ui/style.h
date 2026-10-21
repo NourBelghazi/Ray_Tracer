@@ -11,6 +11,7 @@ namespace style
   constexpr float padding = 4.0f;
   constexpr float line_height = 14.0f;
   constexpr float glyph_ascent = 10.0f;
+  constexpr float status_bar_height = 48.0f;   // barre d'etat en bas (2 lignes)
   constexpr float gizmo_box = 96.0f;   // cote du carre du repere XYZ (en bas a gauche)
 
   const ofColor panel_background(0, 0, 0, 220);

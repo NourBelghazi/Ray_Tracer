@@ -331,8 +331,7 @@ void CameraController::drawAxesGizmo() const
     return;
 
   // carre en bas a gauche, au-dessus de la barre d'etat
-  const float status_bar_height = style::getTextLinesHeight(2) + 2.0f * style::padding;
-  ofRectangle box(style::margin, ofGetHeight() - status_bar_height - style::margin - gizmo_box, gizmo_box, gizmo_box);
+  ofRectangle box(style::margin, ofGetHeight() - style::status_bar_height - style::margin - gizmo_box, gizmo_box, gizmo_box);
 
   // s'il touche le panneau de gauche (fenetre basse), il se place a droite de celui-ci
   const ofRectangle panel = gui->getPanelShape();

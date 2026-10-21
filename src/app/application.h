@@ -72,7 +72,10 @@ private:
   void toggleRecording();
   void updateSceneEffects();
   void onFocusSelectionClicked();
-  std::string effects_info;
+  std::vector<std::string> status_states;   // modes actifs pour la barre d'etat (prepares dans update)
+  ofEventListeners status_listeners;
+  void announceToggle(ofxToggle& toggle, const std::string& on, const std::string& off);
+  void captureScreen();
   float focus_distance = 120.0f;   // distance nette affichee (rejoint la cible en douceur)
   void onDeleteClicked();
   void deleteSelection();

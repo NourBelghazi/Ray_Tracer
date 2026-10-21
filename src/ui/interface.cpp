@@ -310,6 +310,11 @@ bool Interface::contains(int x, int y) const
     || status_bar.getShape().inside(x, y);
 }
 
+void Interface::showMessage(const std::string& text, bool warning)
+{
+  status_bar.showMessage(text, warning);
+}
+
 void Interface::setShowSaturation(bool show)
 {
   if (show == show_saturation)
