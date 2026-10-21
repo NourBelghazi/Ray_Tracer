@@ -1,23 +1,25 @@
 #include "ui/inspectorpanel.h"
+#include "ui/style.h"
 #include "scene/3d/model.h"
 #include "scene/3d/primitive.h"
 
 void InspectorPanel::setup()
 {
-  panel.setup("Inspecteur", "inspector.xml");
-  target_name.setup("objet", "");
-  variant_name.setup("variante", "-");
-  color_mode_name.setup("couleur", "-");
-  finish_name.setup("finition", "satine");
+  using style::label;
+  panel.setup(label("Inspecteur"), "inspector.xml");
+  target_name.setup(label("Objet"), "");
+  variant_name.setup(label("Variante"), "-");
+  color_mode_name.setup(label("Mode de couleur"), "-");
+  finish_name.setup(label("Finition"), label("Satiné"));
 
   attributes.add(
-    position_x.set("position x", 0.0f, -ofGetScreenWidth(), ofGetScreenWidth()),
-    position_y.set("position y", 0.0f, -ofGetScreenHeight(), ofGetScreenHeight()),
-    rotation.set("rotation", 0.0f, -180.0f, 180.0f),
-    scale.set("echelle", 1.0f, 0.05f, 5.0f),
-    visible.set("visible", true),
-    opacity.set("opacite", 0.55f, 0.05f, 1.0f),
-    behind_3d.set("derriere la 3D", false));
+    position_x.set(label("Position X"), 0.0f, -ofGetScreenWidth(), ofGetScreenWidth()),
+    position_y.set(label("Position Y"), 0.0f, -ofGetScreenHeight(), ofGetScreenHeight()),
+    rotation.set(label("Rotation"), 0.0f, -180.0f, 180.0f),
+    scale.set(label("Échelle"), 1.0f, 0.05f, 5.0f),
+    visible.set(label("Visible"), true),
+    opacity.set(label("Opacité"), 0.55f, 0.05f, 1.0f),
+    behind_3d.set(label("Derrière la 3D"), false));
 
   rebuildPanel(TargetKind::Other);
 
@@ -89,8 +91,14 @@ void InspectorPanel::place(const glm::vec2& top_left)
 
 void InspectorPanel::draw()
 {
-  if (target)
-    panel.draw();
+  if (!target)
+    return;
+
+  ofRectangle back = panel.getShape();
+  back.growToInclude(back.getTopLeft() - glm::vec3(3.0f, 3.0f, 0.0f));
+  back.growToInclude(back.getBottomRight() + glm::vec3(3.0f, 3.0f, 0.0f));
+  style::drawMatteBox(back);
+  panel.draw();
 }
 
 ofRectangle InspectorPanel::getShape() const
@@ -122,9 +130,9 @@ void InspectorPanel::loadFromTarget()
   Model * model = dynamic_cast<Model *>(target);
   if (model) {
 	  opacity = model->opacity;
-	  setText(variant_name, Model::getVariantName(model->variant));
-	  setText(color_mode_name, Model::getColorModeName(model->color_mode));
-	  setText(finish_name, Model::getFinishName(model->finish));
+	  setText(variant_name, style::label(Model::getVariantName(model->variant)));
+	  setText(color_mode_name, style::label(Model::getColorModeName(model->color_mode)));
+	  setText(finish_name, style::label(Model::getFinishName(model->finish)));
   } else {
 	  setText(variant_name, "-");
 	  setText(color_mode_name, "-");

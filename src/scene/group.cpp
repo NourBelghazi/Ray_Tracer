@@ -2,7 +2,7 @@
 
 std::string Group::getTypeName() const
 {
-  return "groupe";
+  return "Groupe";
 }
 
 void Group::customDraw(const ofBaseRenderer* renderer) const

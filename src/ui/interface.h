@@ -5,6 +5,8 @@
 #include "ui/colorcontrol.h"
 #include "ui/toolbar.h"
 #include "ui/statusbar.h"
+#include "ui/rail.h"
+#include "ui/helppanel.h"
 
 class Interface
 {
@@ -20,10 +22,6 @@ public:
   ofxButton import_model_button;
   ofxButton undo_button;
   ofxButton redo_button;
-  ofxGuiGroup object_group;
-  ofxGuiGroup file_group;
-  ofxGuiGroup drawing_group;
-  ofxGuiGroup camera_group;
   ofxFloatSlider camera_fov;
   ofxFloatSlider camera_near;
   ofxFloatSlider camera_far;
@@ -37,7 +35,6 @@ public:
   ofxButton camera_next_button;
   ofxButton camera_add_button;
   ofxToggle camera_show_others;
-  ofxGuiGroup dof_group;
   ofxToggle dof_enabled;
   ofxToggle dof_follow_target;
   ofxFloatSlider dof_focus;
@@ -57,6 +54,15 @@ public:
   ofxButton variant_button;
   ofxButton color_mode_button;
   ofxButton finish_button;
+  ofxButton group_button;
+  ofxButton ungroup_button;
+  ofxButton capture_button;
+  ofxButton view_front_button;
+  ofxButton view_side_button;
+  ofxButton view_top_button;
+  ofxButton next_shape_button;
+  ofxButton histogram_button;
+  ofxLabel filter_name;
 
   ToolBar toolbar;
   ofxFloatSlider stroke_width;
@@ -70,25 +76,38 @@ public:
   ofRectangle getPanelShape() const;
   void draw(const StatusReport& report);
   bool contains(int x, int y) const;
+  bool mousePressed(int x, int y, int button);
   void setShowSaturation(bool show);
   void setShowTransform(bool show);
 
 private:
 
-  ofxPanel panel;
-  ofxToggle hsb_mode;
+  // barre de gauche : survoler une section ouvre son panneau, cliquer l'epingle
+  enum Section { Tools, Edit, Files, Drawing, Models, Shapes, Camera, Render, SectionCount };
+  Rail rail;
+  HelpPanel help_panel;
+  ofxGuiGroup flyout;
+  std::vector<std::string> section_names;
+  std::vector<std::vector<ofxBaseGui*>> section_controls;
+  int open_item = -1;
+  bool pinned = false;
+  float leave_time = -1.0f;
+  const float close_delay = 0.35f;   // s, pour traverser l'espace entre la barre et le panneau
+  ofxButton color_space_button;
+  bool hsb_mode = false;
   StatusBar status_bar;
 
   bool show_saturation = false;
   bool panel_needs_rebuild = true;
   bool show_transform = false;
 
-  // accordeon : un seul groupe ouvert a la fois, pour que le panneau tienne dans la fenetre
-  std::vector<ofxGuiGroup*> accordion_groups;
-  std::vector<bool> accordion_was_open;
-
-  void rebuildPanel();
-  void onHsbModeChanged(bool & enabled);
+  void layout();
+  void updateFlyout();
+  void open(int item);
+  void close();
+  void rebuildFlyout();
+  ofRectangle getOpenShape() const;
+  void onColorSpaceClicked();
   void onTranslateModeChanged(bool & enabled);
   void onRotateXModeChanged(bool & enabled);
   void onRotateYModeChanged(bool & enabled);

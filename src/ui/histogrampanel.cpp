@@ -56,7 +56,7 @@ void HistogramPanel::captureSelection()
   histogram.compute(pixels);
   captured_pixels = pixels;
 
-  source_name = (selection.size() == 1) ? selection.front()->name : ofToString(selection.size()) + " elements";
+  source_name = (selection.size() == 1) ? selection.front()->name : ofToString(selection.size()) + " éléments";
   has_data = true;
 }
 
@@ -67,7 +67,7 @@ void HistogramPanel::captureScreen()
   screen.grabScreen(0, 0, ofGetWidth(), ofGetHeight());
   histogram.compute(screen.getPixels());
   captured_pixels = screen.getPixels();
-  source_name = "rendu de la scene";
+  source_name = "Rendu de la scène";
   has_data = true;
 }
 
@@ -260,7 +260,7 @@ void HistogramPanel::drawButton(const ofRectangle& rect, const std::string& labe
   ofDrawRectangle(rect);
   ofPopStyle();
 
-  const float text_left = rect.getCenter().x - label.size() * 4.0f;
+  const float text_left = rect.getCenter().x - style::textWidth(label) / 2.0f;
   style::drawTextLines({ label }, text_left, rect.y + 2.0f, style::text);
 }
 
@@ -269,8 +269,8 @@ void HistogramPanel::drawButtons() const
   for (int i = 0; i < mode_count; i++)
     drawButton(getModeRect(i), getModeLabel(i), static_cast<int>(mode) == i);
 
-  drawButton(getScaleRect(), log_scale ? "log" : "lin", false);
-  drawButton(getSourceRect(), source == Source::Selection ? "selection" : "scene", false);
+  drawButton(getScaleRect(), log_scale ? "Log" : "Lin", false);
+  drawButton(getSourceRect(), source == Source::Selection ? "Sélection" : "Scène", false);
 }
 
 void HistogramPanel::drawGrid() const
@@ -295,7 +295,7 @@ void HistogramPanel::drawGrid() const
   ofPopStyle();
 
   if (!has_data || histogram.getPixelCount() == 0) {
-    const std::string message = (source == Source::Selection) ? "selectionner un element" : "calcul...";
+    const std::string message = (source == Source::Selection) ? "Sélectionnez un élément" : "Calcul...";
     style::drawTextLines({ message }, graph.x + style::padding, graph.getCenter().y - 6.0f, style::hint_text);
   }
 }
@@ -381,31 +381,31 @@ void HistogramPanel::drawStats() const
   const float text_top = ramp.getBottom() + style::padding;
 
   if (!has_data || histogram.getPixelCount() == 0) {
-    style::drawTextLines({ "", "", "h : afficher / masquer" }, ramp.x, text_top, style::hint_text);
+    style::drawTextLines({ "", "", "H : afficher / masquer" }, ramp.x, text_top, style::hint_text);
     return;
   }
 
   const HistogramChannel channel = getStatsChannel();
   const std::string label = (mode == Mode::Rgb) ? "  (L)" : "";
 
-  const std::string first = "pixels " + ofToString(histogram.getPixelCount())
-    + "   min " + ofToString(histogram.getMinValue(channel))
-    + "   max " + ofToString(histogram.getMaxValue(channel));
-  const std::string second = "moyenne " + ofToString(histogram.getMean(channel), 1)
-    + "   mediane " + ofToString(histogram.getMedian(channel)) + label;
+  const std::string first = "Pixels " + ofToString(histogram.getPixelCount())
+    + "   Min " + ofToString(histogram.getMinValue(channel))
+    + "   Max " + ofToString(histogram.getMaxValue(channel));
+  const std::string second = "Moyenne " + ofToString(histogram.getMean(channel), 1)
+    + "   Médiane " + ofToString(histogram.getMedian(channel)) + label;
 
   style::drawTextLines({ first, second }, ramp.x, text_top, style::text);
   // ligne 3 : couleur du pixel sous la souris dans la scene
   ofColor color;
   if (getPixelUnderMouse(color)) {
-    const std::string pixel = "souris (" + ofToString(ofGetMouseX()) + "," + ofToString(ofGetMouseY()) + ")"
+    const std::string pixel = "Souris (" + ofToString(ofGetMouseX()) + "," + ofToString(ofGetMouseY()) + ")"
       + " R" + ofToString(static_cast<int>(color.r))
       + " G" + ofToString(static_cast<int>(color.g))
       + " B" + ofToString(static_cast<int>(color.b))
       + " L" + ofToString(toLuminance(color));
     style::drawTextLines({ pixel }, ramp.x, text_top + style::getTextLinesHeight(2), style::text);
   } else {
-    style::drawTextLines({ "survol : valeur    h : masquer" }, ramp.x, text_top + style::getTextLinesHeight(2), style::hint_text);
+    style::drawTextLines({ "Survol : valeur    H : masquer" }, ramp.x, text_top + style::getTextLinesHeight(2), style::hint_text);
   }
 }
 
@@ -433,7 +433,7 @@ void HistogramPanel::drawHover() const
   ofPopStyle();
 
   // bulle d'information pres de la souris
-  std::vector<std::string> lines = { "valeur " + ofToString(value) };
+  std::vector<std::string> lines = { "Valeur " + ofToString(value) };
   if (mode == Mode::Rgb) {
     lines.push_back("R " + ofToString(histogram.getCount(HistogramChannel::Red, value)));
     lines.push_back("G " + ofToString(histogram.getCount(HistogramChannel::Green, value)));
@@ -442,11 +442,11 @@ void HistogramPanel::drawHover() const
     lines.push_back(ofToString(histogram.getCount(getStatsChannel(), value)) + " pixels");
   }
 
-  size_t longest = 0;
+  float longest = 0.0f;
   for (const std::string& line : lines)
-    longest = std::max(longest, line.size());
+    longest = std::max(longest, style::textWidth(line));
 
-  const float box_width = longest * 8.0f + 2.0f * style::padding;
+  const float box_width = longest + 2.0f * style::padding;
   const float box_height = style::getTextLinesHeight(lines.size()) + 2.0f * style::padding;
   float box_x = mouse_x + 14.0f;
   float box_y = mouse_y - box_height - 6.0f;

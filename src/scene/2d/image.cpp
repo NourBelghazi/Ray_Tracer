@@ -38,7 +38,7 @@ void Image::setSaturation(float value)
 
 std::string Image::getTypeName() const
 {
-  return "image";
+  return "Image";
 }
 
 void Image::customDraw(const ofBaseRenderer* renderer) const

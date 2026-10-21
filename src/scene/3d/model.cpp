@@ -1,34 +1,34 @@
 #include "scene/3d/model.h"
 
 std::string Model::getTypeName() const {
-	return "modele 3D";
+	return "Modèle 3D";
 }
 
 std::string Model::getVariantName(int variant) {
 	switch (variant) {
 	case 1:
-		return "couleur unie";
+		return "Couleur unie";
 	case 2:
-		return "or";
+		return "Or";
 	case 3:
-		return "cristal";
+		return "Cristal";
 	case 4:
-		return "voxel";
+		return "Voxel";
 	case 5:
-		return "texture capturee";
+		return "Texture capturée";
 	default:
-		return "originale";
+		return "Originale";
 	}
 }
 
 std::string Model::getFinishName(int finish) {
 	switch (finish) {
 	case 0:
-		return "mat";
+		return "Mat";
 	case 2:
-		return "brillant";
+		return "Brillant";
 	default:
-		return "satine";
+		return "Satiné";
 	}
 }
 
@@ -74,11 +74,11 @@ void Model::getLocalBounds(glm::vec3 & min, glm::vec3 & max) const {
 std::string Model::getColorModeName(int mode) {
 	switch (mode) {
 	case 1:
-		return "teinte";
+		return "Teinte";
 	case 2:
-		return "remplissage";
+		return "Remplissage";
 	default:
-		return "couleurs du modele";
+		return "Couleurs du modèle";
 	}
 }
 

@@ -25,6 +25,7 @@ public:
   void mouseDragged(int x, int y, int button) override;
   void mouseReleased(int x, int y, int button) override;
   void drawOverlay() override;
+  void nextShape();
 
 private:
 
@@ -45,7 +46,6 @@ private:
 
   bool groundPointAt(int x, int y, glm::vec3& point) const;
   void footprint(glm::vec3& center, float& size) const;
-  void nextShape();
   void createPrimitive();
   void drawPreview() const;
   void drawShapeIcon(float x, float y) const;

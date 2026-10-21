@@ -25,9 +25,9 @@ private:
   static constexpr float swatch_gap = 4.0f;
 
   const std::vector<std::string> usage_hints = {
-    "clic : remplissage",
-    "clic droit : fond",
-    "shift + clic : retirer" };
+    "Clic : remplissage",
+    "Clic droit : fond",
+    "Maj + clic : retirer" };
 
   Palette* palette = nullptr;
   ofParameter<ofColor> current_color;

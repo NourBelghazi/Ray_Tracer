@@ -27,10 +27,11 @@ private:
   static constexpr float indent = 12.0f;
 
   const std::vector<std::string> usage_hints = {
-    "clic : selectionner",
-    "clic droit : masquer",
-    "g : grouper",
-    "u : degrouper" };
+    "Clic : sélectionner",
+    "Clic droit : masquer",
+    "G : grouper la sélection",
+    "    (éléments de même type)",
+    "U : dégrouper" };
 
   Scene* scene = nullptr;
   glm::vec2 top_left;

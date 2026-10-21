@@ -84,6 +84,16 @@ private:
   void onColorModeClicked();
   void onFinishClicked();
   void cycleFinish();
+  void groupSelection();
+  void ungroupSelection();
+  void onGroupClicked();
+  void onUngroupClicked();
+  void onCaptureClicked();
+  void onViewFrontClicked();
+  void onViewSideClicked();
+  void onViewTopClicked();
+  void onNextShapeClicked();
+  void onHistogramClicked();
   void changeSettings(const std::function<void()> & change);
   void renameSelection();
   void finishRename(bool apply);

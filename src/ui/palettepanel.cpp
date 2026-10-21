@@ -8,16 +8,16 @@ void PalettePanel::setup(Palette& palette, ofParameter<ofColor>& current_color)
 
   panel.setup("Palette", "palette.xml");
 
-  add_current_color.setName("ajouter couleur");
+  add_current_color.setName(style::label("Ajouter une couleur"));
   panel.add(add_current_color);
   listeners.push(add_current_color.newListener([this] {
     this->palette->add(this->current_color.get());
   }));
 
-  harmonies_group.setup("harmonies");
+  harmonies_group.setup(style::label("Harmonies"));
   for (size_t i = 0; i < all_harmonies.size(); i++) {
     Harmony harmony = all_harmonies[i];
-    harmony_buttons[i].setName(toString(harmony));
+    harmony_buttons[i].setName(style::label(toString(harmony)));
     harmonies_group.add(harmony_buttons[i]);
     listeners.push(harmony_buttons[i].newListener([this, harmony] {
       this->palette->replaceWith(generateHarmony(this->current_color.get(), harmony));
@@ -36,13 +36,13 @@ void PalettePanel::draw()
 {
   const ofRectangle area = getSwatchArea();
 
-  panel.draw();
+  // panneau mat derriere la palette et ses pastilles
+  ofRectangle back = getShape();
+  back.growToInclude(back.getTopLeft() - glm::vec3(3.0f, 3.0f, 0.0f));
+  back.growToInclude(back.getBottomRight() + glm::vec3(3.0f, 3.0f, 0.0f));
+  style::drawMatteBox(back);
 
-  ofPushStyle();
-  ofFill();
-  ofSetColor(style::panel_background);
-  ofDrawRectangle(area);
-  ofPopStyle();
+  panel.draw();
 
   drawSwatches();
 

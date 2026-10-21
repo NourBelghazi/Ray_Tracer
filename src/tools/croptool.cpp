@@ -12,12 +12,12 @@ void CropTool::setup(Scene * scene, Interface * gui, History * history)
 
 std::string CropTool::getName() const
 {
-  return "decoupage (E)";
+  return "Découpage (E)";
 }
 
 std::string CropTool::getUsageHint() const
 {
-  return "glisser : copier une zone    ctrl+v : coller    molette : echelle    s + molette : saturation    t : habiller un modele 3D";
+  return "Glisser : copier une zone   Ctrl+V : coller   Molette : taille   S + molette : saturation   T : habiller un modèle 3D";
 }
 
 CursorType CropTool::getCursor(int x, int y) const

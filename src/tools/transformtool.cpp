@@ -11,12 +11,12 @@ void TransformTool::setup(Scene* scene, Interface* gui, History* history)
 
 std::string TransformTool::getName() const
 {
-	return "transformation (W)";
+	return "Transformation (W)";
 }
 
 std::string TransformTool::getUsageHint() const
 {
-	return "clic : selectionner   glisser : deplacer   x/y/z : rotation   t : fleches   r + glisser : rotation   s + glisser : echelle   ctrl+z / ctrl+y : annuler / retablir";
+	return "Glisser : déplacer   R + glisser : rotation   S + glisser : échelle   X / Y / Z : axe   T : flèches";
 }
 
 CursorType TransformTool::getCursor(int x, int y) const

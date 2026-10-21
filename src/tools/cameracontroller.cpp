@@ -16,18 +16,18 @@ void CameraController::setup(Scene* scene, Interface* gui)
 
   // 3 cameras de depart, chacune avec ses propres attributs (5.2)
   CameraSlot main_camera;
-  main_camera.name = "camera 1";
+  main_camera.name = "Caméra 1";
   main_camera.orbit = goal;
 
   CameraSlot top_camera;
-  top_camera.name = "camera 2 (dessus, ortho)";
+  top_camera.name = "Caméra 2 (dessus, orthogonale)";
   top_camera.orbit = goal;
   top_camera.orbit.yaw = 0.0f;
   top_camera.orbit.pitch = max_pitch;
   top_camera.ortho = true;
 
   CameraSlot side_camera;
-  side_camera.name = "camera 3 (cote, teleobjectif)";
+  side_camera.name = "Caméra 3 (côté, téléobjectif)";
   side_camera.orbit = goal;
   side_camera.orbit.yaw = 90.0f;
   side_camera.orbit.pitch = 10.0f;
@@ -36,7 +36,7 @@ void CameraController::setup(Scene* scene, Interface* gui)
 
   cameras = { main_camera, top_camera, side_camera };
   active_camera = 0;
-  gui->camera_active_name = cameras[0].name;
+  gui->camera_active_name = style::label(cameras[0].name);
 }
 
 void CameraController::saveActiveCamera()
@@ -63,7 +63,7 @@ void CameraController::loadCamera(const CameraSlot& slot)
   gui->camera_ortho = slot.ortho;
   gui->camera_fly = false;
   was_flying = false;
-  gui->camera_active_name = slot.name;
+  gui->camera_active_name = style::label(slot.name);
 }
 
 void CameraController::selectCamera(int index)
@@ -89,7 +89,7 @@ void CameraController::addCamera()
 
   saveActiveCamera();
   CameraSlot slot = cameras[active_camera];
-  slot.name = "camera " + ofToString(cameras.size() + 1);
+  slot.name = "Caméra " + ofToString(cameras.size() + 1);
   cameras.push_back(slot);
   active_camera = static_cast<int>(cameras.size()) - 1;
   loadCamera(cameras[active_camera]);
@@ -264,15 +264,15 @@ float CameraController::getDistance() const
 std::string CameraController::describe() const
 {
   const std::string lens = scene->camera.getOrtho()
-    ? "ortho"
-    : "fov " + ofToString(static_cast<int>(scene->camera.getFov()));
-  const std::string label = cameras.empty() ? std::string("camera") : cameras[active_camera].name;
+    ? "Orthogonale"
+    : "Perspective, FOV " + ofToString(static_cast<int>(scene->camera.getFov())) + "°";
+  const std::string label = cameras.empty() ? std::string("Caméra") : cameras[active_camera].name;
   if (gui->camera_fly)
-    return label + "  vol  " + lens;
-  return label + "  r " + ofToString(static_cast<int>(current.distance))
-    + "  theta " + ofToString(static_cast<int>(ofWrapDegrees(current.yaw)))
-    + "  phi " + ofToString(static_cast<int>(current.pitch))
-    + "  " + lens;
+    return label + " · Vol · " + lens;
+  return label + " · " + lens
+    + " · r " + ofToString(static_cast<int>(current.distance))
+    + "  θ " + ofToString(static_cast<int>(ofWrapDegrees(current.yaw))) + "°"
+    + "  φ " + ofToString(static_cast<int>(current.pitch)) + "°";
 }
 
 void CameraController::applyAttributes()
@@ -491,7 +491,7 @@ void CameraController::drawOtherCameras() const
       continue;
 
     const std::string label = slot.name;
-    const float label_w = label.size() * 8.0f + 16.0f;
+    const float label_w = style::textWidth(label) + 16.0f;
     const float label_h = 18.0f;
     const float lx = screen.x + 14.0f;
     const float ly = screen.y - label_h - 6.0f;

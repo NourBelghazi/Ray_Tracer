@@ -17,11 +17,7 @@ void HierarchyPanel::draw() const
   const std::vector<Row> rows = collectRows();
   const ofRectangle shape = getShape();
 
-  ofPushStyle();
-  ofFill();
-  ofSetColor(style::panel_background);
-  ofDrawRectangle(shape);
-  ofPopStyle();
+  style::drawMatteBox(shape);
 
   drawHeader();
   drawRows(rows);
@@ -88,13 +84,13 @@ std::string HierarchyPanel::describe(const Row& row) const
 
 void HierarchyPanel::drawHeader() const
 {
+  // fine ligne sous le titre, comme l'histogramme
   ofPushStyle();
-  ofFill();
-  ofSetColor(style::header_background);
-  ofDrawRectangle(top_left.x, top_left.y, width, header_height);
+  ofSetColor(0, 0, 0, 120);
+  ofDrawLine(top_left.x + style::padding, top_left.y + header_height, top_left.x + width - style::padding, top_left.y + header_height);
   ofPopStyle();
 
-  style::drawTextLines({ "Scene" }, top_left.x + style::padding, top_left.y + style::padding, style::text);
+  style::drawTextLines({ "Scène" }, top_left.x + style::padding, top_left.y + style::padding, style::text);
 }
 
 void HierarchyPanel::drawRows(const std::vector<Row>& rows) const

@@ -1,5 +1,6 @@
 #include "tools/primitivetool.h"
 #include "app/undoredoactions.h"
+#include "ui/style.h"
 
 void PrimitiveTool::setup(Scene* scene, Interface* gui, History* history)
 {
@@ -10,13 +11,13 @@ void PrimitiveTool::setup(Scene* scene, Interface* gui, History* history)
 
 std::string PrimitiveTool::getName() const
 {
-  return "formes 3D (B)";
+  return "Formes 3D (B)";
 }
 
 std::string PrimitiveTool::getUsageHint() const
 {
-  return "glisser sur le sol : dessiner " + Primitive::getShapeName(shape)
-    + "   clic : forme suivante (cube, pyramide, sphere, cylindre)";
+  return "Glisser sur le sol : dessiner (" + Primitive::getShapeName(shape)
+    + ")   Clic : forme suivante   F : finition";
 }
 
 CursorType PrimitiveTool::getCursor(int x, int y) const
@@ -68,8 +69,24 @@ void PrimitiveTool::drawOverlay()
   if (dragging && has_start)
     drawPreview();
 
-  // petite icone de la forme courante pres du curseur
-  drawShapeIcon(ofGetMouseX() + 16.0f, ofGetMouseY() + 16.0f);
+  const float x = ofGetMouseX() + 16.0f;
+  const float y = ofGetMouseY() + 16.0f;
+
+  // la souris vise le sol (plan y = 0) : petite icone de la forme courante
+  glm::vec3 point;
+  if (groundPointAt(ofGetMouseX(), ofGetMouseY(), point)) {
+    drawShapeIcon(x, y);
+    return;
+  }
+
+  // hors du sol : on explique pourquoi rien ne se dessine
+  const std::string text = style::label("Visez le sol pour dessiner");
+  const ofRectangle box(x, y, style::textWidth(text) + 2.0f * style::padding + 4.0f,
+    style::getTextLinesHeight(1) + 2.0f * style::padding);
+  ofPushStyle();
+  style::drawMatteBox(box);
+  style::drawTextLines({ text }, box.getLeft() + style::padding + 2.0f, box.getTop() + style::padding, ofColor(255, 190, 120));
+  ofPopStyle();
 }
 
 bool PrimitiveTool::groundPointAt(int x, int y, glm::vec3& point) const

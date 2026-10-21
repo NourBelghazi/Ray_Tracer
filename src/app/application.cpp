@@ -13,6 +13,7 @@ void Application::setup()
   ofSetWindowTitle("Ray_Tracer");
 	ofSetEscapeQuitsApp(false);
   setupWindow();
+  style::setupTheme();   // police lisible et couleurs des panneaux, avant de les creer
 
   ofLog() << "<app::setup>";
 
@@ -49,6 +50,14 @@ void Application::setup()
   gui.variant_button.addListener(this, &Application::onVariantClicked);
   gui.color_mode_button.addListener(this, &Application::onColorModeClicked);
   gui.finish_button.addListener(this, &Application::onFinishClicked);
+  gui.group_button.addListener(this, &Application::onGroupClicked);
+  gui.ungroup_button.addListener(this, &Application::onUngroupClicked);
+  gui.capture_button.addListener(this, &Application::onCaptureClicked);
+  gui.view_front_button.addListener(this, &Application::onViewFrontClicked);
+  gui.view_side_button.addListener(this, &Application::onViewSideClicked);
+  gui.view_top_button.addListener(this, &Application::onViewTopClicked);
+  gui.next_shape_button.addListener(this, &Application::onNextShapeClicked);
+  gui.histogram_button.addListener(this, &Application::onHistogramClicked);
 
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
@@ -247,17 +256,14 @@ void Application::keyReleased(int key) {
 	  cycleColorMode();
   }
 
-  if (key == 'g' || key == 'G') {
-	  GroupResult result = scene.groupSelection();
-	  if (result.group)
-		  history.push(std::make_unique<GroupAction>(result.group, std::move(result.entries)));
-  }
+  if (key == 'g' || key == 'G')
+    groupSelection();
 
-  if (key == 'u' || key == 'U') {
-	  std::vector<UngroupedEntry> entries = scene.ungroupSelection();
-	  if (!entries.empty())
-		  history.push(std::make_unique<UngroupAction>(std::move(entries)));
-  }
+  if (key == 'u' || key == 'U')
+    ungroupSelection();
+
+  if (key == 'n' || key == 'N')
+    renameSelection();
 
   if (key == '2') {
 	  renderer.draw_mode = VectorPrimitiveType::pixel;
@@ -304,6 +310,10 @@ void Application::mousePressed(int x, int y, int button) {
 		finishRename(true);
 	  return;
   }
+
+  // barre de gauche : ouvre / epingle une section
+  if (gui.mousePressed(x, y, button))
+    return;
 
   if (palette_panel.contains(x, y))
     palette_panel.mousePressed(x, y, button);
@@ -582,6 +592,50 @@ void Application::onColorModeClicked() {
 
 void Application::onFinishClicked() {
 	cycleFinish();
+}
+
+void Application::groupSelection() {
+	GroupResult result = scene.groupSelection();
+	if (result.group)
+		history.push(std::make_unique<GroupAction>(result.group, std::move(result.entries)));
+}
+
+void Application::ungroupSelection() {
+	std::vector<UngroupedEntry> entries = scene.ungroupSelection();
+	if (!entries.empty())
+		history.push(std::make_unique<UngroupAction>(std::move(entries)));
+}
+
+void Application::onGroupClicked() {
+	groupSelection();
+}
+
+void Application::onUngroupClicked() {
+	ungroupSelection();
+}
+
+void Application::onCaptureClicked() {
+	renderer.imageExport("render", "png");
+}
+
+void Application::onViewFrontClicked() {
+	camera_controller.setView(0.0f, 0.0f);
+}
+
+void Application::onViewSideClicked() {
+	camera_controller.setView(90.0f, 0.0f);
+}
+
+void Application::onViewTopClicked() {
+	camera_controller.setView(0.0f, 89.0f);
+}
+
+void Application::onNextShapeClicked() {
+	primitive_tool.nextShape();
+}
+
+void Application::onHistogramClicked() {
+	histogram_panel.toggle();
 }
 
 void Application::changeSettings(const std::function<void()> & change) {

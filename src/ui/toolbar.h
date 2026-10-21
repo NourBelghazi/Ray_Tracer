@@ -12,6 +12,7 @@ public:
 
   void setup(const std::vector<Tool*>& tools);
   void addTo(ofxGuiGroup& parent);
+  void addTogglesTo(ofxGuiGroup& parent);
   void select(Tool* tool);
 
 private:

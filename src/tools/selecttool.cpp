@@ -7,12 +7,12 @@ void SelectTool::setup(Scene* scene)
 
 std::string SelectTool::getName() const
 {
-  return "selection (Q)";
+  return "Sélection (Q)";
 }
 
 std::string SelectTool::getUsageHint() const
 {
-	return "clic : selectionner   ctrl+clic : ajouter   glisser : rectangle   g/u : grouper   i/m : importer   v : variante   c : couleur";
+	return "Clic : sélectionner   Ctrl+clic : ajouter à la sélection   Glisser : rectangle de sélection";
 }
 
 CursorType SelectTool::getCursor(int x, int y) const

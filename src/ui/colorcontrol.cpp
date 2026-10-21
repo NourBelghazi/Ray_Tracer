@@ -1,11 +1,12 @@
 #include "ui/colorcontrol.h"
+#include "ui/style.h"
 
 void ColorControl::setup(const std::string& subject, const ofColor& initial)
 {
-  color.set("couleur " + subject, initial, ofColor(0), ofColor(255));
-  hue.set("teinte " + subject, initial.getHue(), 0.0f, 255.0f);
-  saturation.set("saturation " + subject, initial.getSaturation(), 0.0f, 255.0f);
-  brightness.set("luminosite " + subject, initial.getBrightness(), 0.0f, 255.0f);
+  color.set(style::label("Couleur " + subject), initial, ofColor(0), ofColor(255));
+  hue.set(style::label("Teinte " + subject), initial.getHue(), 0.0f, 255.0f);
+  saturation.set(style::label("Saturation " + subject), initial.getSaturation(), 0.0f, 255.0f);
+  brightness.set(style::label("Luminosité " + subject), initial.getBrightness(), 0.0f, 255.0f);
 
   color_slider.setup(color);
   hue_slider.setup(hue);

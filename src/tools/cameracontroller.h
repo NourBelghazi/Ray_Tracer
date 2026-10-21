@@ -13,6 +13,7 @@
 #pragma once
 
 #include "ofMain.h"
+#include "ui/style.h"
 #include "scene/scene.h"
 #include "ui/interface.h"
 
@@ -56,7 +57,7 @@ private:
   static constexpr float smoothing = 12.0f;       // k de l'amorti
   static constexpr float ortho_reference = 300.0f;
   static constexpr float touchpad_speed = 4.0f;   // degres par unite de defilement
-  static constexpr float gizmo_box = 96.0f;       // cote du carre du repere
+  static constexpr float gizmo_box = style::gizmo_box;   // cote du carre du repere
   static constexpr float gizmo_size = 30.0f;      // longueur des axes
 
   Scene* scene = nullptr;

@@ -9,10 +9,10 @@ Primitive::Primitive(PrimitiveShape shape, float size)
 std::string Primitive::getShapeName(PrimitiveShape shape)
 {
   switch (shape) {
-  case PrimitiveShape::Cube: return "cube";
-  case PrimitiveShape::Sphere: return "sphere";
-  case PrimitiveShape::Cylinder: return "cylindre";
-  default: return "pyramide";
+  case PrimitiveShape::Cube: return "Cube";
+  case PrimitiveShape::Sphere: return "Sphère";
+  case PrimitiveShape::Cylinder: return "Cylindre";
+  default: return "Pyramide";
   }
 }
 

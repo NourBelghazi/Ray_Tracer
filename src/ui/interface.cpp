@@ -1,137 +1,313 @@
 #include "ui/interface.h"
+#include "ui/style.h"
+
+using style::label;
 
 void Interface::setup(const std::vector<Tool*>& tools)
 {
-  panel.setup("Parametres");
   toolbar.setup(tools);
 
-  import_image_button.setup("Importer une image");
-  import_model_button.setup("Importer un modele 3D");
-  undo_button.setup("Annuler");
-  redo_button.setup("Retablir");
+  // ---- options des outils (affichees selon l'outil actif, dans la section Outils)
+  saturation.setup(label("Saturation du découpage (S + molette)"), 1.0f, 0.0f, 2.0f);
+  translate_mode.setup(label("Flèches de translation (T)"), false);
+  rotate_x_mode.setup(label("Rotation X (X)"), false);
+  rotate_y_mode.setup(label("Rotation Y (Y)"), false);
+  rotate_z_mode.setup(label("Rotation Z (Z)"), false);
+  scale.setup(label("Échelle (S + glisser)"), 1.0f, 0.05f, 5.0f);
 
-  camera_group.setup("camera");
-  camera_group.add(camera_active_name.setup("active", "camera 1"));
-  camera_group.add(camera_next_button.setup("camera suivante (K)"));
-  camera_group.add(camera_add_button.setup("ajouter une camera"));
-  camera_group.add(camera_show_others.setup("voir les autres cameras (O)", false));
-  camera_group.add(camera_fov.setup("champ de vision", 60.0f, 20.0f, 120.0f));
-  camera_group.add(camera_near.setup("plan avant", 1.0f, 0.1f, 500.0f));
-  camera_group.add(camera_far.setup("plan arriere", 5000.0f, 10.0f, 10000.0f));
-  camera_group.add(camera_fly.setup("mode vol (Tab)", false));
-  camera_group.add(camera_grid.setup("grille", true));
-  camera_group.add(camera_ortho.setup("orthogonale", false));
-  camera_group.add(camera_touchpad.setup("pave tactile (P)", false));
-  camera_group.add(camera_gizmo.setup("repere XYZ (A)", true));
-  camera_group.add(camera_reset_button.setup("reinitialiser (0)"));
-  camera_group.minimize();
+  // ---- Édition
+  undo_button.setup(label("Annuler (Ctrl+Z)"));
+  redo_button.setup(label("Rétablir (Ctrl+Y)"));
+  delete_button.setup(label("Supprimer (Suppr)"));
+  duplicate_button.setup(label("Dupliquer (Ctrl+D)"));
+  rename_button.setup(label("Renommer (N)"));
+  move_up_button.setup(label("Avancer (Haut)"));
+  move_down_button.setup(label("Reculer (Bas)"));
+  group_button.setup(label("Grouper la sélection (G)"));
+  ungroup_button.setup(label("Dégrouper (U)"));
 
+  // ---- Fichiers
+  import_image_button.setup(label("Importer une image (I)"));
+  import_model_button.setup(label("Importer un modèle 3D (M)"));
+  capture_button.setup(label("Capture d'écran (Espace)"));
+  record_button.setup(label("Enregistrer une séquence (R)"));
+  record_duration.setup(label("Durée (s)"), 3.0f, 1.0f, 10.0f);
+  record_frame_rate.setup(label("Images par seconde"), 15, 5, 30);
 
-  dof_group.setup("profondeur de champ");
-  dof_group.add(dof_enabled.setup("actif (D)", false));
-  dof_group.add(dof_follow_target.setup("net sur le point vise", true));
-  dof_group.add(dof_focus.setup("distance nette", 120.0f, 1.0f, 3000.0f));
-  dof_group.add(dof_range.setup("plage nette", 40.0f, 1.0f, 500.0f));
-  dof_group.add(dof_blur.setup("flou max (px)", 8.0f, 0.0f, 25.0f));
-  dof_group.add(dof_show_focus.setup("voir la mise au point", false));
-  dof_group.add(dof_focus_selection.setup("net sur la selection"));
-  dof_group.add(scene_filter.setup("filtre (0-3)", 0, 0, 3));
-  dof_group.minimize();
-  record_button.setup("Enregistrer une sequence (R)");
-  record_duration.setup("duree (s)", 3.0f, 1.0f, 10.0f);
-  record_frame_rate.setup("images par seconde", 15, 5, 30);
-  delete_button.setup("Supprimer");
-  move_up_button.setup("Monter");
-  move_down_button.setup("Descendre");
-  rename_button.setup("Renommer");
-  duplicate_button.setup("Dupliquer");
-  variant_button.setup("Variante suivante (3D)");
-  color_mode_button.setup("Mode de couleur (3D)");
-  finish_button.setup("Finition suivante (F)");
-  saturation.setup("saturation", 1.0f, 0.0f, 2.0f);
-  stroke_width.setup("epaisseur contour", 2.0f, 0.5f, 20.0f);
-  hsb_mode.setup("mode HSB", false);
+  // ---- Dessin (2.2) : le contenu depend du mode de couleur, voir rebuildFlyout
+  color_space_button.setup(label("Couleurs : RGB"));
+  stroke_width.setup(label("Épaisseur du contour"), 2.0f, 0.5f, 20.0f);
+  stroke_color.setup(label("du contour"), ofColor::black);
+  fill_color.setup(label("de remplissage"), ofColor::white);
+  background_color.setup(label("de fond"), ofColor(31));
 
-  translate_mode.setup("translation", false);
-  rotate_x_mode.setup("rotation X", false);
-  rotate_y_mode.setup("rotation Y", false);
-  rotate_z_mode.setup("rotation Z", false);
-  scale.setup("echelle", 1.0f, 0.05f, 5.0f);
+  // ---- Modèles 3D (4.4)
+  variant_button.setup(label("Variante suivante (V)"));
+  color_mode_button.setup(label("Mode de couleur suivant (C)"));
 
-  stroke_color.setup("contour", ofColor::black);
-  fill_color.setup("remplissage", ofColor::white);
-  background_color.setup("fond", ofColor(31));
+  // ---- Formes 3D (4.2) : la finition ne concerne que les formes creees
+  next_shape_button.setup(label("Forme suivante (clic)"));
+  finish_button.setup(label("Finition suivante (F)"));
 
-  // groupes repliables du panneau (crees apres les controles qu'ils contiennent)
-  object_group.setup("objet");
-  object_group.add(&delete_button);
-  object_group.add(&duplicate_button);
-  object_group.add(&move_up_button);
-  object_group.add(&move_down_button);
-  object_group.add(&rename_button);
-  object_group.add(&variant_button);
-  object_group.add(&color_mode_button);
-  object_group.add(&finish_button);
-  object_group.minimize();
+  // ---- Caméra (5.1, 5.2)
+  camera_active_name.setup(label("Caméra active"), label("Caméra 1"));
+  camera_next_button.setup(label("Caméra suivante (K)"));
+  camera_add_button.setup(label("Ajouter une caméra"));
+  camera_show_others.setup(label("Afficher les caméras (O)"), false);
+  view_front_button.setup(label("Vue de face (1)"));
+  view_side_button.setup(label("Vue de côté (3)"));
+  view_top_button.setup(label("Vue de dessus (7)"));
+  camera_reset_button.setup(label("Réinitialiser la vue (0)"));
+  camera_fov.setup(label("Champ de vision"), 60.0f, 20.0f, 120.0f);
+  camera_near.setup(label("Plan avant"), 1.0f, 0.1f, 500.0f);
+  camera_far.setup(label("Plan arrière"), 5000.0f, 10.0f, 10000.0f);
+  camera_ortho.setup(label("Projection orthogonale"), false);
+  camera_fly.setup(label("Mode vol (Tab)"), false);
+  camera_touchpad.setup(label("Pavé tactile (P)"), false);
+  camera_grid.setup(label("Grille"), true);
+  camera_gizmo.setup(label("Repère XYZ (A)"), true);
 
-  file_group.setup("fichiers");
-  file_group.add(&import_image_button);
-  file_group.add(&import_model_button);
-  file_group.add(&record_button);
-  file_group.add(&record_duration);
-  file_group.add(&record_frame_rate);
-  file_group.minimize();
+  // ---- Rendu (5.5, filtres, histogramme)
+  dof_enabled.setup(label("Profondeur de champ (D)"), false);
+  dof_follow_target.setup(label("Mise au point sur le point visé"), true);
+  dof_focus.setup(label("Distance nette"), 120.0f, 1.0f, 3000.0f);
+  dof_range.setup(label("Plage nette"), 40.0f, 1.0f, 500.0f);
+  dof_blur.setup(label("Flou maximal (px)"), 8.0f, 0.0f, 25.0f);
+  dof_show_focus.setup(label("Afficher la mise au point"), false);
+  dof_focus_selection.setup(label("Mise au point sur la sélection"));
+  scene_filter.setup(label("Filtre"), 0, 0, 3);
+  filter_name.setup(label("Filtre actif"), label("Aucun"));
+  histogram_button.setup(label("Histogramme (H)"));
 
-  drawing_group.setup("dessin");
-  drawing_group.minimize();
+  // ---- contenu de chaque section (Outils et Dessin sont construits dans rebuildFlyout)
+  section_names = { label("Outils"), label("Édition"), label("Fichiers"), label("Dessin"),
+    label("Modèles 3D"), label("Formes 3D"), label("Caméra"), label("Rendu") };
+  section_controls.assign(SectionCount, {});
+  section_controls[Edit] = { &undo_button, &redo_button, &delete_button, &duplicate_button,
+    &rename_button, &move_up_button, &move_down_button, &group_button, &ungroup_button };
+  section_controls[Files] = { &import_image_button, &import_model_button, &capture_button,
+    &record_button, &record_duration, &record_frame_rate };
+  section_controls[Models] = { &variant_button, &color_mode_button };
+  section_controls[Shapes] = { &next_shape_button, &finish_button };
+  section_controls[Camera] = { &camera_active_name, &camera_next_button, &camera_add_button,
+    &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
+    &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
+    &camera_fly, &camera_touchpad, &camera_grid, &camera_gizmo };
+  section_controls[Render] = { &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
+    &dof_blur, &dof_show_focus, &dof_focus_selection, &scene_filter, &filter_name, &histogram_button };
 
-  accordion_groups = { &object_group, &file_group, &drawing_group, &camera_group, &dof_group };
-  accordion_was_open.assign(accordion_groups.size(), false);
+  rail.setup(section_names, label("Aide"));
+  help_panel.setup();
 
-  hsb_mode.addListener(this, &Interface::onHsbModeChanged);
+  // un seul panneau volant, rempli avec la section ouverte ; ferme au depart
+  flyout.setup(section_names[Tools]);
+  flyout.unregisterMouseEvents();
+
+  color_space_button.addListener(this, &Interface::onColorSpaceClicked);
   translate_mode.addListener(this, &Interface::onTranslateModeChanged);
   rotate_x_mode.addListener(this, &Interface::onRotateXModeChanged);
   rotate_y_mode.addListener(this, &Interface::onRotateYModeChanged);
   rotate_z_mode.addListener(this, &Interface::onRotateZModeChanged);
 }
 
-void Interface::draw(const StatusReport& report)
-{
-  if (panel_needs_rebuild)
-    rebuildPanel();
-
-  panel.draw();
-  status_bar.draw(report);
-}
-
 void Interface::update()
 {
+  // nom du filtre actif sous son curseur
+  const std::string filter_names[] = { "Aucun", "Noir et blanc", "Sépia", "Inversion" };
+  const int filter = static_cast<int>(ofClamp(static_cast<int>(scene_filter), 0, 3));
+  const std::string wanted = label(filter_names[filter]);
+  if (filter_name.getParameter().toString() != wanted)
+    filter_name = wanted;
 
-  // un groupe qui vient d'etre ouvert referme tous les autres
-  int opened = -1;
-  for (size_t i = 0; i < accordion_groups.size(); i++) {
-    const bool open = !accordion_groups[i]->isMinimized();
-    if (open && !accordion_was_open[i])
-      opened = static_cast<int>(i);
+  layout();
+  updateFlyout();
+}
+
+void Interface::layout()
+{
+  // barre de gauche en haut ; l'Aide juste au-dessus du repere XYZ (ou en bas s'il est masque)
+  const float bottom = status_bar.getShape().getTop() - style::margin;
+  const float help_bottom = camera_gizmo ? bottom - style::gizmo_box - style::panel_gap : bottom;
+  rail.place(glm::vec2(style::margin, style::margin), help_bottom);
+
+  const float left = rail.getShape().getRight() + style::panel_gap;
+  help_panel.place(glm::vec2(left, rail.getHelpShape().getBottom()));
+
+  // panneau volant : a cote de l'entree ouverte, remonte s'il depasse en bas
+  if (open_item >= 0 && open_item != rail.getHelpItem()) {
+    float top = rail.getItemShape(open_item).getTop() - style::padding;
+    const float height = flyout.getShape().getHeight();
+    if (top + height > bottom)
+      top = std::max(style::margin, bottom - height);
+    flyout.setPosition(left, top);
+  }
+}
+
+void Interface::updateFlyout()
+{
+  const int x = ofGetMouseX();
+  const int y = ofGetMouseY();
+
+  if (open_item == rail.getHelpItem())
+    help_panel.update(x, y);
+
+  // epingle : reste ouvert jusqu'au prochain clic
+  if (pinned)
+    return;
+
+  // survol d'une entree : on ouvre sa section
+  const int item = rail.itemAt(x, y);
+  if (item >= 0) {
+    if (item != open_item)
+      open(item);
+    leave_time = -1.0f;
+    return;
   }
 
-  if (opened >= 0)
-    for (size_t i = 0; i < accordion_groups.size(); i++)
-      if (static_cast<int>(i) != opened && !accordion_groups[i]->isMinimized())
-        accordion_groups[i]->minimize();
+  // souris dans le panneau ouvert, ou bouton enfonce (curseur en cours de glissement) : on garde
+  if (open_item < 0 || getOpenShape().inside(x, y) || ofGetMousePressed()) {
+    leave_time = -1.0f;
+    return;
+  }
 
-  for (size_t i = 0; i < accordion_groups.size(); i++)
-    accordion_was_open[i] = !accordion_groups[i]->isMinimized();
+  // la souris est partie : on ferme apres un court delai
+  const float now = ofGetElapsedTimef();
+  if (leave_time < 0.0f)
+    leave_time = now;
+  else if (now - leave_time > close_delay)
+    close();
+}
+
+bool Interface::mousePressed(int x, int y, int button)
+{
+  const int item = rail.itemAt(x, y);
+
+  // clic sur une entree : epingler, ou desepingler si elle l'etait deja
+  if (item >= 0 && button == OF_MOUSE_BUTTON_LEFT) {
+    if (pinned && item == open_item) {
+      pinned = false;
+    } else {
+      open(item);
+      pinned = true;
+    }
+    return true;
+  }
+
+  // clic ailleurs que dans le panneau ouvert : il n'est plus epingle (il se fermera au depart de la souris)
+  if (pinned && !(open_item >= 0 && getOpenShape().inside(x, y)))
+    pinned = false;
+
+  return rail.getShape().inside(x, y) || rail.getHelpShape().inside(x, y);
+}
+
+void Interface::open(int item)
+{
+  close();
+  open_item = item;
+  leave_time = -1.0f;
+
+  if (item == rail.getHelpItem())
+    return;
+
+  rebuildFlyout();
+  flyout.registerMouseEvents();
+  layout();
+}
+
+void Interface::close()
+{
+  flyout.unregisterMouseEvents();
+  open_item = -1;
+  pinned = false;
+}
+
+void Interface::rebuildFlyout()
+{
+  flyout.clear();
+  flyout.setName(section_names[open_item]);
+
+  if (open_item == Tools) {
+    // outils, puis les options de l'outil actif juste en dessous
+    toolbar.addTogglesTo(flyout);
+    if (show_saturation)
+      flyout.add(&saturation);
+    if (show_transform) {
+      flyout.add(&translate_mode);
+      flyout.add(&rotate_x_mode);
+      flyout.add(&rotate_y_mode);
+      flyout.add(&rotate_z_mode);
+      flyout.add(&scale);
+    }
+  } else if (open_item == Drawing) {
+    // mode de couleur en premier, puis epaisseur et les 3 couleurs
+    flyout.add(&color_space_button);
+    flyout.add(&stroke_width);
+    const ColorMode mode = hsb_mode ? ColorMode::Hsb : ColorMode::Rgb;
+    stroke_color.addTo(flyout, mode);
+    fill_color.addTo(flyout, mode);
+    background_color.addTo(flyout, mode);
+  } else {
+    for (ofxBaseGui* control : section_controls[open_item])
+      flyout.add(control);
+  }
+
+  // memes couleurs pour tous : les controles membres ont ete construits avant le theme
+  style::applyTheme(flyout);
+  for (std::size_t i = 0; i < flyout.getNumControls(); i++)
+    style::applyTheme(*flyout.getControl(i));
+
+  panel_needs_rebuild = false;
+}
+
+ofRectangle Interface::getOpenShape() const
+{
+  if (open_item < 0)
+    return ofRectangle();
+
+  const ofRectangle panel = open_item == rail.getHelpItem() ? help_panel.getShape() : flyout.getShape();
+
+  // on inclut l'espace entre la barre et le panneau, pour pouvoir le traverser
+  ofRectangle shape = panel;
+  shape.growToInclude(glm::vec3(rail.getShape().getRight(), panel.getTop(), 0.0f));
+  return shape;
+}
+
+void Interface::draw(const StatusReport& report)
+{
+  if (panel_needs_rebuild && open_item >= 0 && open_item != rail.getHelpItem())
+    rebuildFlyout();
+
+  rail.draw(open_item, pinned);
+
+  if (open_item == rail.getHelpItem()) {
+    help_panel.draw();
+  } else if (open_item >= 0) {
+    // l'en-tete ne sert pas a replier ici : le panneau reste deplie
+    if (flyout.isMinimized())
+      flyout.maximize();
+
+    // panneau mat en relief derriere les controles, comme le repere et l'histogramme
+    ofRectangle back = flyout.getShape();
+    back.growToInclude(back.getTopLeft() - glm::vec3(3.0f, 3.0f, 0.0f));
+    back.growToInclude(back.getBottomRight() + glm::vec3(3.0f, 3.0f, 0.0f));
+    style::drawMatteBox(back);
+    flyout.draw();
+  }
+
+  status_bar.draw(report);
 }
 
 ofRectangle Interface::getPanelShape() const
 {
-  return panel.getShape();
+  return rail.getShape();
 }
 
 bool Interface::contains(int x, int y) const
 {
-  return panel.getShape().inside(x, y) || status_bar.getShape().inside(x, y);
+  return rail.getShape().inside(x, y)
+    || rail.getHelpShape().inside(x, y)
+    || (open_item >= 0 && getOpenShape().inside(x, y))
+    || status_bar.getShape().inside(x, y);
 }
 
 void Interface::setShowSaturation(bool show)
@@ -145,50 +321,18 @@ void Interface::setShowSaturation(bool show)
 
 void Interface::setShowTransform(bool show)
 {
-	if (show == show_transform)
-		return;
+  if (show == show_transform)
+    return;
 
-	show_transform = show;
-	panel_needs_rebuild = true;
+  show_transform = show;
+  panel_needs_rebuild = true;
 }
 
-void Interface::rebuildPanel()
+void Interface::onColorSpaceClicked()
 {
-  panel.clear();
-  toolbar.addTo(panel);
-  if (show_saturation)
-    panel.add(&saturation);
-  if (show_transform)
-  {
-    panel.add(&translate_mode);
-    panel.add(&rotate_x_mode);
-    panel.add(&rotate_y_mode);
-    panel.add(&rotate_z_mode);
-    panel.add(&scale);
-  }
-  panel.add(&undo_button);
-  panel.add(&redo_button);
-  panel.add(&object_group);
-  panel.add(&file_group);
-
-  // dessin (2.2) : epaisseur, mode HSB et les 3 couleurs, selon le mode choisi
-  drawing_group.clear();
-  drawing_group.add(&stroke_width);
-  drawing_group.add(&hsb_mode);
-  const ColorMode mode = hsb_mode ? ColorMode::Hsb : ColorMode::Rgb;
-  stroke_color.addTo(drawing_group, mode);
-  fill_color.addTo(drawing_group, mode);
-  background_color.addTo(drawing_group, mode);
-  panel.add(&drawing_group);
-
-  panel.add(&camera_group);
-  panel.add(&dof_group);
-
-  panel_needs_rebuild = false;
-}
-
-void Interface::onHsbModeChanged(bool& enabled)
-{
+  // le bouton affiche le mode actif : "Couleurs : RGB" ou "Couleurs : HSB"
+  hsb_mode = !hsb_mode;
+  color_space_button.setName(label(hsb_mode ? "Couleurs : HSB" : "Couleurs : RGB"));
   panel_needs_rebuild = true;
 }
 

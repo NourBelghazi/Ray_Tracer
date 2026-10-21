@@ -39,10 +39,10 @@ namespace
 std::string toString(Harmony harmony)
 {
   switch (harmony) {
-    case Harmony::Analogous:     return "analogue";
-    case Harmony::Complementary: return "complementaire";
-    case Harmony::Square:        return "carree";
-    case Harmony::Monochromatic: return "monochrome";
+    case Harmony::Analogous:     return "Analogue";
+    case Harmony::Complementary: return "Complémentaire";
+    case Harmony::Square:        return "Carrée";
+    case Harmony::Monochromatic: return "Monochrome";
   }
   return "";
 }
