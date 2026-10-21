@@ -67,6 +67,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
   camera_fly.setup(label("Mode vol (Tab)"), false);
   camera_touchpad.setup(label("Pavé tactile (P)"), false);
   camera_grid.setup(label("Grille"), true);
+  camera_floor.setup(label("Sol (J)"), false);
+  floor_color.setup(label("Couleur du sol"), ofColor(70, 74, 86, 120), ofColor(0, 0, 0, 0), ofColor(255, 255, 255, 255));
   camera_gizmo.setup(label("Repère XYZ (A)"), true);
 
   // ---- Rendu (5.5, filtres, histogramme)
@@ -94,7 +96,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   section_controls[Camera] = { &camera_active_name, &camera_next_button, &camera_add_button,
     &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
     &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
-    &camera_fly, &camera_touchpad, &camera_grid, &camera_gizmo };
+    &camera_fly, &camera_touchpad, &camera_grid, &camera_floor, &floor_color, &camera_gizmo };
   section_controls[Render] = { &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
     &dof_blur, &dof_show_focus, &dof_focus_selection, &scene_filter, &filter_name, &histogram_button };
 
@@ -254,9 +256,17 @@ void Interface::rebuildFlyout()
   }
 
   // memes couleurs pour tous : les controles membres ont ete construits avant le theme
-  style::applyTheme(flyout);
-  for (std::size_t i = 0; i < flyout.getNumControls(); i++)
-    style::applyTheme(*flyout.getControl(i));
+  // (aussi dans les sous-groupes, ex. les 4 curseurs d'une couleur)
+  std::function<void(ofxGuiGroup&)> theme = [&theme](ofxGuiGroup& group) {
+    style::applyTheme(group);
+    for (std::size_t i = 0; i < group.getNumControls(); i++) {
+      ofxBaseGui* control = group.getControl(i);
+      style::applyTheme(*control);
+      if (ofxGuiGroup* child = dynamic_cast<ofxGuiGroup*>(control))
+        theme(*child);
+    }
+  };
+  theme(flyout);
 
   panel_needs_rebuild = false;
 }

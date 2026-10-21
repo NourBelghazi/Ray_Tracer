@@ -72,6 +72,8 @@ void Application::setup()
   announceToggle(gui.camera_show_others, "Autres caméras affichées", "Autres caméras masquées");
   announceToggle(gui.camera_gizmo, "Repère XYZ affiché", "Repère XYZ masqué");
   announceToggle(gui.camera_grid, "Grille affichée", "Grille masquée");
+  announceToggle(gui.camera_floor, "Sol affiché (J), couleur et transparence dans Caméra", "Sol masqué (J)");
+  announceToggle(gui.show_bounding_box, "Boîtes de délimitation affichées (L)", "Boîtes de délimitation masquées (L)");
 
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
@@ -100,6 +102,8 @@ void Application::update()
   camera_controller.update();
   updateSceneEffects();
   renderer.show_grid = gui.camera_grid;
+  renderer.show_floor = gui.camera_floor;
+  renderer.floor_color = gui.floor_color;
   renderer.show_draw_cursor = vector_mode;
   transform_tool.update();
 
@@ -240,6 +244,8 @@ void Application::keyReleased(int key) {
     camera_controller.nextCamera();
   if (key == 'o' || key == 'O')
     gui.camera_show_others = !gui.camera_show_others;
+  if (key == 'j' || key == 'J')
+    changeSettings([this] { gui.camera_floor = !gui.camera_floor; });
   if ((key == 'd' || key == 'D') && !ofGetKeyPressed(OF_KEY_CONTROL))
     changeSettings([this] { gui.dof_enabled = !gui.dof_enabled; });
 

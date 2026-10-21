@@ -97,6 +97,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  settings.camera_far = gui.camera_far;
 	  settings.camera_ortho = gui.camera_ortho;
 	  settings.camera_grid = gui.camera_grid;
+	  settings.camera_floor = gui.camera_floor;
+	  settings.floor_color = gui.floor_color;
 	  settings.dof_enabled = gui.dof_enabled;
 	  settings.dof_follow_target = gui.dof_follow_target;
 	  settings.dof_focus = gui.dof_focus;
@@ -117,6 +119,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 		  && a.camera_far == b.camera_far
 		  && a.camera_ortho == b.camera_ortho
 		  && a.camera_grid == b.camera_grid
+		  && a.camera_floor == b.camera_floor
+		  && a.floor_color == b.floor_color
 		  && a.dof_enabled == b.dof_enabled
 		  && a.dof_follow_target == b.dof_follow_target
 		  && a.dof_focus == b.dof_focus
@@ -137,6 +141,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  gui->camera_far = settings.camera_far;
 	  gui->camera_ortho = settings.camera_ortho;
 	  gui->camera_grid = settings.camera_grid;
+	  gui->camera_floor = settings.camera_floor;
+	  gui->floor_color = settings.floor_color;
 	  gui->dof_enabled = settings.dof_enabled;
 	  gui->dof_follow_target = settings.dof_follow_target;
 	  gui->dof_focus = settings.dof_focus;

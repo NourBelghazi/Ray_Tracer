@@ -28,6 +28,8 @@ public:
   ofxToggle camera_ortho;
   ofxToggle camera_fly;
   ofxToggle camera_grid;
+  ofxToggle camera_floor;
+  ofxColorSlider floor_color;   // couleur et transparence (alpha) du sol
   ofxToggle camera_touchpad;
   ofxToggle camera_gizmo;
   ofxButton camera_reset_button;

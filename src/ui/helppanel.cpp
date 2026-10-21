@@ -43,6 +43,7 @@ void HelpPanel::setup()
     { "M", "Importer un modèle (posé sur le sol)" },
     { "V", "Variante : originale, or, cristal, voxel" },
     { "C", "Mode de couleur suivant" },
+    { "L", "Boîte de délimitation (modèles et formes 3D)" },
     { "Inspecteur", "Position, rotation, échelle, opacité" } });
 
   add("Formes 3D", {
@@ -57,6 +58,7 @@ void HelpPanel::setup()
     { "K", "Caméra suivante" },
     { "O", "Afficher les autres caméras" },
     { "A", "Repère XYZ" },
+    { "J", "Sol (couleur et transparence : Caméra)" },
     { "Tab", "Mode vol (Tab : revenir à l'orbite)" },
     { "Vol : clic droit", "Maintenir, puis bouger la souris pour regarder" },
     { "Vol : W / S", "Avancer / reculer (clic droit maintenu)" },

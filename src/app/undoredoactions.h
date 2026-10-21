@@ -67,6 +67,8 @@ struct SceneSettings {
 	float camera_far = 5000.0f;
 	bool camera_ortho = false;
 	bool camera_grid = true;
+	bool camera_floor = false;
+	ofColor floor_color = ofColor(70, 74, 86, 120);
 	bool dof_enabled = false;
 	bool dof_follow_target = true;
 	float dof_focus = 120.0f;

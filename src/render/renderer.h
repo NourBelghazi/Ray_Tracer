@@ -66,6 +66,9 @@ public:
   bool show_bounding_box = false;
   bool show_origin = false;
   bool show_grid = true;
+  bool show_floor = false;
+  static constexpr int grid_half_count = 40;   // lignes de chaque cote du centre
+  ofColor floor_color = ofColor(70, 74, 86, 120);
   PostSettings post;
 
   void setup();
@@ -144,6 +147,9 @@ private:
   void drawGridLayer(Scene& scene);
   void drawOrigin();
   void drawGrid(const ofCamera& camera);
+  void drawFloor(const ofCamera& camera);
+  // zone du sol sous le regard, partagee par la grille et le sol : centre, espacement, rayon
+  void groundArea(const ofCamera& camera, glm::vec3& center, float& spacing, float& extent) const;
   void drawElements(const Scene& scene, bool screen_space, const Filter& filter = nullptr);
   void drawSelections(const Scene& scene, bool screen_space);
 };

@@ -656,6 +656,7 @@ void Model::drawBoundingBox() const {
 	glm::vec3 min;
 	glm::vec3 max;
 	getLocalBounds(min, max);
+	ofPushStyle();   // le style (remplissage, epaisseur, couleur) ne doit pas deborder sur les dessins suivants
 	ofPushMatrix();
 	ofMultMatrix(getGlobalTransformMatrix() * getLocalMatrix());
 	ofNoFill();
@@ -663,4 +664,5 @@ void Model::drawBoundingBox() const {
 	ofSetColor(0, 170, 255);
 	ofDrawBox((min + max) * 0.5f, max.x - min.x, max.y - min.y, max.z - min.z);
 	ofPopMatrix();
+	ofPopStyle();
 }

@@ -341,12 +341,15 @@ void Renderer::drawGridLayer(Scene& scene)
 {
   // grille au sol (Sasha) dessinee en premier et sans profondeur :
   // elle reste toujours au fond, derriere les images et les modeles
-  if (!show_grid)
+  if (!show_grid && !show_floor)
     return;
 
   scene.camera.begin();
   ofDisableDepthTest();
-  drawGrid(scene.camera);
+  if (show_floor)
+    drawFloor(scene.camera);
+  if (show_grid)
+    drawGrid(scene.camera);
   scene.camera.end();
 }
 
@@ -383,20 +386,17 @@ void Renderer::drawOrigin() {
   ofPopMatrix();
 }
 
-void Renderer::drawGrid(const ofCamera& camera) {
-  // grille au sol (Sasha), amelioree : espacement adapte au zoom, lignes principales
-  // toutes les 5 lignes, grille centree sous le regard (semble infinie) et fondu avec la distance
+void Renderer::groundArea(const ofCamera& camera, glm::vec3& center, float& spacing, float& extent) const {
   const glm::vec3 eye = camera.getGlobalPosition();
 
   // espacement : puissance de 10 selon la hauteur de la camera (1, 10, 100...)
   const float height = std::max(std::abs(eye.y), 1.0f);
-  const float spacing = std::max(1.0f, std::pow(10.0f, std::floor(std::log10(height / 2.0f))));
-  const int half_count = 40;
-  const float extent = half_count * spacing;
+  spacing = std::max(1.0f, std::pow(10.0f, std::floor(std::log10(height / 2.0f))));
+  extent = grid_half_count * spacing;
 
   // centre : point du sol vise par la camera (sol y = 0 : t = -eye.y / look.y),
   // limite a mi-distance de la grille, puis aligne sur l'espacement
-  glm::vec3 center(eye.x, 0.0f, eye.z);
+  center = glm::vec3(eye.x, 0.0f, eye.z);
   const glm::vec3 look = camera.getLookAtDir();
   if (std::abs(look.y) > 1e-3f) {
     const float t = -eye.y / look.y;
@@ -408,6 +408,57 @@ void Renderer::drawGrid(const ofCamera& camera) {
     offset = glm::normalize(offset) * extent * 0.5f;
   center.x = std::round((eye.x + offset.x) / spacing) * spacing;
   center.z = std::round((eye.z + offset.y) / spacing) * spacing;
+}
+
+void Renderer::drawFloor(const ofCamera& camera) {
+  // sol uni et transparent, sous le regard comme la grille : il parait infini.
+  // dessine en premier et sans profondeur, il ne cache jamais la scene ;
+  // vu d'en dessous, il est deux fois plus transparent pour qu'on sente qu'on est sous le sol
+  const float below = camera.getGlobalPosition().y <= 0.0f ? 0.5f : 1.0f;
+
+  glm::vec3 center;
+  float spacing = 0.0f;
+  float extent = 0.0f;
+  groundArea(camera, center, spacing, extent);
+
+  // disque en anneaux ; fondu vers les bords : alpha x (1 - (d / R)^2)
+  const int rings = 12;
+  const int sectors = 64;
+  auto vertexAt = [&](int ring, int sector, ofMesh& mesh) {
+    const float d = extent * ring / rings;
+    const float angle = TWO_PI * sector / sectors;
+    const float fade = 1.0f - (d / extent) * (d / extent);
+    mesh.addVertex(center + glm::vec3(d * std::cos(angle), 0.0f, d * std::sin(angle)));
+    mesh.addColor(ofColor(floor_color, floor_color.a * fade * below));
+  };
+
+  ofMesh mesh;
+  mesh.setMode(OF_PRIMITIVE_TRIANGLES);
+  for (int ring = 0; ring < rings; ring++) {
+    for (int sector = 0; sector < sectors; sector++) {
+      vertexAt(ring, sector, mesh);
+      vertexAt(ring + 1, sector, mesh);
+      vertexAt(ring + 1, sector + 1, mesh);
+      vertexAt(ring, sector, mesh);
+      vertexAt(ring + 1, sector + 1, mesh);
+      vertexAt(ring, sector + 1, mesh);
+    }
+  }
+
+  ofPushStyle();
+  ofEnableAlphaBlending();
+  mesh.draw();
+  ofPopStyle();
+}
+
+void Renderer::drawGrid(const ofCamera& camera) {
+  // grille au sol (Sasha), amelioree : espacement adapte au zoom, lignes principales
+  // toutes les 5 lignes, grille centree sous le regard (semble infinie) et fondu avec la distance
+  glm::vec3 center;
+  float spacing = 0.0f;
+  float extent = 0.0f;
+  groundArea(camera, center, spacing, extent);
+  const int half_count = grid_half_count;
 
   // couleur des lignes selon le fond : claires sur fond sombre, sombres sur fond clair
   const ofColor background = ofGetBackgroundColor();
