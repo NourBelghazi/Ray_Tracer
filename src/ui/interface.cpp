@@ -65,6 +65,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   view_side_button.setup(label("Vue de côté (3)"));
   view_top_button.setup(label("Vue de dessus (7)"));
   camera_reset_button.setup(label("Réinitialiser la vue (0)"));
+  camera_focus_button.setup(label("Cadrer la sélection (.)"));
   camera_fov.setup(label("Champ de vision"), 60.0f, 20.0f, 120.0f);
   camera_near.setup(label("Plan avant"), 1.0f, 0.1f, 500.0f);
   camera_far.setup(label("Plan arrière"), 5000.0f, 10.0f, 10000.0f);
@@ -100,7 +101,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   section_controls[Shapes] = { &next_shape_button, &finish_button };
   section_controls[Camera] = { &camera_active_name, &camera_next_button, &camera_add_button,
     &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
-    &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
+    &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
     &camera_fly, &camera_touchpad, &camera_grid, &camera_floor, &floor_color, &camera_gizmo };
   section_controls[Render] = { &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
     &dof_blur, &dof_show_focus, &dof_focus_selection, &scene_filter, &filter_name, &histogram_button };

@@ -56,6 +56,7 @@ void Application::setup()
   gui.view_front_button.addListener(this, &Application::onViewFrontClicked);
   gui.view_side_button.addListener(this, &Application::onViewSideClicked);
   gui.view_top_button.addListener(this, &Application::onViewTopClicked);
+  gui.camera_focus_button.addListener(this, &Application::onFocusCameraClicked);
   gui.next_shape_button.addListener(this, &Application::onNextShapeClicked);
   gui.histogram_button.addListener(this, &Application::onHistogramClicked);
   gui.vector_next_button.addListener(this, &Application::onVectorNextClicked);
@@ -246,6 +247,8 @@ void Application::keyReleased(int key) {
     camera_controller.setView(0.0f, 89.0f);
   if (key == '0')
     camera_controller.reset();
+  if (key == '.')
+    focusSelection();
   if (key == 'a' || key == 'A')
     gui.camera_gizmo = !gui.camera_gizmo;
   if (key == 'p' || key == 'P')
@@ -660,6 +663,45 @@ void Application::onViewSideClicked() {
 
 void Application::onViewTopClicked() {
 	camera_controller.setView(0.0f, 89.0f);
+}
+
+void Application::onFocusCameraClicked() {
+	focusSelection();
+}
+
+void Application::focusSelection()
+{
+  // focus automatique (5.4) : boite englobante de tous les modeles selectionnes
+  // (groupes compris), puis la camera se centre dessus et recule pour tout voir
+  glm::vec3 min(std::numeric_limits<float>::max());
+  glm::vec3 max(std::numeric_limits<float>::lowest());
+  int count = 0;
+
+  std::function<void(const SceneObject*)> include = [&](const SceneObject* object) {
+    if (!object->visible)
+      return;
+    if (const Model* model = dynamic_cast<const Model*>(object)) {
+      glm::vec3 model_min;
+      glm::vec3 model_max;
+      model->getWorldBounds(model_min, model_max);
+      min = glm::min(min, model_min);
+      max = glm::max(max, model_max);
+      count++;
+    }
+    for (const auto& child : object->getChildren())
+      include(child.get());
+  };
+  for (SceneObject* object : scene.getSelection())
+    include(object);
+
+  if (count == 0) {
+    gui.showMessage("Cadrer : sélectionnez au moins un élément 3D", true);
+    return;
+  }
+
+  camera_controller.focusOn(min, max);
+  gui.showMessage(count == 1 ? "Caméra cadrée sur la sélection"
+    : "Caméra cadrée sur la sélection (" + ofToString(count) + " éléments 3D)");
 }
 
 void Application::onNextShapeClicked() {

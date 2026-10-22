@@ -60,6 +60,7 @@ void HelpPanel::setup()
   add("Caméra", {
     { "1 / 3 / 7", "Vue de face / de côté / de dessus" },
     { "0", "Réinitialiser la vue" },
+    { ".", "Cadrer la sélection 3D (focus automatique)" },
     { "K", "Caméra suivante" },
     { "O", "Afficher les autres caméras" },
     { "A", "Repère XYZ" },

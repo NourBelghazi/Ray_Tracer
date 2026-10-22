@@ -33,6 +33,7 @@ public:
 	std::unique_ptr<SceneObject> clone() const override;
 	void drawForPicking() const override;
 	void drawBoundingBox() const;
+	void getWorldBounds(glm::vec3 & min, glm::vec3 & max) const;
 
 protected:
 	// points d'extension (4.2) : un modele importe passe par Assimp,

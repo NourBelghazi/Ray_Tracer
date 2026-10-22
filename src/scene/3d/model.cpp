@@ -652,6 +652,27 @@ void Model::updateRim() const {
 	}
 }
 
+void Model::getWorldBounds(glm::vec3 & min, glm::vec3 & max) const {
+	// boite alignee sur les axes du monde : les 8 coins de la boite locale
+	// passes dans le repere du monde, puis min / max composante par composante
+	glm::vec3 local_min;
+	glm::vec3 local_max;
+	getLocalBounds(local_min, local_max);
+	const glm::mat4 to_world = getGlobalTransformMatrix() * getLocalMatrix();
+
+	min = glm::vec3(std::numeric_limits<float>::max());
+	max = glm::vec3(std::numeric_limits<float>::lowest());
+	for (int i = 0; i < 8; i++) {
+		const glm::vec3 corner(
+			(i & 1) ? local_max.x : local_min.x,
+			(i & 2) ? local_max.y : local_min.y,
+			(i & 4) ? local_max.z : local_min.z);
+		const glm::vec3 world = glm::vec3(to_world * glm::vec4(corner, 1.0f));
+		min = glm::min(min, world);
+		max = glm::max(max, world);
+	}
+}
+
 void Model::drawBoundingBox() const {
 	glm::vec3 min;
 	glm::vec3 max;
