@@ -18,6 +18,7 @@
 #include "tools/croptool.h"
 #include "tools/transformtool.h"
 #include "tools/primitivetool.h"
+#include "tools/vectortool.h"
 #include "tools/cameracontroller.h"
 #include "app/history.h"
 #include "app/undoredoactions.h"
@@ -45,6 +46,7 @@ public:
   CropTool crop_tool;
   TransformTool transform_tool;
   PrimitiveTool primitive_tool;
+  VectorTool vector_tool;
   CameraController camera_controller;
   Tool* active_tool = nullptr;
 
@@ -111,6 +113,11 @@ private:
   bool renaming = false;
   std::string rename_buffer;
   std::set<int> keys_typed_while_renaming;
+  std::set<int> keys_pressed_with_ctrl;
+  static int letterOf(int key);
+  void onVectorNextClicked();
+  void onStrokeColorChanged(ofColor& color);
+  void onStrokeWidthChanged(float& width);
   SceneObject * rename_target = nullptr;
   void undo();
   void redo();

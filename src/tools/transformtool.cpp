@@ -16,7 +16,7 @@ std::string TransformTool::getName() const
 
 std::string TransformTool::getUsageHint() const
 {
-	return "Glisser : déplacer   R + glisser : rotation   S + glisser : échelle   X / Y / Z : axe   T : flèches";
+	return "Glisser : déplacer   X / Y / Z puis glisser : rotation   S + glisser : échelle   T : flèches";
 }
 
 CursorType TransformTool::getCursor(int x, int y) const
@@ -111,8 +111,6 @@ void TransformTool::startTransform()
     rotate_axis = glm::vec3(0, 1, 0);
   }
   else if (gui->rotate_z_mode)
-    transform_mode = TransformMode::Rotate;
-  else if (ofGetKeyPressed('r') || ofGetKeyPressed('R'))
     transform_mode = TransformMode::Rotate;
   else if (ofGetKeyPressed('s') || ofGetKeyPressed('S'))
     transform_mode = TransformMode::Scale;

@@ -5,7 +5,6 @@
 #include "ofAppGLFWWindow.h"
 #include <GLFW/glfw3.h>
 
-bool vector_mode = false;
 
 void Application::setup()
 {
@@ -20,7 +19,7 @@ void Application::setup()
   renderer.setup();
   recorder.setup();
   cursor_manager.setup();
-  gui.setup({ &select_tool, &crop_tool, &transform_tool, &primitive_tool });
+  gui.setup({ &select_tool, &crop_tool, &transform_tool, &primitive_tool, &vector_tool });
   scene.setup();
   SceneObject * tree = scene.loadModel(ofToDataPath("tree/Lowpoly_tree_sample.obj"));
   if (tree) {
@@ -32,6 +31,7 @@ void Application::setup()
   crop_tool.setup(&scene, &gui, &history);
   transform_tool.setup(&scene, &gui, &history);
   primitive_tool.setup(&scene, &gui, &history);
+  vector_tool.setup(&scene, &gui, &history);
   camera_controller.setup(&scene, &gui);
   edit_tracker.setup(&scene, &gui, &palette, &history);
 
@@ -58,6 +58,7 @@ void Application::setup()
   gui.view_top_button.addListener(this, &Application::onViewTopClicked);
   gui.next_shape_button.addListener(this, &Application::onNextShapeClicked);
   gui.histogram_button.addListener(this, &Application::onHistogramClicked);
+  gui.vector_next_button.addListener(this, &Application::onVectorNextClicked);
   gui.sky_preset_button.addListener(this, &Application::onSkyPresetClicked);
 
   // messages courts quand un mode change (touche, clic ou annulation)
@@ -80,6 +81,8 @@ void Application::setup()
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
   gui.fill_color.getParameter().addListener(this, &Application::onFillColorChanged);
+  gui.stroke_color.getParameter().addListener(this, &Application::onStrokeColorChanged);
+  gui.stroke_width.addListener(this, &Application::onStrokeWidthChanged);
   ofAddListener(palette_panel.fill_color_picked, this, &Application::onPaletteFillPicked);
   ofAddListener(palette_panel.background_color_picked, this, &Application::onPaletteBackgroundPicked);
 
@@ -92,6 +95,7 @@ void Application::setup()
 
 void Application::update()
 {
+  gui.setVectorTypeName(VectorShape::typeName(vector_tool.type));
   const int x = ofGetMouseX();
   const int y = ofGetMouseY();
   CursorType cursor = isOverInterface(x, y) ? CursorType::Arrow : active_tool->getCursor(x, y);
@@ -108,7 +112,6 @@ void Application::update()
   renderer.background_gradient = gui.background_gradient;
   renderer.sky_color = gui.sky_color.get();
   renderer.floor_color = gui.floor_color;
-  renderer.show_draw_cursor = vector_mode;
   transform_tool.update();
 
   inspector_panel.inspect(scene.getSingleSelection());
@@ -181,6 +184,8 @@ void Application::keyPressed(int key)
 	if (!ctrl)
 		return;
 
+  keys_pressed_with_ctrl.insert(letterOf(key));
+
   int letter = key;
 	if (key >= 1 && key <= 26)
 		letter = 'a' + key - 1;
@@ -206,6 +211,9 @@ void Application::keyReleased(int key) {
 
   if (renaming || keys_typed_while_renaming.erase(key))
 		return;
+
+  if (keys_pressed_with_ctrl.erase(letterOf(key)))
+    return;
 
   if (scene.camera.keyReleased(key))
     return;
@@ -291,42 +299,13 @@ void Application::keyReleased(int key) {
   if (key == 'n' || key == 'N')
     renameSelection();
 
-  if (key == '2') {
-	  renderer.draw_mode = VectorPrimitiveType::pixel;
-	  vector_mode = true;
-	  ofLog() << "<draw mode: pixel>";
-  }
-
-  if (key == '4') {
-	  renderer.draw_mode = VectorPrimitiveType::point;
-	  vector_mode = true;
-	  ofLog() << "<draw mode: point>";
-  }
-
-  if (key == '5') {
-	  renderer.draw_mode = VectorPrimitiveType::line;
-	  vector_mode = true;
-	  ofLog() << "<draw mode: line>";
-  }
-
-  if (key == '6') {
-	  renderer.draw_mode = VectorPrimitiveType::rectangle;
-	  vector_mode = true;
-	  ofLog() << "<draw mode: rectangle>";
-  }
-
-  if (key == '8') {
-	  renderer.draw_mode = VectorPrimitiveType::ellipse;
-	  vector_mode = true;
-	  ofLog() << "<draw mode: ellipse>";
-  }
+  if (key == '2')
+    gui.toolbar.select(&vector_tool);
 
   if (key == 'l' || key == 'L') {
 	  gui.show_bounding_box = !gui.show_bounding_box;
   }
 
-  if (key == OF_KEY_ESC)
-	  vector_mode = false;
 
   inspector_panel.inspect(scene.getSingleSelection());
 
@@ -369,12 +348,6 @@ void Application::mousePressed(int x, int y, int button) {
       scene.camera.mousePressed(x, y, button);
     else if (button == OF_MOUSE_BUTTON_RIGHT || button == OF_MOUSE_BUTTON_MIDDLE)
       camera_controller.mousePressed(x, y, button);
-	  else if (vector_mode && button == OF_MOUSE_BUTTON_LEFT) {
-		  // mode dessin vectoriel (2.3) : seulement au clic gauche
-		  renderer.is_mouse_button_pressed = true;
-		  renderer.mouse_press_x = renderer.mouse_current_x = x;
-		  renderer.mouse_press_y = renderer.mouse_current_y = y;
-	  }
     else
       active_tool->mousePressed(x, y, button);
   }
@@ -385,14 +358,7 @@ void Application::mouseReleased(int x, int y, int button)
   camera_controller.mouseReleased();
   scene.camera.mouseReleased(x, y, button);
 
-	if (renderer.is_mouse_button_pressed && button == OF_MOUSE_BUTTON_LEFT) {
-		renderer.mouse_current_x = x;
-		renderer.mouse_current_y = y;
-		renderer.is_mouse_button_pressed = false;
-		renderer.add_vector_shape(renderer.draw_mode);
-	} else {
-		active_tool->mouseReleased(x, y, button);
-	}
+	active_tool->mouseReleased(x, y, button);
 }
 
 void Application::mouseScrolled(int x, int y, float scroll_x, float scroll_y) {
@@ -408,10 +374,7 @@ void Application::mouseDragged(int x, int y, int button) {
 		scene.camera.mouseDragged(x, y, button);
 	else if (camera_controller.isDragging())
 		camera_controller.mouseDragged(x, y);
-	else if (renderer.is_mouse_button_pressed) {
-		renderer.mouse_current_x = x;
-		renderer.mouse_current_y = y;
-	} else
+	else
 		active_tool->mouseDragged(x, y, button);
 }
 
@@ -530,7 +493,6 @@ string Application::askForFilePath() {
 }
 
 void Application::onToolSelected(Tool*& tool) {
-	vector_mode = false;
   setTool(tool);
 }
 
@@ -577,6 +539,18 @@ void Application::onPaletteBackgroundPicked(const ofColor& color) {
 void Application::onFillColorChanged(ofColor & color) {
 	for (SceneObject * element : scene.getSelection())
 		element->setFillColor(color);
+}
+
+void Application::onStrokeColorChanged(ofColor& color) {
+	for (SceneObject* element : scene.getSelection())
+		if (VectorShape* shape = dynamic_cast<VectorShape*>(element))
+			shape->stroke_color = color;
+}
+
+void Application::onStrokeWidthChanged(float& width) {
+	for (SceneObject* element : scene.getSelection())
+		if (VectorShape* shape = dynamic_cast<VectorShape*>(element))
+			shape->setStrokeWidth(width);
 }
 
 void Application::onDeleteClicked()
@@ -690,6 +664,19 @@ void Application::onViewTopClicked() {
 
 void Application::onNextShapeClicked() {
 	primitive_tool.nextShape();
+}
+
+int Application::letterOf(int key) {
+	if (key >= 1 && key <= 26)
+		return 'a' + key - 1;
+	if (key >= 'A' && key <= 'Z')
+		return key - 'A' + 'a';
+	return key;
+}
+
+void Application::onVectorNextClicked() {
+	vector_tool.nextType();
+	gui.toolbar.select(&vector_tool);
 }
 
 void Application::onSkyPresetClicked() {
@@ -894,7 +881,6 @@ void Application::updateSceneEffects()
   // modes actifs pour la barre d'etat (prepares ici : les controles de l'interface
   // ne se lisent pas dans une fonction const). Le mode d'entree est toujours affiche.
   const std::string filter_names[] = { "", "Noir et blanc", "Sépia", "Inversion" };
-  const std::string draw_names[] = { "", "pixel", "point", "ligne", "rectangle", "ellipse" };
   status_states.clear();
   status_states.push_back(style::label(gui.camera_touchpad ? "Pavé tactile" : "Souris"));
   if (gui.camera_fly)
@@ -903,9 +889,6 @@ void Application::updateSceneEffects()
     status_states.push_back(style::label("Profondeur de champ, net à " + ofToString(static_cast<int>(focus_distance))));
   if (renderer.post.filter_mode > 0 && renderer.post.filter_mode <= 3)
     status_states.push_back(style::label("Filtre : " + filter_names[renderer.post.filter_mode]));
-  const int draw_mode = static_cast<int>(renderer.draw_mode);
-  if (vector_mode && draw_mode > 0 && draw_mode <= 5)
-    status_states.push_back("Dessin : " + draw_names[draw_mode]);
 }
 
 void Application::onFocusSelectionClicked()

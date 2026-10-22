@@ -76,6 +76,8 @@ public:
   ColorControl background_color;
   ofxToggle background_gradient;   // fond en degrade : ciel en haut, couleur de fond a l'horizon
   ColorControl sky_color;
+  ofxLabel vector_type_name;
+  ofxButton vector_next_button;
   ofxButton sky_preset_button;     // ambiance suivante : jour, coucher de soleil, soiree, nuit
 
   void setup(const std::vector<Tool*>& tools);
@@ -86,6 +88,7 @@ public:
   bool mousePressed(int x, int y, int button);
   void setShowSaturation(bool show);
   void setShowTransform(bool show);
+  void setVectorTypeName(const std::string& name);
   void showMessage(const std::string& text, bool warning = false);
 
 private:

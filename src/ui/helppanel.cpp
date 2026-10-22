@@ -11,8 +11,9 @@ void HelpPanel::setup()
     { "Glisser", "Rectangle de sélection" },
     { "E", "Découpage d'une image (S + molette : saturation)" },
     { "W", "Transformation : glisser pour déplacer" },
-    { "R / S + glisser", "Rotation / échelle (X, Y, Z : choisir l'axe)" },
+    { "X / Y / Z", "Rotation autour de cet axe (puis glisser) ; S + glisser : échelle" },
     { "B", "Formes 3D : glisser sur le sol pour dessiner" },
+    { "2", "Formes 2D : glisser pour dessiner" },
     { "Échap", "Revenir à la sélection" } });
 
   add("Édition", {
@@ -38,8 +39,10 @@ void HelpPanel::setup()
     { "Fond", "Couleur de l'arrière-plan (l'horizon en dégradé)" },
     { "Fond en dégradé", "Ciel en haut, couleur de fond à l'horizon" },
     { "Ambiance suivante", "Jour, coucher de soleil, soirée, nuit" },
-    { "2 / 4 / 5", "Dessiner : pixel, point, ligne" },
-    { "6 / 8", "Dessiner : rectangle, ellipse" } });
+    { "2", "Outil Formes 2D : glisser pour dessiner" },
+    { "Clic", "Forme suivante : point, ligne, carré, rectangle," },
+    { "", "triangle, cercle, ellipse (dessinée sous le curseur)" },
+    { "Forme 2D suivante", "Bouton de la section Dessin" } });
 
   add("Modèles 3D", {
     { "M", "Importer un modèle (posé sur le sol)" },

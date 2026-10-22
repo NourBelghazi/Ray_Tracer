@@ -1,5 +1,6 @@
 #include "app/undoredoactions.h"
 #include "scene/3d/model.h"
+#include "scene/2d/vectorshape.h"
 
 
 TransformAction::TransformAction(std::vector<SceneObject *> elements,
@@ -29,6 +30,11 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			state.opacity = model->opacity;
 			state.finish = model->finish;
 		}
+		if (const VectorShape * shape = dynamic_cast<const VectorShape *>(&element)) {
+			state.stroke_color = shape->stroke_color;
+			state.stroke_width = shape->stroke_width;
+			state.shape_size = shape->size;
+		}
 		state.name = element.name;
 		return state;
 	}
@@ -46,6 +52,9 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
             a.color_mode == b.color_mode &&
             a.opacity == b.opacity &&
             a.finish == b.finish &&
+            a.stroke_color == b.stroke_color &&
+            a.stroke_width == b.stroke_width &&
+            a.shape_size == b.shape_size &&
             a.name == b.name;
   }
 
@@ -70,6 +79,11 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			  model->color_mode = state.color_mode;
 			  model->opacity = state.opacity;
 			  model->finish = state.finish;
+		  }
+		  if (VectorShape * shape = dynamic_cast<VectorShape *>(element)) {
+			  shape->stroke_color = state.stroke_color;
+			  shape->stroke_width = state.stroke_width;
+			  shape->size = state.shape_size;
 		  }
 		  element->name = state.name;
 	  }

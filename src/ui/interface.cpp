@@ -43,6 +43,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
   background_gradient.setup(label("Fond en dégradé"), false);
   sky_color.setup(label("du ciel"), ofColor(20, 25, 60));
   sky_preset_button.setup(label("Ambiance suivante"));
+  vector_type_name.setup(label("Forme 2D"), label("Rectangle"));
+  vector_next_button.setup(label("Forme 2D suivante (clic)"));
 
   // ---- Modèles 3D (4.4)
   variant_button.setup(label("Variante suivante (V)"));
@@ -248,6 +250,8 @@ void Interface::rebuildFlyout()
     }
   } else if (open_item == Drawing) {
     // mode de couleur en premier, puis epaisseur et les 3 couleurs
+    flyout.add(&vector_type_name);
+    flyout.add(&vector_next_button);
     flyout.add(&color_space_button);
     flyout.add(&stroke_width);
     const ColorMode mode = hsb_mode ? ColorMode::Hsb : ColorMode::Rgb;
@@ -343,6 +347,13 @@ void Interface::setShowSaturation(bool show)
 
   show_saturation = show;
   panel_needs_rebuild = true;
+}
+
+void Interface::setVectorTypeName(const std::string& name)
+{
+  const std::string wanted = label(name);
+  if (vector_type_name.getParameter().toString() != wanted)
+    vector_type_name = wanted;
 }
 
 void Interface::setShowTransform(bool show)
