@@ -7,6 +7,7 @@
 //   0                                : reinitialiser
 //   tab                              : mode vol (camera de Sasha, W/A/S/D) <-> orbite
 //   k                                : camera suivante (5.2 : plusieurs cameras, chacune ses attributs)
+//   .                                : cadrer la selection (5.4 : focus automatique)
 // La souris modifie des valeurs visees ; la camera les rejoint en douceur
 // (amorti exponentiel).
 
@@ -26,6 +27,7 @@ public:
   void drawOverlay() const;
   void reset();
   void setView(float yaw, float pitch);
+  void focusOn(const glm::vec3& min, const glm::vec3& max);
 
   bool isDragging() const;
   void mousePressed(int x, int y, int button);
@@ -56,6 +58,7 @@ private:
   static constexpr float min_distance = 1.0f;
   static constexpr float smoothing = 12.0f;       // k de l'amorti
   static constexpr float ortho_reference = 300.0f;
+  static constexpr float focus_margin = 1.15f;    // marge autour de la selection cadree
   static constexpr float touchpad_speed = 4.0f;   // degres par unite de defilement
   static constexpr float gizmo_box = style::gizmo_box;   // cote du carre du repere
   static constexpr float gizmo_size = 30.0f;      // longueur des axes

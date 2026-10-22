@@ -97,6 +97,8 @@ private:
   void onViewFrontClicked();
   void onViewSideClicked();
   void onViewTopClicked();
+  void onFocusCameraClicked();
+  void focusSelection();
   void onNextShapeClicked();
   void onHistogramClicked();
   void changeSettings(const std::function<void()> & change);
