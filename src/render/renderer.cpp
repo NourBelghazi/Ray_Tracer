@@ -37,6 +37,9 @@ void Renderer::setup()
 
 void Renderer::draw(Scene& scene)
 {
+  if (ofGetWidth() <= 0 || ofGetHeight() <= 0)
+    return;
+
   effects_active = post.dof_enabled || post.filter_mode != 0;
 
   if (effects_active) {
