@@ -15,7 +15,19 @@ images collé comme nouvelle image, avec ajustement de la saturation ;
 critère 3.2, sélection multiple par rectangle et suppression des éléments ; refactorisation
 de l'architecture du projet.
 * Clara :
-* Nour :
+* Nour : critère 5.4, focus automatique (touche « . » ou bouton Cadrer la
+sélection) : boîte englobante des éléments 3D sélectionnés, groupes compris,
+caméra recentrée et reculée pour tout voir, en perspective comme en
+orthogonale, avec une transition fluide ; vidéo de démonstration du TP1
+(enregistrement de tous les critères, montage, titres et musique).
+complémentaire, carrée, monochrome), clic pour le remplissage et clic droit
+pour le fond ; critère 2.1, curseur dynamique (6 curseurs selon l'outil
+actif et l'élément survolé, classe CursorManager) ; critère 2.5, première
+interface (barre d'outils, barre d'état, contrôles de couleur, style commun) ;
+critère 3.1, graphe de scène (SceneObject, groupes, panneau Scène et
+inspecteur) ; standardisation de l'encodage UTF-8 et des fins de ligne.
+configuration du .gitignore pour l'environnement de développement
+(MSYS2, fichiers de projet et de compilation exclus).
 
 ## Semaine du 28 septembre 2026
 
