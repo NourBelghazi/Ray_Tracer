@@ -8,6 +8,9 @@ void Histogram::compute(const ofPixels& pixels, const ofColor& tint)
 
   const unsigned char* data = pixels.getData();
   const size_t channels = pixels.getNumChannels();
+  const size_t max_side = 16384;
+  if (pixels.getWidth() == 0 || pixels.getHeight() == 0 || pixels.getWidth() > max_side || pixels.getHeight() > max_side)
+    return;
   const size_t total = pixels.getWidth() * pixels.getHeight();
 
   for (size_t i = 0; i < total; i++) {

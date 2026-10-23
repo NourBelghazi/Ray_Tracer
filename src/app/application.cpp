@@ -95,6 +95,7 @@ void Application::setup()
 
 void Application::update()
 {
+  syncModifierKeys();
   gui.setVectorTypeName(VectorShape::typeName(vector_tool.type));
   const int x = ofGetMouseX();
   const int y = ofGetMouseY();
@@ -212,8 +213,10 @@ void Application::keyReleased(int key) {
   if (renaming || keys_typed_while_renaming.erase(key))
 		return;
 
-  if (keys_pressed_with_ctrl.erase(letterOf(key)))
+  if (keys_pressed_with_ctrl.erase(letterOf(key))) {
+    active_tool->keyReleased(key);
     return;
+  }
 
   if (scene.camera.keyReleased(key))
     return;
@@ -664,6 +667,27 @@ void Application::onViewTopClicked() {
 
 void Application::onNextShapeClicked() {
 	primitive_tool.nextShape();
+}
+
+void Application::syncModifierKeys() {
+	GLFWwindow* window = static_cast<ofAppGLFWWindow*>(ofGetWindowPtr())->getGLFWWindow();
+	if (!window)
+		return;
+
+	struct Modifier { int generic; int left; int right; int glfw_left; int glfw_right; };
+	const Modifier modifiers[] = {
+		{ OF_KEY_ALT, OF_KEY_LEFT_ALT, OF_KEY_RIGHT_ALT, GLFW_KEY_LEFT_ALT, GLFW_KEY_RIGHT_ALT },
+		{ OF_KEY_CONTROL, OF_KEY_LEFT_CONTROL, OF_KEY_RIGHT_CONTROL, GLFW_KEY_LEFT_CONTROL, GLFW_KEY_RIGHT_CONTROL },
+		{ OF_KEY_SHIFT, OF_KEY_LEFT_SHIFT, OF_KEY_RIGHT_SHIFT, GLFW_KEY_LEFT_SHIFT, GLFW_KEY_RIGHT_SHIFT },
+		{ OF_KEY_SUPER, OF_KEY_LEFT_SUPER, OF_KEY_RIGHT_SUPER, GLFW_KEY_LEFT_SUPER, GLFW_KEY_RIGHT_SUPER } };
+
+	for (const Modifier& m : modifiers) {
+		if (glfwGetKey(window, m.glfw_left) == GLFW_PRESS || glfwGetKey(window, m.glfw_right) == GLFW_PRESS)
+			continue;
+		for (int key : { m.left, m.right, m.generic })
+			if (ofGetKeyPressed(key))
+				ofEvents().notifyKeyReleased(key);
+	}
 }
 
 int Application::letterOf(int key) {

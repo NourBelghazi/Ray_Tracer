@@ -35,6 +35,8 @@ void HistogramPanel::captureSelection()
 
   const int width = ofGetWidth();
   const int height = ofGetHeight();
+  if (width <= 0 || height <= 0)
+    return;
   if (!selection_fbo.isAllocated() || selection_fbo.getWidth() != width || selection_fbo.getHeight() != height) {
     ofFboSettings settings;
     settings.width = width;
@@ -46,13 +48,16 @@ void HistogramPanel::captureSelection()
 
   // on redessine seulement la selection (et le contenu des groupes selectionnes)
   // sur un fond transparent : les pixels du fond ont alpha = 0 et sont ignores
+  ofPixels pixels;
+  pixels.allocate(width, height, OF_PIXELS_RGBA);
+
   selection_fbo.begin();
   ofClear(0, 0, 0, 0);
   renderer->drawOnly(*scene, &HistogramPanel::isInSelection);
+  glPixelStorei(GL_PACK_ALIGNMENT, 4);
+  glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.getData());
   selection_fbo.end();
 
-  ofPixels pixels;
-  selection_fbo.readToPixels(pixels);
   histogram.compute(pixels);
   captured_pixels = pixels;
 

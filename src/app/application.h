@@ -115,6 +115,8 @@ private:
   std::set<int> keys_typed_while_renaming;
   std::set<int> keys_pressed_with_ctrl;
   static int letterOf(int key);
+  void syncModifierKeys();
+  bool syncing_keys = false;
   void onVectorNextClicked();
   void onStrokeColorChanged(ofColor& color);
   void onStrokeWidthChanged(float& width);
