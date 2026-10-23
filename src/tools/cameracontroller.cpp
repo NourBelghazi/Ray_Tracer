@@ -173,6 +173,39 @@ void CameraController::setView(float yaw, float pitch)
   goal.pitch = pitch;
 }
 
+void CameraController::focusOn(const glm::vec3& min, const glm::vec3& max)
+{
+  // en mode vol, on repart de la position reelle de la camera pour glisser sans saut
+  if (gui->camera_fly) {
+    syncFromCamera();
+    gui->camera_fly = false;
+    was_flying = false;
+  }
+
+  // la boite est enveloppee par une sphere : centre c, rayon r = |max - min| / 2
+  // la ligne de vue garde son orientation et passe par c
+  const glm::vec3 center = (min + max) * 0.5f;
+  const float radius = std::max(glm::length(max - min) * 0.5f, min_distance) * focus_margin;
+  const float aspect = static_cast<float>(ofGetWidth()) / std::max(1, ofGetHeight());
+
+  float distance;
+  if (gui->camera_ortho) {
+    // orthogonale : la vue couvre (hauteur x echelle) unites, avec echelle = d / reference
+    const float pixels = static_cast<float>(std::min(ofGetWidth(), ofGetHeight()));
+    distance = 2.0f * radius * ortho_reference / std::max(1.0f, pixels);
+  } else {
+    // perspective : la sphere touche le bord du cone de vision quand d = r / sin(fov / 2) ;
+    // on prend le plus etroit des angles vertical et horizontal
+    // fov horizontal = 2 atan(tan(fov vertical / 2) x aspect)
+    const float half_v = glm::radians(static_cast<float>(gui->camera_fov)) * 0.5f;
+    const float half_h = std::atan(std::tan(half_v) * aspect);
+    distance = radius / std::sin(std::min(half_v, half_h));
+  }
+
+  goal.target = center;
+  goal.distance = std::max(min_distance, distance);
+}
+
 bool CameraController::isDragging() const
 {
   return orbiting || panning;
