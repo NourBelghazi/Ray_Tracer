@@ -15,17 +15,7 @@ images collé comme nouvelle image, avec ajustement de la saturation ;
 critère 3.2, sélection multiple par rectangle et suppression des éléments ; refactorisation
 de l'architecture du projet.
 * Clara :
-* Nour : critère 5.4, focus automatique (touche « . » ou bouton Cadrer la
-sélection) : boîte englobante des éléments 3D sélectionnés, groupes compris,
-caméra recentrée et reculée pour tout voir, en perspective comme en
-orthogonale, avec une transition fluide ; vidéo de démonstration du TP1
-(enregistrement de tous les critères, montage, titres et musique).
-complémentaire, carrée, monochrome), clic pour le remplissage et clic droit
-pour le fond ; critère 2.1, curseur dynamique (6 curseurs selon l'outil
-actif et l'élément survolé, classe CursorManager) ; critère 2.5, première
-interface (barre d'outils, barre d'état, contrôles de couleur, style commun) ;
-critère 3.1, graphe de scène (SceneObject, groupes, panneau Scène et
-inspecteur) ; standardisation de l'encodage UTF-8 et des fins de ligne.
+* Nour : création du dépôt GitHub de l'équipe et premier commit ;
 configuration du .gitignore pour l'environnement de développement
 (MSYS2, fichiers de projet et de compilation exclus).
 
@@ -36,7 +26,13 @@ des éléments sélectionnés à la souris.
 * Sasha : critère 4.3, importation de modèles 3D ; critère 3.3,
 translation, rotation et échelle des modèles 3D avec un gizmo.
 * Clara :
-* Nour :
+* Nour : critère 1.4, palette de couleurs avec 4 harmonies (analogue,
+complémentaire, carrée, monochrome), clic pour le remplissage et clic droit
+pour le fond ; critère 2.1, curseur dynamique (6 curseurs selon l'outil
+actif et l'élément survolé, classe CursorManager) ; critère 2.5, première
+interface (barre d'outils, barre d'état, contrôles de couleur, style commun) ;
+critère 3.1, graphe de scène (SceneObject, groupes, panneau Scène et
+inspecteur) ; standardisation de l'encodage UTF-8 et des fins de ligne.
 
 ## Semaine du 5 octobre 2026
 
@@ -44,7 +40,7 @@ translation, rotation et échelle des modèles 3D avec un gizmo.
 renommage de Model en model.
 * Sasha :
 * Clara :
-* Nour :
+* Nour : pas de nouvelle contribution au code cette semaine.
 
 ## Semaine du 12 octobre 2026
 
@@ -68,7 +64,8 @@ limités à 2D ou 3D, correction du découpage cassé par le picking.
 Scène vide au démarrage.
 * Sasha :
 * Clara :
-* Nour :
+* Nour : pas de nouvelle contribution ; la branche des critères 1.4, 2.1,
+2.5 et 3.1 a été fusionnée dans main par Colombe.
 
 ## Semaine du 19 octobre 2026
 
@@ -97,4 +94,8 @@ X/Z (axe X en rouge, axe Z en bleu) ; modèle d'arbre low-poly chargé à
 l'origine de la scène au démarrage.
 * Clara : critère 2.3 (première version) et critère 4.1 (boîtes de
 délimitation) ; a quitté le cours le 22 octobre 2026.
-* Nour :
+* Nour : critère 5.4, focus automatique (touche « . » ou bouton Cadrer la
+sélection) : boîte englobante des éléments 3D sélectionnés, groupes compris,
+caméra recentrée et reculée pour tout voir, en perspective comme en
+orthogonale, avec une transition fluide ; vidéo de démonstration du TP1
+(enregistrement de tous les critères, montage, titres et musique).
