@@ -60,12 +60,29 @@ Scène vide au démarrage.
 
 ## Semaine du 19 octobre 2026
 
-* Colombe :
+* Colombe : critère 1.2 (capture d'écran avec Espace, séquence d'images
+avec R, enregistrement dans un fil séparé) ; critère 1.5 (histogramme
+de la sélection ou de la scène : luminosité, R, G, B, superposition,
+échelle log, statistiques) ; critère 4.2 (outil Formes 3D : cube,
+pyramide, sphère, cylindre posés sur le sol, finitions) ; critère 5.2
+(3 caméras avec leurs propres attributs, caméra suivante, affichage des
+autres caméras) ; critère 5.5 (profondeur de champ dans un shader,
+mise au point par Alt+clic) ; critère 5.1 : caméra orbite (zoom vers le
+curseur, vues 1/3/7, pavé tactile) fusionnée avec le mode vol de Sasha.
+Critère 2.3 de Clara complété : 7 formes 2D, outil Formes 2D, contour
+modifiable, annulation. Amélioration du 4.1 (Clara) : correction du
+style, boîtes aussi sur les formes 3D. Amélioration du 2.5 (Nour) :
+nouvelle interface (barre de gauche par sections, barre d'état avec
+messages, panneau d'aide, thème commun). Rotation par axe X / Y / Z (3.3).
+Extras : filtres, sol semi-transparent, ciel en dégradé et ambiances.
+Corrections : plantage de l'histogramme en mode Sélection, touches Ctrl
+et Alt bloquées après Ctrl+D, Ctrl+V. Document de design complété.
 * Sasha : caméra interactive (classe Camera) qui remplace la caméra de la
 scène : clic droit maintenu pour piloter, souris pour le lacet et le
 tangage, W/A/S/D pour avancer, reculer et se déplacer latéralement, R/F
 pour monter et descendre, Q/E pour le roulis ; grille au sol sur le plan
 X/Z (axe X en rouge, axe Z en bleu) ; modèle d'arbre low-poly chargé à
 l'origine de la scène au démarrage.
-* Clara :
+* Clara : critère 2.3 (première version) et critère 4.1 (boîtes de
+délimitation) ; a quitté le cours le 22 octobre 2026.
 * Nour :
