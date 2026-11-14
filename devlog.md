@@ -99,3 +99,20 @@ sélection) : boîte englobante des éléments 3D sélectionnés, groupes compri
 caméra recentrée et reculée pour tout voir, en perspective comme en
 orthogonale, avec une transition fluide ; vidéo de démonstration du TP1
 (enregistrement de tous les critères, montage, titres et musique).
+
+## Semaine du 9 novembre 2026
+
+* Colombe :
+* Sasha : critère 6.2 (filtrage) : 3 algorithmes de filtrage appliqués à
+la texture capturée des modèles et des formes 3D : bilinéaire,
+trilinéaire (mipmaps générés à chaque mise à jour de la texture) et
+anisotrope (anisotropie maximale du GPU) ; réglage propre à chaque objet,
+bouton Filtrage de texture suivant (Modèles 3D), mode affiché dans
+l'inspecteur, annulable (Ctrl+Z). Traitement d'image par convolution
+(noyaux 3×3) : flou, netteté et relief, sur les images 2D et sur la
+texture capturée des modèles et des formes 3D ; bouton Convolution
+suivante (Édition), inspecteur, annulation. Correction de performance :
+la scène tombait à environ 19 images par seconde dès qu'une forme 3D était
+ajoutée, car le matériau recréé à chaque image forçait la recompilation
+de ses shaders ; le matériau est maintenant conservé par objet.
+* Nour :

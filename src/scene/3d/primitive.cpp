@@ -44,7 +44,7 @@ void Primitive::drawShapeWireframe() const
 void Primitive::drawOriginal() const
 {
   // variante "originale" : la couleur de remplissage avec la finition choisie
-  ofMaterial material;
+  resetMaterial();
   material.setDiffuseColor(getFillColor());
   material.setAmbientColor(getFillColor() * 0.3f);
   applyFinish(material, finish);

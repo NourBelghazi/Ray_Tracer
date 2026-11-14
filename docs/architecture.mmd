@@ -1,0 +1,46 @@
+---
+config:
+  layout: elk
+---
+flowchart TB
+  main["main.cpp"] --> App["Application<br/>owns every module"]
+
+  subgraph UI["ui/"]
+    Interface["Interface (ofxGui)"]
+    Panels["Side panels"]
+  end
+
+  subgraph TOOLS["tools/"]
+    Tool["Tool<br/>Select · Crop · Transform · Primitive"]
+    CameraController["CameraController"]
+  end
+
+  subgraph APP["app/"]
+    EditTracker["EditTracker"] --> History["History"]
+    History --> Action["Action"]
+  end
+
+  subgraph SCENE["scene/"]
+    Scene["Scene"] --> SceneObject["SceneObject<br/>Group · Image · Model · Primitive"]
+    Scene --> Camera["Camera"]
+  end
+
+  subgraph RENDER["render/"]
+    Renderer["Renderer + shaders"] -->|frames| Recorder["Recorder"]
+  end
+
+  subgraph COLOR["color/"]
+    ColorLogic["Palette · Harmony · Histogram"]
+  end
+
+  App -->|draws| Interface
+  App -->|mouse, keys| Tool
+  App -->|draws| Renderer
+
+  Tool -->|edits| Scene
+  Tool -->|undo actions| History
+  CameraController -->|moves| Camera
+  EditTracker -->|watches| Interface
+  Panels -->|show| Scene
+  Panels -->|use| ColorLogic
+  Renderer -->|reads| Scene

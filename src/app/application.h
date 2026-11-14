@@ -89,6 +89,10 @@ private:
   void onColorModeClicked();
   void onFinishClicked();
   void cycleFinish();
+  void onTextureFilterClicked();
+  void cycleTextureFilter();
+  void onConvolutionClicked();
+  void cycleConvolution();
   void groupSelection();
   void ungroupSelection();
   void onGroupClicked();

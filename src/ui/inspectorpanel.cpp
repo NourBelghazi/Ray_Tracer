@@ -2,6 +2,8 @@
 #include "ui/style.h"
 #include "scene/3d/model.h"
 #include "scene/3d/primitive.h"
+#include "scene/2d/image.h"
+#include "color/convolution.h"
 
 void InspectorPanel::setup()
 {
@@ -11,6 +13,8 @@ void InspectorPanel::setup()
   variant_name.setup(label("Variante"), "-");
   color_mode_name.setup(label("Mode de couleur"), "-");
   finish_name.setup(label("Finition"), label("Satiné"));
+  texture_filter_name.setup(label("Filtrage"), label("Bilinéaire"));
+  convolution_name.setup(label("Convolution"), label("Aucune"));
 
   attributes.add(
     position_x.set(label("Position X"), 0.0f, -ofGetScreenWidth(), ofGetScreenWidth()),
@@ -65,14 +69,18 @@ void InspectorPanel::rebuildPanel(TargetKind kind)
   panel.add(visible);
 
   // 2D : choix de la couche (devant ou derriere les elements 3D)
-  if (kind == TargetKind::Element2D)
+  if (kind == TargetKind::Element2D) {
     panel.add(behind_3d);
+    panel.add(&convolution_name);
+  }
 
   // modeles 3D : opacite, variante et mode de couleur (4.4)
   if (kind == TargetKind::Model3D || kind == TargetKind::Primitive3D) {
     panel.add(opacity);
     panel.add(&variant_name);
     panel.add(&color_mode_name);
+    panel.add(&texture_filter_name);
+    panel.add(&convolution_name);
   }
 
   // formes creees dans l'application (2.2) : finition mat / satine / brillant
@@ -133,9 +141,16 @@ void InspectorPanel::loadFromTarget()
 	  setText(variant_name, style::label(Model::getVariantName(model->variant)));
 	  setText(color_mode_name, style::label(Model::getColorModeName(model->color_mode)));
 	  setText(finish_name, style::label(Model::getFinishName(model->finish)));
+	  setText(texture_filter_name, style::label(Model::getTextureFilterName(model->texture_filter)));
+	  setText(convolution_name, style::label(getConvolutionName(model->convolution)));
   } else {
 	  setText(variant_name, "-");
 	  setText(color_mode_name, "-");
+	  Image * image = dynamic_cast<Image *>(target);
+	  if (image)
+		  setText(convolution_name, style::label(getConvolutionName(image->convolution)));
+	  else
+		  setText(convolution_name, "-");
   }
   loading_from_target = false;
 }

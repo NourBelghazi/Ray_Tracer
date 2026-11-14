@@ -2,6 +2,8 @@
 #include "app/history.h"
 #include "scene/3d/model.h"
 #include "scene/3d/primitive.h"
+#include "scene/2d/image.h"
+#include "color/convolution.h"
 #include "ofAppGLFWWindow.h"
 #include <GLFW/glfw3.h>
 
@@ -49,6 +51,8 @@ void Application::setup()
   gui.duplicate_button.addListener(this, &Application::onDuplicateClicked);
   gui.variant_button.addListener(this, &Application::onVariantClicked);
   gui.color_mode_button.addListener(this, &Application::onColorModeClicked);
+  gui.texture_filter_button.addListener(this, &Application::onTextureFilterClicked);
+  gui.convolution_button.addListener(this, &Application::onConvolutionClicked);
   gui.finish_button.addListener(this, &Application::onFinishClicked);
   gui.group_button.addListener(this, &Application::onGroupClicked);
   gui.ungroup_button.addListener(this, &Application::onUngroupClicked);
@@ -604,6 +608,14 @@ void Application::onFinishClicked() {
 	cycleFinish();
 }
 
+void Application::onTextureFilterClicked() {
+	cycleTextureFilter();
+}
+
+void Application::onConvolutionClicked() {
+	cycleConvolution();
+}
+
 void Application::groupSelection() {
 	const size_t count = scene.getSelection().size();
 	if (count < 2) {
@@ -901,6 +913,48 @@ void Application::cycleVariant() {
 		before.push_back(TransformAction::capture(*model));
 		model->variant = (model->variant + 1) % Model::variant_count;
 		after.push_back(TransformAction::capture(*model));
+	}
+
+	if (!changed.empty())
+		history.push(std::make_unique<TransformAction>(changed, before, after));
+}
+
+void Application::cycleTextureFilter() {
+	std::vector<SceneObject *> changed;
+	std::vector<TransformState> before;
+	std::vector<TransformState> after;
+
+	for (SceneObject * object : scene.getSelection()) {
+		Model * model = dynamic_cast<Model *>(object);
+		if (!model)
+			continue;
+		changed.push_back(model);
+		before.push_back(TransformAction::capture(*model));
+		model->texture_filter = (model->texture_filter + 1) % Model::texture_filter_count;
+		after.push_back(TransformAction::capture(*model));
+	}
+
+	if (!changed.empty())
+		history.push(std::make_unique<TransformAction>(changed, before, after));
+}
+
+void Application::cycleConvolution() {
+	std::vector<SceneObject *> changed;
+	std::vector<TransformState> before;
+	std::vector<TransformState> after;
+
+	for (SceneObject * object : scene.getSelection()) {
+		Model * model = dynamic_cast<Model *>(object);
+		Image * image = dynamic_cast<Image *>(object);
+		if (!model && !image)
+			continue;
+		changed.push_back(object);
+		before.push_back(TransformAction::capture(*object));
+		if (model)
+			model->convolution = (model->convolution + 1) % convolution_count;
+		else
+			image->setConvolution((image->convolution + 1) % convolution_count);
+		after.push_back(TransformAction::capture(*object));
 	}
 
 	if (!changed.empty())

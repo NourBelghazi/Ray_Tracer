@@ -24,7 +24,8 @@ void HelpPanel::setup()
     { "N", "Renommer (Entrée : valider, Échap : annuler)" },
     { "Haut / Bas", "Avancer / reculer un élément 2D" },
     { "G", "Grouper la sélection (éléments de même type)" },
-    { "U", "Dégrouper le groupe sélectionné" } });
+    { "U", "Dégrouper le groupe sélectionné" },
+    { "Convolution", "Images et textures capturées : flou, netteté, relief" } });
 
   add("Fichiers", {
     { "I", "Importer une image" },
@@ -48,6 +49,7 @@ void HelpPanel::setup()
     { "M", "Importer un modèle (posé sur le sol)" },
     { "V", "Variante : originale, or, cristal, voxel" },
     { "C", "Mode de couleur suivant" },
+    { "Filtrage", "Texture capturée : bilinéaire, trilinéaire, anisotrope" },
     { "L", "Boîte de délimitation (modèles et formes 3D)" },
     { "Inspecteur", "Position, rotation, échelle, opacité" } });
 

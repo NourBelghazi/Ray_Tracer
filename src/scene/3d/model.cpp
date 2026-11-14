@@ -1,4 +1,5 @@
 #include "scene/3d/model.h"
+#include "color/convolution.h"
 
 std::string Model::getTypeName() const {
 	return "Modèle 3D";
@@ -32,6 +33,14 @@ std::string Model::getFinishName(int finish) {
 	}
 }
 
+std::string Model::getTextureFilterName(int filter) {
+	if (filter == 1)
+		return "Trilinéaire";
+	if (filter == 2)
+		return "Anisotrope";
+	return "Bilinéaire";
+}
+
 void Model::applyFinish(ofMaterial & material, int finish) {
 	// reflet speculaire : mat = aucun, satine = faible et large, brillant = fort et serre
 	switch (finish) {
@@ -48,6 +57,14 @@ void Model::applyFinish(ofMaterial & material, int finish) {
 		material.setShininess(6);
 		break;
 	}
+}
+
+void Model::resetMaterial() const {
+	material.setDiffuseColor(ofFloatColor(0.8f, 0.8f, 0.8f, 1.0f));
+	material.setAmbientColor(ofFloatColor(0.2f, 0.2f, 0.2f, 1.0f));
+	material.setSpecularColor(ofFloatColor(0.0f, 0.0f, 0.0f, 1.0f));
+	material.setEmissiveColor(ofFloatColor(0.0f, 0.0f, 0.0f, 1.0f));
+	material.setShininess(0.2f);
 }
 
 void Model::drawOriginal() const {
@@ -166,7 +183,7 @@ void Model::drawVariant(bool picking) const {
 	model->disableTextures();
 	model->disableColors();
 
-	ofMaterial material;
+	resetMaterial();
 	if (!picking) {
 		switch (variant) {
 		case 2:
@@ -276,6 +293,17 @@ void Model::drawVariant(bool picking) const {
 		} else {
 			const ofFloatColor tint = (color_mode == 1) ? ofFloatColor(getFillColor()) : ofFloatColor(1, 1, 1, 1);
 			applyFabricTint(tint);
+			if (texture_filter == 0)
+				captured_texture.setTextureMinMagFilter(GL_LINEAR, GL_LINEAR);
+			else
+				captured_texture.setTextureMinMagFilter(GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR);
+			float anisotropy = 1.0f;
+			if (texture_filter == 2)
+				glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &anisotropy);
+			const GLenum target = captured_texture.getTextureData().textureTarget;
+			glBindTexture(target, captured_texture.getTextureData().textureID);
+			glTexParameterf(target, GL_TEXTURE_MAX_ANISOTROPY_EXT, anisotropy);
+			glBindTexture(target, 0);
 			captured_texture.bind();
 			fabric_mesh.draw();
 			captured_texture.unbind();
@@ -538,11 +566,13 @@ void Model::uploadCapturedTexture() {
 	const bool was_arb = ofGetUsingArbTex();
 	ofDisableArbTex();
 	captured_texture.allocate(captured_pixels);
+	captured_texture.enableMipmap();
 	captured_texture.loadData(captured_pixels);
 	captured_texture.setTextureWrap(GL_REPEAT, GL_REPEAT);
 	if (was_arb)
 		ofEnableArbTex();
 	fabric_tint = ofFloatColor(1, 1, 1, 1);
+	fabric_convolution = 0;
 }
 
 void Model::detachCaches() {
@@ -613,11 +643,12 @@ void Model::buildFabric() const {
 }
 
 void Model::applyFabricTint(const ofFloatColor & tint) const {
-	if (tint == fabric_tint || !captured_pixels.isAllocated())
+	if ((tint == fabric_tint && convolution == fabric_convolution) || !captured_pixels.isAllocated())
 		return;
 	fabric_tint = tint;
+	fabric_convolution = convolution;
 
-	ofPixels tinted = captured_pixels;
+	ofPixels tinted = applyConvolution(captured_pixels, convolution);
 	for (size_t y = 0; y < tinted.getHeight(); y++) {
 		for (size_t x = 0; x < tinted.getWidth(); x++) {
 			ofColor c = tinted.getColor(x, y);

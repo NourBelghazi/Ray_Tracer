@@ -29,6 +29,8 @@ struct TransformState
 	int color_mode = -1;
 	float opacity = 1.0f;
 	int finish = -1;
+	int texture_filter = -1;
+	int convolution = -1;
 	ofColor stroke_color;
 	float stroke_width = -1.0f;
 	glm::vec2 shape_size = glm::vec2(0.0f);

@@ -1,6 +1,7 @@
 #include "app/undoredoactions.h"
 #include "scene/3d/model.h"
 #include "scene/2d/vectorshape.h"
+#include "scene/2d/image.h"
 
 
 TransformAction::TransformAction(std::vector<SceneObject *> elements,
@@ -29,7 +30,11 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			state.color_mode = model->color_mode;
 			state.opacity = model->opacity;
 			state.finish = model->finish;
+			state.texture_filter = model->texture_filter;
+			state.convolution = model->convolution;
 		}
+		if (const Image * image = dynamic_cast<const Image *>(&element))
+			state.convolution = image->convolution;
 		if (const VectorShape * shape = dynamic_cast<const VectorShape *>(&element)) {
 			state.stroke_color = shape->stroke_color;
 			state.stroke_width = shape->stroke_width;
@@ -52,6 +57,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
             a.color_mode == b.color_mode &&
             a.opacity == b.opacity &&
             a.finish == b.finish &&
+            a.texture_filter == b.texture_filter &&
+            a.convolution == b.convolution &&
             a.stroke_color == b.stroke_color &&
             a.stroke_width == b.stroke_width &&
             a.shape_size == b.shape_size &&
@@ -79,7 +86,11 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			  model->color_mode = state.color_mode;
 			  model->opacity = state.opacity;
 			  model->finish = state.finish;
+			  model->texture_filter = state.texture_filter;
+			  model->convolution = state.convolution;
 		  }
+		  if (Image * image = dynamic_cast<Image *>(element))
+			  image->setConvolution(state.convolution);
 		  if (VectorShape * shape = dynamic_cast<VectorShape *>(element)) {
 			  shape->stroke_color = state.stroke_color;
 			  shape->stroke_width = state.stroke_width;

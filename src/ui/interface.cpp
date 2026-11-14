@@ -49,6 +49,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
   // ---- Modèles 3D (4.4)
   variant_button.setup(label("Variante suivante (V)"));
   color_mode_button.setup(label("Mode de couleur suivant (C)"));
+  texture_filter_button.setup(label("Filtrage de texture suivant"));
+  convolution_button.setup(label("Convolution suivante"));
   // ---- Boîte de délimitation (4.1)
   show_bounding_box.setup(label("Boîte de délimitation (L)"), false);
 
@@ -94,10 +96,10 @@ void Interface::setup(const std::vector<Tool*>& tools)
     label("Modèles 3D"), label("Formes 3D"), label("Caméra"), label("Rendu") };
   section_controls.assign(SectionCount, {});
   section_controls[Edit] = { &undo_button, &redo_button, &delete_button, &duplicate_button,
-    &rename_button, &move_up_button, &move_down_button, &group_button, &ungroup_button };
+    &rename_button, &move_up_button, &move_down_button, &group_button, &ungroup_button, &convolution_button };
   section_controls[Files] = { &import_image_button, &import_model_button, &capture_button,
     &record_button, &record_duration, &record_frame_rate };
-  section_controls[Models] = { &variant_button, &color_mode_button, &show_bounding_box };
+  section_controls[Models] = { &variant_button, &color_mode_button, &texture_filter_button, &show_bounding_box };
   section_controls[Shapes] = { &next_shape_button, &finish_button };
   section_controls[Camera] = { &camera_active_name, &camera_next_button, &camera_add_button,
     &camera_show_others, &view_front_button, &view_side_button, &view_top_button,

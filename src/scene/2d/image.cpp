@@ -1,4 +1,5 @@
 #include "scene/2d/image.h"
+#include "color/convolution.h"
 
 bool Image::load(const std::string& path)
 {
@@ -36,6 +37,15 @@ void Image::setSaturation(float value)
   applySaturation();
 }
 
+void Image::setConvolution(int value)
+{
+  if (value == convolution)
+    return;
+
+  convolution = value;
+  refresh();
+}
+
 std::string Image::getTypeName() const
 {
   return "Image";
@@ -67,7 +77,7 @@ bool Image::isAllocated() const
 void Image::refresh()
 {
   image = original;
-  if (saturation != 1.0f)
+  if (saturation != 1.0f || convolution != 0)
     applySaturation();
 }
 
@@ -76,15 +86,16 @@ void Image::applySaturation()
   if (!original.isAllocated())
     return;
 
-  const ofPixels& original_pixels = original.getPixels();
+  const ofPixels source = applyConvolution(original.getPixels(), convolution);
   ofPixels& pixels = image.getPixels();
   int width = original.getWidth();
   int height = original.getHeight();
 
   for (int y = 0; y < height; y++) {
     for (int x = 0; x < width; x++) {
-      ofColor c = original_pixels.getColor(x, y);
-      c.setSaturation(c.getSaturation() * saturation);
+      ofColor c = source.getColor(x, y);
+      if (saturation != 1.0f)
+        c.setSaturation(c.getSaturation() * saturation);
       pixels.setColor(x, y, c);
     }
   }

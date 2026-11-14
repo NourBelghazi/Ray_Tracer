@@ -22,6 +22,10 @@ public:
 	static const int finish_count = 3;
 	static std::string getFinishName(int finish);
 	static void applyFinish(ofMaterial & material, int finish);
+	int texture_filter = 0;
+	static const int texture_filter_count = 3;
+	static std::string getTextureFilterName(int filter);
+	int convolution = 0;
 	static const int color_mode_count = 3;
 	static std::string getColorModeName(int mode);
 	void setCapturedImage(const ofPixels & pixels);
@@ -44,6 +48,8 @@ protected:
 	virtual glm::mat4 getLocalMatrix() const;
 	virtual void getLocalBounds(glm::vec3 & min, glm::vec3 & max) const;
 	virtual std::vector<glm::vec3> collectTriangles(std::vector<ofFloatColor> * colors = nullptr) const;
+	mutable ofMaterial material;
+	void resetMaterial() const;
 
 private:
 	ofPixels captured_pixels;
@@ -64,6 +70,7 @@ private:
 	mutable bool fabric_built = false;
 	void buildFabric() const;
 	mutable ofFloatColor fabric_tint = ofFloatColor(1, 1, 1, 1);
+	mutable int fabric_convolution = 0;
 	void applyFabricTint(const ofFloatColor & tint) const;
 	void uploadCapturedTexture();
 	mutable ofVboMesh rim_mesh;

@@ -56,6 +56,8 @@ public:
   ofxButton duplicate_button;
   ofxButton variant_button;
   ofxButton color_mode_button;
+  ofxButton texture_filter_button;
+  ofxButton convolution_button;
   ofxButton finish_button;
   ofxButton group_button;
   ofxButton ungroup_button;

@@ -30,6 +30,8 @@ private:
   ofxLabel finish_name;
   ofxLabel variant_name;
   ofxLabel color_mode_name;
+  ofxLabel texture_filter_name;
+  ofxLabel convolution_name;
   ofEventListener attributes_listener;
 
   SceneObject* target = nullptr;
