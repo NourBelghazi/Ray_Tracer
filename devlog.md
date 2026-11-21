@@ -102,25 +102,16 @@ orthogonale, avec une transition fluide ; vidéo de démonstration du TP1
 
 ## Semaine du 9 novembre 2026
 
-* Colombe : critère 6.1 (coordonnées de texture) : nouvel objet Plan texturé
-
-(Formes 3D, bouton Plan texturé, annulable), avec un mapping modifiable en
-
-direct dans l'inspecteur : tuilage (proportion), défilement X/Y et rotation
-
-des coordonnées (animation), enveloppement (répétition, clamp, miroir) et
-
-filtrage (nearest / linéaire) ; choix de la texture appliquée (brique, damier,
-
-spirale). Critère 6.4 (texture procédurale) : deux textures générées par
-
-algorithme dans l'application, et non chargées d'un fichier : bruit de Perlin
-
-(effet nuages, détail et couleur réglables) et briques procédurales (taille et
-
-couleur réglables) ; le type de chaque texture (chargée ou procédurale) est
-
-indiqué dans l'inspecteur.
+* Colombe : critère 6.1 (coordonnées de texture) : nouvel objet Plan
+texturé (Formes 3D, bouton Plan texturé, annulable), avec un mapping
+modifiable en direct dans l'inspecteur : tuilage (proportion), défilement
+X/Y et rotation des coordonnées (animation), enveloppement (répétition,
+clamp, miroir) et filtrage (nearest / linéaire) ; choix de la texture
+appliquée (brique, damier, spirale). Critère 6.4 (texture procédurale) :
+deux textures générées par algorithme dans l'application, et non chargées
+d'un fichier : bruit de Perlin (effet nuages, détail et couleur réglables)
+et briques procédurales (taille et couleur réglables) ; le type de chaque
+texture (chargée ou procédurale) est indiqué dans l'inspecteur.
 
 * Sasha : critère 6.2 (filtrage) : 3 algorithmes de filtrage appliqués à
 la texture capturée des modèles et des formes 3D : bilinéaire,
