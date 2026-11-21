@@ -57,6 +57,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   // ---- Formes 3D (4.2) : la finition ne concerne que les formes creees
   next_shape_button.setup(label("Forme suivante (clic)"));
   finish_button.setup(label("Finition suivante (F)"));
+  add_textured_plane_button.setup(label("Plan texturé"));
 
   // ---- Caméra (5.1, 5.2)
   camera_active_name.setup(label("Caméra active"), label("Caméra 1"));
@@ -100,7 +101,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   section_controls[Files] = { &import_image_button, &import_model_button, &capture_button,
     &record_button, &record_duration, &record_frame_rate };
   section_controls[Models] = { &variant_button, &color_mode_button, &texture_filter_button, &show_bounding_box };
-  section_controls[Shapes] = { &next_shape_button, &finish_button };
+  section_controls[Shapes] = { &next_shape_button, &finish_button, &add_textured_plane_button };
   section_controls[Camera] = { &camera_active_name, &camera_next_button, &camera_add_button,
     &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
     &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,

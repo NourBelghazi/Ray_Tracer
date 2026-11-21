@@ -104,6 +104,7 @@ private:
   void onFocusCameraClicked();
   void focusSelection();
   void onNextShapeClicked();
+  void onAddTexturedPlaneClicked();
   void onHistogramClicked();
   void changeSettings(const std::function<void()> & change);
   void onSkyPresetClicked();

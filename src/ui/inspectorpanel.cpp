@@ -2,6 +2,7 @@
 #include "ui/style.h"
 #include "scene/3d/model.h"
 #include "scene/3d/primitive.h"
+#include "scene/3d/texturedplane.h"
 #include "scene/2d/image.h"
 #include "color/convolution.h"
 
@@ -15,6 +16,7 @@ void InspectorPanel::setup()
   finish_name.setup(label("Finition"), label("Satiné"));
   texture_filter_name.setup(label("Filtrage"), label("Bilinéaire"));
   convolution_name.setup(label("Convolution"), label("Aucune"));
+  texture_name.setup(label("Type"), label("Brique"));
 
   attributes.add(
     position_x.set(label("Position X"), 0.0f, -ofGetScreenWidth(), ofGetScreenWidth()),
@@ -23,7 +25,18 @@ void InspectorPanel::setup()
     scale.set(label("Échelle"), 1.0f, 0.05f, 5.0f),
     visible.set(label("Visible"), true),
     opacity.set(label("Opacité"), 0.55f, 0.05f, 1.0f),
-    behind_3d.set(label("Derrière la 3D"), false));
+    behind_3d.set(label("Derrière la 3D"), false),
+    tile.set(label("Tuilage"), 3.0f, 0.1f, 8.0f),
+    scroll_x.set(label("Défilement X"), 0.04f, -0.5f, 0.5f),
+    scroll_y.set(label("Défilement Y"), 0.0f, -0.5f, 0.5f),
+    wrap.set(label("Enveloppement"), 0, 0, 2),
+    filter.set(label("Lissage"), true),
+    texture_index.set(label("Texture"), 0, 0, 4),
+    spin.set(label("Rotation texture"), 0.0f, -2.0f, 2.0f),
+    noise_detail.set(label("Détail"), 0.6f, 0.0f, 1.0f),
+    noise_color.set(label("Couleur nuage"), ofColor(120, 170, 235)),
+    brick_scale.set(label("Taille briques"), 0.5f, 0.0f, 1.0f),
+    brick_color.set(label("Couleur briques"), ofColor(170, 85, 60)));
 
   rebuildPanel(TargetKind::Other);
 
@@ -39,7 +52,13 @@ void InspectorPanel::inspect(SceneObject* target)
 
   // le panneau change de contenu seulement quand le type d'objet change
   const TargetKind kind = kindOf(target);
-  if (kind != shown_kind)
+  bool rebuild = (kind != shown_kind);
+  if (kind == TargetKind::TexturedPlane) {
+    const TexturedPlane * textured = dynamic_cast<const TexturedPlane *>(target);
+    if (textured && textured->texture_index != shown_texture_index)
+      rebuild = true;
+  }
+  if (rebuild)
     rebuildPanel(kind);
 
   loadFromTarget();
@@ -49,6 +68,8 @@ InspectorPanel::TargetKind InspectorPanel::kindOf(const SceneObject* target)
 {
   if (!target)
     return TargetKind::None;
+  if (dynamic_cast<const TexturedPlane*>(target))
+    return TargetKind::TexturedPlane;
   if (dynamic_cast<const Primitive*>(target))
     return TargetKind::Primitive3D;
   if (dynamic_cast<const Model*>(target))
@@ -87,6 +108,28 @@ void InspectorPanel::rebuildPanel(TargetKind kind)
   // (les modeles importes gardent les reglages de leur fichier)
   if (kind == TargetKind::Primitive3D)
     panel.add(&finish_name);
+
+  // plan texture (6.1) : reglage interactif des coordonnees de texture
+  if (kind == TargetKind::TexturedPlane) {
+    panel.add(texture_index);
+    panel.add(&texture_name);
+    panel.add(tile);
+    panel.add(scroll_x);
+    panel.add(scroll_y);
+    panel.add(spin);
+    panel.add(wrap);
+    panel.add(filter);
+    const TexturedPlane * textured = dynamic_cast<const TexturedPlane *>(target);
+    const int ti = textured ? textured->texture_index : 0;
+    if (ti == 3) {
+      panel.add(noise_detail);
+      panel.add(noise_color);
+    } else if (ti == 4) {
+      panel.add(brick_scale);
+      panel.add(brick_color);
+    }
+    shown_texture_index = ti;
+  }
 
   shown_kind = kind;
 }
@@ -152,6 +195,24 @@ void InspectorPanel::loadFromTarget()
 	  else
 		  setText(convolution_name, "-");
   }
+  TexturedPlane * textured = dynamic_cast<TexturedPlane *>(target);
+  if (textured) {
+	  tile = textured->tile;
+	  scroll_x = textured->scroll.x;
+	  scroll_y = textured->scroll.y;
+	  wrap = textured->wrap;
+	  filter = (textured->filter == 1);
+	  texture_index = textured->texture_index;
+	  spin = textured->spin;
+	  noise_detail = textured->noise_detail;
+	  noise_color = textured->noise_color;
+	  brick_scale = textured->brick_scale;
+	  brick_color = textured->brick_color;
+	  const char * texture_names[5] = { "Brique", "Damier", "Spirale",
+		  "Nuages (procédurale)", "Briques (procédurale)" };
+	  const int ti = ofClamp(textured->texture_index, 0, 4);
+	  setText(texture_name, style::label(texture_names[ti]));
+  }
   loading_from_target = false;
 }
 
@@ -185,5 +246,26 @@ void InspectorPanel::applyToTarget(const ofAbstractParameter& changed)
 	  Model * model = dynamic_cast<Model *>(target);
 	  if (model)
 		  model->opacity = opacity;
+  } else if (name == tile.getName() || name == scroll_x.getName() || name == scroll_y.getName()
+	  || name == wrap.getName() || name == filter.getName() || name == texture_index.getName()
+	  || name == spin.getName() || name == noise_detail.getName() || name == noise_color.getName()
+	  || name == brick_scale.getName() || name == brick_color.getName()) {
+	  TexturedPlane * textured = dynamic_cast<TexturedPlane *>(target);
+	  if (textured) {
+		  textured->tile = tile;
+		  textured->scroll = glm::vec2(scroll_x, scroll_y);
+		  textured->wrap = wrap;
+		  textured->filter = filter ? 1 : 0;
+		  textured->texture_index = texture_index;
+		  textured->spin = spin;
+		  textured->noise_detail = noise_detail;
+		  textured->noise_color = noise_color;
+		  textured->brick_scale = brick_scale;
+		  textured->brick_color = brick_color;
+		  const bool procedural = (name == noise_detail.getName() || name == noise_color.getName()
+			  || name == brick_scale.getName() || name == brick_color.getName());
+		  if (procedural)
+			  textured->rebuildProcedural();
+	  }
   }
 }

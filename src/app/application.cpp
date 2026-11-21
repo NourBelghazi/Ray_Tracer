@@ -2,6 +2,7 @@
 #include "app/history.h"
 #include "scene/3d/model.h"
 #include "scene/3d/primitive.h"
+#include "scene/3d/texturedplane.h"
 #include "scene/2d/image.h"
 #include "color/convolution.h"
 #include "ofAppGLFWWindow.h"
@@ -62,6 +63,7 @@ void Application::setup()
   gui.view_top_button.addListener(this, &Application::onViewTopClicked);
   gui.camera_focus_button.addListener(this, &Application::onFocusCameraClicked);
   gui.next_shape_button.addListener(this, &Application::onNextShapeClicked);
+  gui.add_textured_plane_button.addListener(this, &Application::onAddTexturedPlaneClicked);
   gui.histogram_button.addListener(this, &Application::onHistogramClicked);
   gui.vector_next_button.addListener(this, &Application::onVectorNextClicked);
   gui.sky_preset_button.addListener(this, &Application::onSkyPresetClicked);
@@ -721,6 +723,15 @@ void Application::focusSelection()
 
 void Application::onNextShapeClicked() {
 	primitive_tool.nextShape();
+}
+
+void Application::onAddTexturedPlaneClicked() {
+	auto surface = std::make_unique<TexturedPlane>();
+	surface->camera = &scene.camera;
+	surface->setup("Texturelabs_Brick_159S.jpg");
+	surface->setPosition(0, 40, 0);
+	SceneObject * added = scene.add(std::move(surface));
+	history.push(std::make_unique<AddAction>(added));
 }
 
 void Application::syncModifierKeys() {

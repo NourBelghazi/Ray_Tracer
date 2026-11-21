@@ -1,5 +1,6 @@
 #include "app/undoredoactions.h"
 #include "scene/3d/model.h"
+#include "scene/3d/texturedplane.h"
 #include "scene/2d/vectorshape.h"
 #include "scene/2d/image.h"
 
@@ -40,6 +41,18 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			state.stroke_width = shape->stroke_width;
 			state.shape_size = shape->size;
 		}
+		if (const TexturedPlane * plane = dynamic_cast<const TexturedPlane *>(&element)) {
+			state.plane_texture = plane->texture_index;
+			state.plane_tile = plane->tile;
+			state.plane_scroll = plane->scroll;
+			state.plane_spin = plane->spin;
+			state.plane_wrap = plane->wrap;
+			state.plane_filter = plane->filter;
+			state.plane_noise_detail = plane->noise_detail;
+			state.plane_noise_color = plane->noise_color;
+			state.plane_brick_scale = plane->brick_scale;
+			state.plane_brick_color = plane->brick_color;
+		}
 		state.name = element.name;
 		return state;
 	}
@@ -62,6 +75,16 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
             a.stroke_color == b.stroke_color &&
             a.stroke_width == b.stroke_width &&
             a.shape_size == b.shape_size &&
+            a.plane_texture == b.plane_texture &&
+            a.plane_tile == b.plane_tile &&
+            a.plane_scroll == b.plane_scroll &&
+            a.plane_spin == b.plane_spin &&
+            a.plane_wrap == b.plane_wrap &&
+            a.plane_filter == b.plane_filter &&
+            a.plane_noise_detail == b.plane_noise_detail &&
+            a.plane_noise_color == b.plane_noise_color &&
+            a.plane_brick_scale == b.plane_brick_scale &&
+            a.plane_brick_color == b.plane_brick_color &&
             a.name == b.name;
   }
 
@@ -95,6 +118,19 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			  shape->stroke_color = state.stroke_color;
 			  shape->stroke_width = state.stroke_width;
 			  shape->size = state.shape_size;
+		  }
+		  if (TexturedPlane * plane = dynamic_cast<TexturedPlane *>(element)) {
+			  plane->texture_index = state.plane_texture;
+			  plane->tile = state.plane_tile;
+			  plane->scroll = state.plane_scroll;
+			  plane->spin = state.plane_spin;
+			  plane->wrap = state.plane_wrap;
+			  plane->filter = state.plane_filter;
+			  plane->noise_detail = state.plane_noise_detail;
+			  plane->noise_color = state.plane_noise_color;
+			  plane->brick_scale = state.plane_brick_scale;
+			  plane->brick_color = state.plane_brick_color;
+			  plane->rebuildProcedural();
 		  }
 		  element->name = state.name;
 	  }

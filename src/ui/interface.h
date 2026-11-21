@@ -66,6 +66,7 @@ public:
   ofxButton view_side_button;
   ofxButton view_top_button;
   ofxButton next_shape_button;
+  ofxButton add_textured_plane_button;
   ofxButton histogram_button;
   ofxLabel filter_name;
 

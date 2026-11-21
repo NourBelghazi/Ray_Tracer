@@ -34,6 +34,16 @@ struct TransformState
 	ofColor stroke_color;
 	float stroke_width = -1.0f;
 	glm::vec2 shape_size = glm::vec2(0.0f);
+	int plane_texture = -1;
+	float plane_tile = 0.0f;
+	glm::vec2 plane_scroll = glm::vec2(0.0f);
+	float plane_spin = 0.0f;
+	int plane_wrap = -1;
+	int plane_filter = -1;
+	float plane_noise_detail = -1.0f;
+	ofColor plane_noise_color;
+	float plane_brick_scale = -1.0f;
+	ofColor plane_brick_color;
 	std::string name;
 };
 

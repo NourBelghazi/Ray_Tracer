@@ -27,6 +27,18 @@ private:
   ofParameter<bool> visible;
   ofParameter<float> opacity;
   ofParameter<bool> behind_3d;
+  ofParameter<float> tile;
+  ofParameter<float> scroll_x;
+  ofParameter<float> scroll_y;
+  ofParameter<int> wrap;
+  ofParameter<bool> filter;
+  ofParameter<int> texture_index;
+  ofParameter<float> spin;
+  ofParameter<float> noise_detail;
+  ofParameter<ofColor> noise_color;
+  ofParameter<float> brick_scale;
+  ofParameter<ofColor> brick_color;
+  ofxLabel texture_name;
   ofxLabel finish_name;
   ofxLabel variant_name;
   ofxLabel color_mode_name;
@@ -44,9 +56,11 @@ private:
     Element2D,
     Model3D,
     Primitive3D,
+    TexturedPlane,
     Other
   };
   TargetKind shown_kind = TargetKind::None;
+  int shown_texture_index = -1;
 
   static TargetKind kindOf(const SceneObject* target);
   void rebuildPanel(TargetKind kind);
