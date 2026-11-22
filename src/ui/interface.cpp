@@ -91,6 +91,10 @@ void Interface::setup(const std::vector<Tool*>& tools)
   scene_filter.setup(label("Filtre"), 0, 0, 3);
   filter_name.setup(label("Filtre actif"), label("Aucun"));
   histogram_button.setup(label("Histogramme (H)"));
+  light_ambient.setup(label("Lumière ambiante"), true);
+  light_directional.setup(label("Lumière directionnelle"), true);
+  light_point.setup(label("Lumière ponctuelle"), true);
+  light_spot.setup(label("Projecteur"), true);
 
   // ---- contenu de chaque section (Outils et Dessin sont construits dans rebuildFlyout)
   section_names = { label("Outils"), label("Édition"), label("Fichiers"), label("Dessin"),
@@ -106,7 +110,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
     &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
     &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
     &camera_fly, &camera_touchpad, &camera_grid, &camera_floor, &floor_color, &camera_gizmo };
-  section_controls[Render] = { &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
+  section_controls[Render] = { &light_ambient, &light_directional, &light_point, &light_spot,
+    &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
     &dof_blur, &dof_show_focus, &dof_focus_selection, &scene_filter, &filter_name, &histogram_button };
 
   rail.setup(section_names, label("Aide"));

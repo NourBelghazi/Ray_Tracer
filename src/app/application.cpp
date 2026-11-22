@@ -84,6 +84,10 @@ void Application::setup()
   announceToggle(gui.background_gradient, "Fond en dégradé : ciel en haut, couleur de fond à l'horizon", "Fond uni");
   announceToggle(gui.camera_floor, "Sol affiché (J), couleur et transparence dans Caméra", "Sol masqué (J)");
   announceToggle(gui.show_bounding_box, "Boîtes de délimitation affichées (L)", "Boîtes de délimitation masquées (L)");
+  announceToggle(gui.light_ambient, "Lumière ambiante allumée", "Lumière ambiante éteinte");
+  announceToggle(gui.light_directional, "Lumière directionnelle allumée", "Lumière directionnelle éteinte");
+  announceToggle(gui.light_point, "Lumière ponctuelle allumée", "Lumière ponctuelle éteinte");
+  announceToggle(gui.light_spot, "Projecteur allumé", "Projecteur éteint");
 
   palette.replaceWith(generateHarmony(ofColor(230, 90, 60), Harmony::Analogous));
   palette_panel.setup(palette, gui.fill_color.getParameter());
@@ -120,6 +124,10 @@ void Application::update()
   renderer.background_gradient = gui.background_gradient;
   renderer.sky_color = gui.sky_color.get();
   renderer.floor_color = gui.floor_color;
+  renderer.light_ambient_on = gui.light_ambient;
+  renderer.light_directional_on = gui.light_directional;
+  renderer.light_point_on = gui.light_point;
+  renderer.light_spot_on = gui.light_spot;
   transform_tool.update();
 
   inspector_panel.inspect(scene.getSingleSelection());

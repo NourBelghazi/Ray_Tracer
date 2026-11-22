@@ -169,6 +169,10 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  settings.dof_blur = gui.dof_blur;
 	  settings.dof_show_focus = gui.dof_show_focus;
 	  settings.scene_filter = gui.scene_filter;
+	  settings.light_ambient = gui.light_ambient;
+	  settings.light_directional = gui.light_directional;
+	  settings.light_point = gui.light_point;
+	  settings.light_spot = gui.light_spot;
 	  return settings;
   }
 
@@ -192,7 +196,11 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 		  && a.dof_range == b.dof_range
 		  && a.dof_blur == b.dof_blur
 		  && a.dof_show_focus == b.dof_show_focus
-		  && a.scene_filter == b.scene_filter;
+		  && a.scene_filter == b.scene_filter
+		  && a.light_ambient == b.light_ambient
+		  && a.light_directional == b.light_directional
+		  && a.light_point == b.light_point
+		  && a.light_spot == b.light_spot;
   }
 
   void SettingsAction::apply(const SceneSettings & settings) {
@@ -217,6 +225,10 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  gui->dof_blur = settings.dof_blur;
 	  gui->dof_show_focus = settings.dof_show_focus;
 	  gui->scene_filter = settings.scene_filter;
+	  gui->light_ambient = settings.light_ambient;
+	  gui->light_directional = settings.light_directional;
+	  gui->light_point = settings.light_point;
+	  gui->light_spot = settings.light_spot;
   }
 
   

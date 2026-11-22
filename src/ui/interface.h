@@ -68,6 +68,10 @@ public:
   ofxButton next_shape_button;
   ofxButton add_textured_plane_button;
   ofxButton histogram_button;
+  ofxToggle light_ambient;
+  ofxToggle light_directional;
+  ofxToggle light_point;
+  ofxToggle light_spot;
   ofxLabel filter_name;
 
   ofxToggle show_bounding_box;

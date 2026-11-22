@@ -93,6 +93,10 @@ struct SceneSettings {
 	float dof_blur = 8.0f;
 	bool dof_show_focus = false;
 	int scene_filter = 0;
+	bool light_ambient = true;
+	bool light_directional = true;
+	bool light_point = true;
+	bool light_spot = true;
 };
 
 class SettingsAction : public Action {

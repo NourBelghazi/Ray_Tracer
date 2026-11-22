@@ -27,12 +27,30 @@ void Renderer::setup()
   // lumiere ponctuelle pour la 3D : en haut, a droite, devant la scene
   light.setup();
   light.setPointLight();
-  light.setDiffuseColor(ofColor(255));
-  light.setSpecularColor(ofColor(255));
+  light.setDiffuseColor(ofColor(190));
+  light.setSpecularColor(ofColor(200));
   light.setPosition(150, 200, 250);
 
-  // lumiere ambiante faible : les faces a l'ombre restent visibles
-  ofSetGlobalAmbientColor(ofColor(70));
+  ambient_light.setup();
+  ambient_light.setPointLight();
+  ambient_light.setAmbientColor(ofColor(60));
+  ambient_light.setDiffuseColor(ofColor(0));
+  ambient_light.setSpecularColor(ofColor(0));
+
+  directional_light.setup();
+  directional_light.setDirectional();
+  directional_light.setDiffuseColor(ofColor(255, 160, 80));
+  directional_light.setSpecularColor(ofColor(140, 100, 60));
+  directional_light.setOrientation(glm::vec3(-50.0f, 35.0f, 0.0f));
+
+  spot_light.setup();
+  spot_light.setSpotlight(12.0f, 4.0f);
+  spot_light.setDiffuseColor(ofColor(130, 180, 255));
+  spot_light.setSpecularColor(ofColor(150, 190, 255));
+  spot_light.setPosition(0, 160, 40);
+  spot_light.lookAt(glm::vec3(0, 0, 0));
+
+  ofSetGlobalAmbientColor(ofColor(15));
 }
 
 void Renderer::draw(Scene& scene)
@@ -178,9 +196,19 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 		+ camera.getSideDir() * 100.0f + camera.getUpDir() * 100.0f);
 
 	ofEnableLighting();
-	light.enable();
+	if (light_ambient_on)
+		ambient_light.enable();
+	if (light_directional_on)
+		directional_light.enable();
+	if (light_point_on)
+		light.enable();
+	if (light_spot_on)
+		spot_light.enable();
 	drawElements(scene, false, filter);
+	ambient_light.disable();
+	directional_light.disable();
 	light.disable();
+	spot_light.disable();
 	ofDisableLighting();
 
 	if (!filter && with_selections)

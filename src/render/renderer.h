@@ -56,6 +56,10 @@ public:
   static constexpr int grid_half_count = 40;   // lignes de chaque cote du centre
   ofColor floor_color = ofColor(70, 74, 86, 120);
   PostSettings post;
+  bool light_ambient_on = true;
+  bool light_directional_on = true;
+  bool light_point_on = true;
+  bool light_spot_on = true;
 
   void setup();
   void draw(Scene& scene);
@@ -71,6 +75,9 @@ private:
 
   ofNode locator;
 	ofLight light;
+  ofLight ambient_light;
+  ofLight directional_light;
+  ofLight spot_light;
 
   ofFbo scene_fbo;
   ofShader effects_shader;
