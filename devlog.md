@@ -112,6 +112,7 @@ deux textures générées par algorithme dans l'application, et non chargées
 d'un fichier : bruit de Perlin (effet nuages, détail et couleur réglables)
 et briques procédurales (taille et couleur réglables) ; le type de chaque
 texture (chargée ou procédurale) est indiqué dans l'inspecteur.
+
 * Sasha : critère 6.2 (filtrage) : 3 algorithmes de filtrage appliqués à
 la texture capturée des modèles et des formes 3D : bilinéaire,
 trilinéaire (mipmaps générés à chaque mise à jour de la texture) et
@@ -124,19 +125,18 @@ suivante (Édition), inspecteur, annulation. Correction de performance :
 la scène tombait à environ 19 images par seconde dès qu'une forme 3D était
 ajoutée, car le matériau recréé à chaque image forçait la recompilation
 de ses shaders ; le matériau est maintenant conservé par objet.
+
 * Nour :
 
 ## Semaine du 16 novembre 2026
 
 * Colombe : Critère 7.3 (types de lumière) : quatre lumières de types différents dans
-
 la scène, une ambiante, une directionnelle (teinte orangée), une ponctuelle
-
 et un projecteur (cône bleuté dirigé vers l'origine) ; chacune s'active ou
-
 se désactive dans le menu Rendu, de façon annulable (Ctrl+Z).
 
-* Sasha : 
+* Sasha :
+  
 * Nour :
 
 
