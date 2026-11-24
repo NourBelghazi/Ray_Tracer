@@ -58,6 +58,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   next_shape_button.setup(label("Forme suivante (clic)"));
   finish_button.setup(label("Finition suivante (F)"));
   add_textured_plane_button.setup(label("Plan texturé"));
+  add_curve_button.setup(label("Courbe par défaut"));
 
   // ---- Caméra (5.1, 5.2)
   camera_active_name.setup(label("Caméra active"), label("Caméra 1"));
@@ -248,6 +249,7 @@ void Interface::rebuildFlyout()
   if (open_item == Tools) {
     // outils, puis les options de l'outil actif juste en dessous
     toolbar.addTogglesTo(flyout);
+    flyout.add(&add_curve_button);
     if (show_saturation)
       flyout.add(&saturation);
     if (show_transform) {

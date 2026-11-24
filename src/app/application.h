@@ -18,6 +18,7 @@
 #include "tools/croptool.h"
 #include "tools/transformtool.h"
 #include "tools/primitivetool.h"
+#include "tools/curvetool.h"
 #include "tools/vectortool.h"
 #include "tools/cameracontroller.h"
 #include "app/history.h"
@@ -46,6 +47,7 @@ public:
   CropTool crop_tool;
   TransformTool transform_tool;
   PrimitiveTool primitive_tool;
+  CurveTool curve_tool;
   VectorTool vector_tool;
   CameraController camera_controller;
   Tool* active_tool = nullptr;
@@ -105,6 +107,7 @@ private:
   void focusSelection();
   void onNextShapeClicked();
   void onAddTexturedPlaneClicked();
+  void onAddCurveClicked();
   void onHistogramClicked();
   void changeSettings(const std::function<void()> & change);
   void onSkyPresetClicked();

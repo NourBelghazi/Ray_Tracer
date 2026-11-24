@@ -14,7 +14,12 @@ void HelpPanel::setup()
     { "X / Y / Z", "Rotation autour de cet axe (puis glisser) ; S + glisser : échelle" },
     { "B", "Formes 3D : glisser sur le sol pour dessiner" },
     { "2", "Formes 2D : glisser pour dessiner" },
-    { "Échap", "Revenir à la sélection" } });
+    { "4", "Dessiner une courbe : clic pour poser un point" },
+    { "Entrée", "Terminer la courbe (au moins 5 points)" },
+    { "Retour arrière", "Retirer le dernier point de la courbe" },
+    { "Courbe par défaut", "Ajouter une courbe de 6 points" },
+    { "Inspecteur", "Courbe : type, épaisseur, couleur, points" },
+    { "Échap", "Revenir à la sélection (annule la courbe en cours)" } });
 
   add("Édition", {
     { "Ctrl+Z", "Annuler" },

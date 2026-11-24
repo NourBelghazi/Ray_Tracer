@@ -3,6 +3,7 @@
 #include "scene/3d/model.h"
 #include "scene/3d/primitive.h"
 #include "scene/3d/texturedplane.h"
+#include "scene/3d/parametriccurve.h"
 #include "scene/2d/image.h"
 #include "color/convolution.h"
 
@@ -17,6 +18,11 @@ void InspectorPanel::setup()
   texture_filter_name.setup(label("Filtrage"), label("Bilinéaire"));
   convolution_name.setup(label("Convolution"), label("Aucune"));
   texture_name.setup(label("Type"), label("Brique"));
+  curve_name.setup(label("Courbe"), label("Bézier"));
+  new_points_button.setup(label("Points au hasard"));
+  new_points_button.addListener(this, &InspectorPanel::onNewPointsClicked);
+  change_curve_button.setup(label("Changer de courbe"));
+  change_curve_button.addListener(this, &InspectorPanel::onChangeCurveClicked);
 
   attributes.add(
     position_x.set(label("Position X"), 0.0f, -ofGetScreenWidth(), ofGetScreenWidth()),
@@ -36,7 +42,11 @@ void InspectorPanel::setup()
     noise_detail.set(label("Détail"), 0.6f, 0.0f, 1.0f),
     noise_color.set(label("Couleur nuage"), ofColor(120, 170, 235)),
     brick_scale.set(label("Taille briques"), 0.5f, 0.0f, 1.0f),
-    brick_color.set(label("Couleur briques"), ofColor(170, 85, 60)));
+    brick_color.set(label("Couleur briques"), ofColor(170, 85, 60)),
+    curve_resolution.set(label("Résolution"), 60, 4, 120),
+    curve_color.set(label("Couleur courbe"), ofColor(255, 190, 60)),
+    curve_thickness.set(label("Épaisseur"), 1.2f, 0.3f, 5.0f),
+    curve_show_points.set(label("Afficher les points"), true));
 
   rebuildPanel(TargetKind::Other);
 
@@ -70,6 +80,8 @@ InspectorPanel::TargetKind InspectorPanel::kindOf(const SceneObject* target)
     return TargetKind::None;
   if (dynamic_cast<const TexturedPlane*>(target))
     return TargetKind::TexturedPlane;
+  if (dynamic_cast<const ParametricCurve*>(target))
+    return TargetKind::Curve;
   if (dynamic_cast<const Primitive*>(target))
     return TargetKind::Primitive3D;
   if (dynamic_cast<const Model*>(target))
@@ -129,6 +141,16 @@ void InspectorPanel::rebuildPanel(TargetKind kind)
       panel.add(brick_color);
     }
     shown_texture_index = ti;
+  }
+
+  if (kind == TargetKind::Curve) {
+    panel.add(&change_curve_button);
+    panel.add(&curve_name);
+    panel.add(curve_resolution);
+    panel.add(curve_thickness);
+    panel.add(curve_color);
+    panel.add(curve_show_points);
+    panel.add(&new_points_button);
   }
 
   shown_kind = kind;
@@ -213,6 +235,14 @@ void InspectorPanel::loadFromTarget()
 	  const int ti = ofClamp(textured->texture_index, 0, 4);
 	  setText(texture_name, style::label(texture_names[ti]));
   }
+  ParametricCurve * curve = dynamic_cast<ParametricCurve *>(target);
+  if (curve) {
+	  curve_resolution = curve->resolution;
+	  curve_color = curve->getFillColor();
+	  curve_thickness = curve->thickness;
+	  curve_show_points = curve->show_points;
+	  setText(curve_name, style::label(ParametricCurve::getCurveName(curve->type)));
+  }
   loading_from_target = false;
 }
 
@@ -267,5 +297,28 @@ void InspectorPanel::applyToTarget(const ofAbstractParameter& changed)
 		  if (procedural)
 			  textured->rebuildProcedural();
 	  }
+  } else if (name == curve_resolution.getName() || name == curve_color.getName()
+	  || name == curve_thickness.getName() || name == curve_show_points.getName()) {
+	  ParametricCurve * curve = dynamic_cast<ParametricCurve *>(target);
+	  if (curve) {
+		  curve->resolution = curve_resolution;
+		  curve->setFillColor(curve_color);
+		  curve->thickness = curve_thickness;
+		  curve->show_points = curve_show_points;
+	  }
   }
+}
+
+void InspectorPanel::onNewPointsClicked()
+{
+  ParametricCurve * curve = dynamic_cast<ParametricCurve *>(target);
+  if (curve)
+    curve->randomize();
+}
+
+void InspectorPanel::onChangeCurveClicked()
+{
+  ParametricCurve * curve = dynamic_cast<ParametricCurve *>(target);
+  if (curve)
+    curve->type = (curve->type + 1) % 2;
 }

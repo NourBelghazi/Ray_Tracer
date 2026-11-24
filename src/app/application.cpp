@@ -3,6 +3,7 @@
 #include "scene/3d/model.h"
 #include "scene/3d/primitive.h"
 #include "scene/3d/texturedplane.h"
+#include "scene/3d/parametriccurve.h"
 #include "scene/2d/image.h"
 #include "color/convolution.h"
 #include "ofAppGLFWWindow.h"
@@ -22,7 +23,7 @@ void Application::setup()
   renderer.setup();
   recorder.setup();
   cursor_manager.setup();
-  gui.setup({ &select_tool, &crop_tool, &transform_tool, &primitive_tool, &vector_tool });
+  gui.setup({ &select_tool, &crop_tool, &transform_tool, &primitive_tool, &vector_tool, &curve_tool });
   scene.setup();
   SceneObject * tree = scene.loadModel(ofToDataPath("tree/Lowpoly_tree_sample.obj"));
   if (tree) {
@@ -34,6 +35,7 @@ void Application::setup()
   crop_tool.setup(&scene, &gui, &history);
   transform_tool.setup(&scene, &gui, &history);
   primitive_tool.setup(&scene, &gui, &history);
+  curve_tool.setup(&scene, &gui, &history);
   vector_tool.setup(&scene, &gui, &history);
   camera_controller.setup(&scene, &gui);
   edit_tracker.setup(&scene, &gui, &palette, &history);
@@ -64,6 +66,7 @@ void Application::setup()
   gui.camera_focus_button.addListener(this, &Application::onFocusCameraClicked);
   gui.next_shape_button.addListener(this, &Application::onNextShapeClicked);
   gui.add_textured_plane_button.addListener(this, &Application::onAddTexturedPlaneClicked);
+  gui.add_curve_button.addListener(this, &Application::onAddCurveClicked);
   gui.histogram_button.addListener(this, &Application::onHistogramClicked);
   gui.vector_next_button.addListener(this, &Application::onVectorNextClicked);
   gui.sky_preset_button.addListener(this, &Application::onSkyPresetClicked);
@@ -239,7 +242,7 @@ void Application::keyReleased(int key) {
   if (key == ' ')
     captureScreen();
 
-  if (key == OF_KEY_BACKSPACE || key == OF_KEY_DEL) {
+  if (key == OF_KEY_DEL || (key == OF_KEY_BACKSPACE && active_tool != &curve_tool)) {
 	  deleteSelection();
   }
 
@@ -321,6 +324,9 @@ void Application::keyReleased(int key) {
 
   if (key == '2')
     gui.toolbar.select(&vector_tool);
+
+  if (key == '4')
+    gui.toolbar.select(&curve_tool);
 
   if (key == 'l' || key == 'L') {
 	  gui.show_bounding_box = !gui.show_bounding_box;
@@ -739,6 +745,15 @@ void Application::onAddTexturedPlaneClicked() {
 	surface->setup("Texturelabs_Brick_159S.jpg");
 	surface->setPosition(0, 40, 0);
 	SceneObject * added = scene.add(std::move(surface));
+	history.push(std::make_unique<AddAction>(added));
+}
+
+void Application::onAddCurveClicked() {
+	auto curve = std::make_unique<ParametricCurve>();
+	curve->camera = &scene.camera;
+	curve->setup();
+	curve->setPosition(0, 40, 0);
+	SceneObject * added = scene.add(std::move(curve));
 	history.push(std::make_unique<AddAction>(added));
 }
 

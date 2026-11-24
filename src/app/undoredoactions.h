@@ -44,6 +44,11 @@ struct TransformState
 	ofColor plane_noise_color;
 	float plane_brick_scale = -1.0f;
 	ofColor plane_brick_color;
+	int curve_type = -1;
+	int curve_resolution = -1;
+	std::vector<glm::vec3> curve_points;
+	float curve_thickness = -1.0f;
+	bool curve_show_points = true;
 	std::string name;
 };
 

@@ -38,6 +38,13 @@ private:
   ofParameter<ofColor> noise_color;
   ofParameter<float> brick_scale;
   ofParameter<ofColor> brick_color;
+  ofParameter<int> curve_resolution;
+  ofParameter<ofColor> curve_color;
+  ofParameter<float> curve_thickness;
+  ofParameter<bool> curve_show_points;
+  ofxButton change_curve_button;
+  ofxButton new_points_button;
+  ofxLabel curve_name;
   ofxLabel texture_name;
   ofxLabel finish_name;
   ofxLabel variant_name;
@@ -57,6 +64,7 @@ private:
     Model3D,
     Primitive3D,
     TexturedPlane,
+    Curve,
     Other
   };
   TargetKind shown_kind = TargetKind::None;
@@ -66,4 +74,6 @@ private:
   void rebuildPanel(TargetKind kind);
   void loadFromTarget();
   void applyToTarget(const ofAbstractParameter& changed);
+  void onNewPointsClicked();
+  void onChangeCurveClicked();
 };

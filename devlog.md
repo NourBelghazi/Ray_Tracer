@@ -139,5 +139,19 @@ se désactive dans le menu Rendu, de façon annulable (Ctrl+Z).
   
 * Nour :
 
+## Semaine du 23 novembre 2026
 
+* Colombe : Critère 8.2 (courbe paramétrique) : deux types de courbes
+définies par des points de contrôle, Bézier et Catmull-Rom (la courbe
+Catmull-Rom passe par tous les points). Dans le menu Outils, Courbe par
+défaut ajoute une courbe de 6 points, et Dessiner une courbe (touche 4)
+permet de poser ses propres points en cliquant dans la scène (au moins 5,
+Entrée pour terminer, Retour arrière pour retirer le dernier point).
+L'inspecteur permet de changer le type de courbe, la résolution,
+l'épaisseur, la couleur, d'afficher ou cacher les points de contrôle et de
+les replacer au hasard. Toutes les modifications sont annulables (Ctrl+Z)
+et les raccourcis sont dans l'Aide.
 
+* Sasha :
+
+* Nour :

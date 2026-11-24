@@ -1,6 +1,7 @@
 #include "app/undoredoactions.h"
 #include "scene/3d/model.h"
 #include "scene/3d/texturedplane.h"
+#include "scene/3d/parametriccurve.h"
 #include "scene/2d/vectorshape.h"
 #include "scene/2d/image.h"
 
@@ -53,6 +54,13 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			state.plane_brick_scale = plane->brick_scale;
 			state.plane_brick_color = plane->brick_color;
 		}
+		if (const ParametricCurve * curve = dynamic_cast<const ParametricCurve *>(&element)) {
+			state.curve_type = curve->type;
+			state.curve_resolution = curve->resolution;
+			state.curve_points = curve->points;
+			state.curve_thickness = curve->thickness;
+			state.curve_show_points = curve->show_points;
+		}
 		state.name = element.name;
 		return state;
 	}
@@ -85,6 +93,11 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
             a.plane_noise_color == b.plane_noise_color &&
             a.plane_brick_scale == b.plane_brick_scale &&
             a.plane_brick_color == b.plane_brick_color &&
+            a.curve_type == b.curve_type &&
+            a.curve_resolution == b.curve_resolution &&
+            a.curve_points == b.curve_points &&
+            a.curve_thickness == b.curve_thickness &&
+            a.curve_show_points == b.curve_show_points &&
             a.name == b.name;
   }
 
@@ -131,6 +144,13 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			  plane->brick_scale = state.plane_brick_scale;
 			  plane->brick_color = state.plane_brick_color;
 			  plane->rebuildProcedural();
+		  }
+		  if (ParametricCurve * curve = dynamic_cast<ParametricCurve *>(element)) {
+			  curve->type = state.curve_type;
+			  curve->resolution = state.curve_resolution;
+			  curve->points = state.curve_points;
+			  curve->thickness = state.curve_thickness;
+			  curve->show_points = state.curve_show_points;
 		  }
 		  element->name = state.name;
 	  }

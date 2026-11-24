@@ -67,6 +67,7 @@ public:
   ofxButton view_top_button;
   ofxButton next_shape_button;
   ofxButton add_textured_plane_button;
+  ofxButton add_curve_button;
   ofxButton histogram_button;
   ofxToggle light_ambient;
   ofxToggle light_directional;
