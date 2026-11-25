@@ -155,3 +155,19 @@ et les raccourcis sont dans l'Aide.
 * Sasha :
 
 * Nour :
+
+## Semaine du 30 novembre 2026
+
+* Colombe : Critère 9.1 (intersection) : lancer de rayons sur la scène
+depuis la caméra, avec le bouton Lancer de rayons dans le menu Rendu.
+Intersections calculées pour la sphère, le cube, le cylindre et le plan
+texturé, et rayon-triangle pour la pyramide, les modèles 3D et la courbe.
+Le plan texturé affiche sa texture dans le rendu avec ses réglages (tuilage,
+défilement, rotation, enveloppement). L'image se ferme avec Échap, Ctrl+Z,
+en bougeant la caméra ou dès que la scène est modifiée. Dans l'inspecteur du
+plan texturé, la texture et l'enveloppement se changent maintenant avec des
+boutons.
+
+* Sasha :
+
+* Nour :

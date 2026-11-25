@@ -19,6 +19,7 @@
 #include "tools/transformtool.h"
 #include "tools/primitivetool.h"
 #include "tools/curvetool.h"
+#include "render/raytracer.h"
 #include "tools/vectortool.h"
 #include "tools/cameracontroller.h"
 #include "app/history.h"
@@ -48,6 +49,11 @@ public:
   TransformTool transform_tool;
   PrimitiveTool primitive_tool;
   CurveTool curve_tool;
+  RayTracer ray_tracer;
+  ofImage ray_traced_image;
+  bool ray_traced_visible = false;
+  glm::mat4 ray_traced_camera;
+  int ray_traced_version = 0;
   VectorTool vector_tool;
   CameraController camera_controller;
   Tool* active_tool = nullptr;
@@ -108,6 +114,8 @@ private:
   void onNextShapeClicked();
   void onAddTexturedPlaneClicked();
   void onAddCurveClicked();
+  void onRayTraceClicked();
+  void hideRayTrace(const std::string & message = "Retour à la scène");
   void onHistogramClicked();
   void changeSettings(const std::function<void()> & change);
   void onSkyPresetClicked();

@@ -46,6 +46,9 @@ private:
   ofxButton new_points_button;
   ofxLabel curve_name;
   ofxLabel texture_name;
+  ofxButton change_texture_button;
+  ofxButton change_wrap_button;
+  ofxLabel wrap_name;
   ofxLabel finish_name;
   ofxLabel variant_name;
   ofxLabel color_mode_name;
@@ -76,4 +79,6 @@ private:
   void applyToTarget(const ofAbstractParameter& changed);
   void onNewPointsClicked();
   void onChangeCurveClicked();
+  void onChangeTextureClicked();
+  void onChangeWrapClicked();
 };

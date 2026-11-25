@@ -6,6 +6,8 @@ class ParametricCurve : public Element3D
 {
 public:
 
+  friend class RayTracer;
+
   std::vector<glm::vec3> points;
   int type = 0;
   int resolution = 60;

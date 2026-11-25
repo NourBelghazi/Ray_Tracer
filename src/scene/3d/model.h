@@ -10,6 +10,7 @@
 
 class Model : public Element3D {
 public:
+	friend class RayTracer;
 
 	std::shared_ptr<ofxAssimpModelLoader> model = std::make_shared<ofxAssimpModelLoader>();
 	ofCamera * camera = nullptr;

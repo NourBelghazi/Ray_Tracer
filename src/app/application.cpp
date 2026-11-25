@@ -67,6 +67,7 @@ void Application::setup()
   gui.next_shape_button.addListener(this, &Application::onNextShapeClicked);
   gui.add_textured_plane_button.addListener(this, &Application::onAddTexturedPlaneClicked);
   gui.add_curve_button.addListener(this, &Application::onAddCurveClicked);
+  gui.ray_trace_button.addListener(this, &Application::onRayTraceClicked);
   gui.histogram_button.addListener(this, &Application::onHistogramClicked);
   gui.vector_next_button.addListener(this, &Application::onVectorNextClicked);
   gui.sky_preset_button.addListener(this, &Application::onSkyPresetClicked);
@@ -121,6 +122,10 @@ void Application::update()
   // mode vol (Sasha) : W/A/S/D deplacent la camera ; mode orbite : CameraController
   scene.camera.update();
   camera_controller.update();
+  if (ray_traced_visible && scene.camera.getGlobalTransformMatrix() != ray_traced_camera)
+    hideRayTrace();
+  else if (ray_traced_visible && history.getVersion() != ray_traced_version)
+    hideRayTrace("Scène modifiée : relancez le lancer de rayons pour voir le nouveau rendu");
   updateSceneEffects();
   renderer.show_grid = gui.camera_grid;
   renderer.show_floor = gui.camera_floor;
@@ -148,6 +153,14 @@ void Application::draw()
   renderer.show_bounding_box = gui.show_bounding_box;
 
   renderer.draw(scene);
+  if (ray_traced_visible) {
+    ofPushStyle();
+    ofDisableDepthTest();
+    ofDisableLighting();
+    ofSetColor(255);
+    ray_traced_image.draw(0, 0, ofGetWidth(), ofGetHeight());
+    ofPopStyle();
+  }
   recorder.capture(); // capture la scene seulement, avant l'interface
   histogram_panel.capture();
   active_tool->drawOverlay();
@@ -211,7 +224,11 @@ void Application::keyPressed(int key)
 	else if (key >= 'A' && key <= 'Z')
 		letter = key - 'A' + 'a';
 
-  if (letter == 'z') 
+  if (letter == 'z' && ray_traced_visible)
+  {
+	  hideRayTrace();
+  }
+  else if (letter == 'z') 
   {
 	  undo();
   } 
@@ -285,6 +302,8 @@ void Application::keyReleased(int key) {
     changeSettings([this] { gui.dof_enabled = !gui.dof_enabled; });
 
   // raccourcis d'outils : Q selection, W transformation, E decoupage, echap selection
+  if (key == OF_KEY_ESC && ray_traced_visible)
+    hideRayTrace();
   if (key == 'q' || key == 'Q' || key == OF_KEY_ESC)
     gui.toolbar.select(&select_tool);
   if (key == 'b' || key == 'B')
@@ -755,6 +774,31 @@ void Application::onAddCurveClicked() {
 	curve->setPosition(0, 40, 0);
 	SceneObject * added = scene.add(std::move(curve));
 	history.push(std::make_unique<AddAction>(added));
+}
+
+void Application::onRayTraceClicked() {
+	if (ray_traced_visible) {
+		hideRayTrace();
+		return;
+	}
+
+	const uint64_t start = ofGetElapsedTimeMillis();
+	ray_tracer.collect(scene);
+	ofPixels pixels;
+	ray_tracer.render(scene.camera, std::max(1, ofGetWidth() / 4), std::max(1, ofGetHeight() / 4), pixels);
+	ray_traced_image.setFromPixels(pixels);
+	ray_traced_camera = scene.camera.getGlobalTransformMatrix();
+	ray_traced_version = history.getVersion();
+	ray_traced_visible = true;
+
+	const float seconds = (ofGetElapsedTimeMillis() - start) / 1000.0f;
+	gui.showMessage("Lancer de rayons : " + ofToString(ray_tracer.getTargetCount()) + " objet(s), "
+		+ ofToString(seconds, 1) + " s (Échap, Ctrl+Z ou bouger la caméra pour revenir)");
+}
+
+void Application::hideRayTrace(const std::string & message) {
+	ray_traced_visible = false;
+	gui.showMessage(message);
 }
 
 void Application::syncModifierKeys() {

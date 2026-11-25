@@ -82,6 +82,8 @@ void HelpPanel::setup()
     { "P", "Pavé tactile ou souris" } });
 
   add("Rendu", {
+    { "Lancer de rayons", "Image calculée par rayons depuis la caméra" },
+    { "Échap ou Ctrl+Z", "Revenir à la scène (ou bouger la caméra)" },
     { "D", "Profondeur de champ" },
     { "Alt+clic", "Mise au point sur le point cliqué" },
     { "Filtre", "Noir et blanc, sépia, inversion" },

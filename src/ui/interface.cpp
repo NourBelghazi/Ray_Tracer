@@ -59,6 +59,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   finish_button.setup(label("Finition suivante (F)"));
   add_textured_plane_button.setup(label("Plan texturé"));
   add_curve_button.setup(label("Courbe par défaut"));
+  ray_trace_button.setup(label("Lancer de rayons"));
 
   // ---- Caméra (5.1, 5.2)
   camera_active_name.setup(label("Caméra active"), label("Caméra 1"));
@@ -111,7 +112,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
     &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
     &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
     &camera_fly, &camera_touchpad, &camera_grid, &camera_floor, &floor_color, &camera_gizmo };
-  section_controls[Render] = { &light_ambient, &light_directional, &light_point, &light_spot,
+  section_controls[Render] = { &ray_trace_button, &light_ambient, &light_directional, &light_point, &light_spot,
     &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
     &dof_blur, &dof_show_focus, &dof_focus_selection, &scene_filter, &filter_name, &histogram_button };
 

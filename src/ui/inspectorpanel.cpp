@@ -18,6 +18,11 @@ void InspectorPanel::setup()
   texture_filter_name.setup(label("Filtrage"), label("Bilinéaire"));
   convolution_name.setup(label("Convolution"), label("Aucune"));
   texture_name.setup(label("Type"), label("Brique"));
+  change_texture_button.setup(label("Changer de texture"));
+  change_texture_button.addListener(this, &InspectorPanel::onChangeTextureClicked);
+  wrap_name.setup(label("Enveloppement"), label("Répétition"));
+  change_wrap_button.setup(label("Changer d'enveloppement"));
+  change_wrap_button.addListener(this, &InspectorPanel::onChangeWrapClicked);
   curve_name.setup(label("Courbe"), label("Bézier"));
   new_points_button.setup(label("Points au hasard"));
   new_points_button.addListener(this, &InspectorPanel::onNewPointsClicked);
@@ -123,13 +128,14 @@ void InspectorPanel::rebuildPanel(TargetKind kind)
 
   // plan texture (6.1) : reglage interactif des coordonnees de texture
   if (kind == TargetKind::TexturedPlane) {
-    panel.add(texture_index);
+    panel.add(&change_texture_button);
     panel.add(&texture_name);
     panel.add(tile);
     panel.add(scroll_x);
     panel.add(scroll_y);
     panel.add(spin);
-    panel.add(wrap);
+    panel.add(&change_wrap_button);
+    panel.add(&wrap_name);
     panel.add(filter);
     const TexturedPlane * textured = dynamic_cast<const TexturedPlane *>(target);
     const int ti = textured ? textured->texture_index : 0;
@@ -234,6 +240,8 @@ void InspectorPanel::loadFromTarget()
 		  "Nuages (procédurale)", "Briques (procédurale)" };
 	  const int ti = ofClamp(textured->texture_index, 0, 4);
 	  setText(texture_name, style::label(texture_names[ti]));
+	  const char * wrap_names[3] = { "Répétition", "Bord étiré", "Miroir" };
+	  setText(wrap_name, style::label(wrap_names[static_cast<int>(ofClamp(textured->wrap, 0, 2))]));
   }
   ParametricCurve * curve = dynamic_cast<ParametricCurve *>(target);
   if (curve) {
@@ -314,6 +322,20 @@ void InspectorPanel::onNewPointsClicked()
   ParametricCurve * curve = dynamic_cast<ParametricCurve *>(target);
   if (curve)
     curve->randomize();
+}
+
+void InspectorPanel::onChangeTextureClicked()
+{
+  TexturedPlane * textured = dynamic_cast<TexturedPlane *>(target);
+  if (textured)
+    textured->texture_index = (textured->texture_index + 1) % 5;
+}
+
+void InspectorPanel::onChangeWrapClicked()
+{
+  TexturedPlane * textured = dynamic_cast<TexturedPlane *>(target);
+  if (textured)
+    textured->wrap = (textured->wrap + 1) % 3;
 }
 
 void InspectorPanel::onChangeCurveClicked()

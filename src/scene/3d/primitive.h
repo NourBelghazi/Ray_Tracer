@@ -20,6 +20,8 @@ class Primitive : public Model
 {
 public:
 
+  friend class RayTracer;
+
   explicit Primitive(PrimitiveShape shape, float size = 40.0f);
 
   static std::string getShapeName(PrimitiveShape shape);

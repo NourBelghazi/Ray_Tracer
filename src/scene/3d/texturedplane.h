@@ -6,6 +6,8 @@ class TexturedPlane : public Element3D
 {
 public:
 
+  friend class RayTracer;
+
   float tile = 3.0f;
   glm::vec2 scroll = { 0.04f, 0.0f };
   int wrap = 0;
