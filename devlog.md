@@ -152,7 +152,16 @@ l'épaisseur, la couleur, d'afficher ou cacher les points de contrôle et de
 les replacer au hasard. Toutes les modifications sont annulables (Ctrl+Z)
 et les raccourcis sont dans l'Aide.
 
-* Sasha :
+* Sasha : Critère 7.1 (modèles d'illumination) : quatre modèles
+d'illumination calculés dans un shader maison (GLSL), Lambert (diffus
+seulement), Gouraud (éclairage calculé aux sommets puis interpolé), Phong
+(reflet spéculaire par le vecteur réfléchi) et Blinn-Phong (reflet par le
+vecteur médian). Le shader tient compte des quatre types de lumière
+(ambiante, directionnelle, ponctuelle et projecteur avec son cône), des
+matériaux et finitions, des couleurs de sommet et des textures ; il
+s'applique aux formes 3D, aux modèles importés et à leurs variantes. Le
+modèle se choisit dans le menu Rendu (un seul actif à la fois, Blinn-Phong
+par défaut), de façon annulable (Ctrl+Z), et il est indiqué dans l'Aide.
 
 * Nour :
 

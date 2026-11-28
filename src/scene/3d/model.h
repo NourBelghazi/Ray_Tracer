@@ -13,6 +13,7 @@ public:
 	friend class RayTracer;
 
 	std::shared_ptr<ofxAssimpModelLoader> model = std::make_shared<ofxAssimpModelLoader>();
+	static std::shared_ptr<ofShader> lighting_shader;
 	ofCamera * camera = nullptr;
 	int variant = 0;
 	static const int variant_count = 6;

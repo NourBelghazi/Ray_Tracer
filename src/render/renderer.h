@@ -60,6 +60,7 @@ public:
   bool light_directional_on = true;
   bool light_point_on = true;
   bool light_spot_on = true;
+  int shading_model = 3;
 
   void setup();
   void draw(Scene& scene);

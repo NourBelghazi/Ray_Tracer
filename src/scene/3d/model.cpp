@@ -1,6 +1,8 @@
 #include "scene/3d/model.h"
 #include "color/convolution.h"
 
+std::shared_ptr<ofShader> Model::lighting_shader;
+
 std::string Model::getTypeName() const {
 	return "Modèle 3D";
 }
@@ -65,9 +67,12 @@ void Model::resetMaterial() const {
 	material.setSpecularColor(ofFloatColor(0.0f, 0.0f, 0.0f, 1.0f));
 	material.setEmissiveColor(ofFloatColor(0.0f, 0.0f, 0.0f, 1.0f));
 	material.setShininess(0.2f);
+	material.setCustomShader(lighting_shader);
 }
 
 void Model::drawOriginal() const {
+	for (unsigned int m = 0; m < model->getNumMeshes(); m++)
+		model->getMeshHelper(m).material.setCustomShader(lighting_shader);
 	model->draw(OF_MESH_FILL);
 }
 

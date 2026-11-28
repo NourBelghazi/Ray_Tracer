@@ -86,6 +86,7 @@ void HelpPanel::setup()
     { "Échap ou Ctrl+Z", "Revenir à la scène (ou bouger la caméra)" },
     { "D", "Profondeur de champ" },
     { "Alt+clic", "Mise au point sur le point cliqué" },
+    { "Illumination", "Lambert, Gouraud, Phong ou Blinn-Phong (un seul actif)" },
     { "Filtre", "Noir et blanc, sépia, inversion" },
     { "H", "Histogramme" } });
 

@@ -136,6 +136,7 @@ void Application::update()
   renderer.light_directional_on = gui.light_directional;
   renderer.light_point_on = gui.light_point;
   renderer.light_spot_on = gui.light_spot;
+  renderer.shading_model = gui.getShadingModel();
   transform_tool.update();
 
   inspector_panel.inspect(scene.getSingleSelection());

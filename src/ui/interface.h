@@ -74,6 +74,10 @@ public:
   ofxToggle light_directional;
   ofxToggle light_point;
   ofxToggle light_spot;
+  ofxToggle shading_lambert;
+  ofxToggle shading_gouraud;
+  ofxToggle shading_phong;
+  ofxToggle shading_blinn_phong;
   ofxLabel filter_name;
 
   ofxToggle show_bounding_box;
@@ -100,6 +104,8 @@ public:
   void setShowTransform(bool show);
   void setVectorTypeName(const std::string& name);
   void showMessage(const std::string& text, bool warning = false);
+  int getShadingModel() const;
+  void setShadingModel(int model);
 
 private:
 
@@ -130,6 +136,11 @@ private:
   ofRectangle getOpenShape() const;
   void onColorSpaceClicked();
   void onBackgroundGradientChanged(bool& enabled);
+  int shading_selected = 3;
+  void onShadingLambertChanged(bool & enabled);
+  void onShadingGouraudChanged(bool & enabled);
+  void onShadingPhongChanged(bool & enabled);
+  void onShadingBlinnPhongChanged(bool & enabled);
   void onTranslateModeChanged(bool & enabled);
   void onRotateXModeChanged(bool & enabled);
   void onRotateYModeChanged(bool & enabled);

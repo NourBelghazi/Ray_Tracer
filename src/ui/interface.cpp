@@ -97,6 +97,10 @@ void Interface::setup(const std::vector<Tool*>& tools)
   light_directional.setup(label("Lumière directionnelle"), true);
   light_point.setup(label("Lumière ponctuelle"), true);
   light_spot.setup(label("Projecteur"), true);
+  shading_lambert.setup(label("Illumination : Lambert"), false);
+  shading_gouraud.setup(label("Illumination : Gouraud"), false);
+  shading_phong.setup(label("Illumination : Phong"), false);
+  shading_blinn_phong.setup(label("Illumination : Blinn-Phong"), true);
 
   // ---- contenu de chaque section (Outils et Dessin sont construits dans rebuildFlyout)
   section_names = { label("Outils"), label("Édition"), label("Fichiers"), label("Dessin"),
@@ -113,7 +117,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
     &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
     &camera_fly, &camera_touchpad, &camera_grid, &camera_floor, &floor_color, &camera_gizmo };
   section_controls[Render] = { &ray_trace_button, &light_ambient, &light_directional, &light_point, &light_spot,
-    &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
+    &shading_lambert, &shading_gouraud, &shading_phong, &shading_blinn_phong, &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
     &dof_blur, &dof_show_focus, &dof_focus_selection, &scene_filter, &filter_name, &histogram_button };
 
   rail.setup(section_names, label("Aide"));
@@ -129,6 +133,10 @@ void Interface::setup(const std::vector<Tool*>& tools)
   rotate_x_mode.addListener(this, &Interface::onRotateXModeChanged);
   rotate_y_mode.addListener(this, &Interface::onRotateYModeChanged);
   rotate_z_mode.addListener(this, &Interface::onRotateZModeChanged);
+  shading_lambert.addListener(this, &Interface::onShadingLambertChanged);
+  shading_gouraud.addListener(this, &Interface::onShadingGouraudChanged);
+  shading_phong.addListener(this, &Interface::onShadingPhongChanged);
+  shading_blinn_phong.addListener(this, &Interface::onShadingBlinnPhongChanged);
 }
 
 void Interface::update()
@@ -139,6 +147,9 @@ void Interface::update()
   const std::string wanted = label(filter_names[filter]);
   if (filter_name.getParameter().toString() != wanted)
     filter_name = wanted;
+
+  if (!shading_lambert && !shading_gouraud && !shading_phong && !shading_blinn_phong)
+    setShadingModel(shading_selected);
 
   layout();
   updateFlyout();
@@ -388,6 +399,53 @@ void Interface::onColorSpaceClicked()
   hsb_mode = !hsb_mode;
   color_space_button.setName(label(hsb_mode ? "Couleurs : HSB" : "Couleurs : RGB"));
   panel_needs_rebuild = true;
+}
+
+int Interface::getShadingModel() const {
+  return shading_selected;
+}
+
+void Interface::setShadingModel(int model) {
+  if (model == 0)
+    shading_lambert = true;
+  else if (model == 1)
+    shading_gouraud = true;
+  else if (model == 2)
+    shading_phong = true;
+  else
+    shading_blinn_phong = true;
+}
+
+void Interface::onShadingLambertChanged(bool& enabled) {
+  if (!enabled) return;
+  shading_selected = 0;
+  shading_gouraud = false;
+  shading_phong = false;
+  shading_blinn_phong = false;
+}
+
+void Interface::onShadingGouraudChanged(bool& enabled) {
+  if (!enabled) return;
+  shading_selected = 1;
+  shading_lambert = false;
+  shading_phong = false;
+  shading_blinn_phong = false;
+}
+
+void Interface::onShadingPhongChanged(bool& enabled) {
+  if (!enabled) return;
+  shading_selected = 2;
+  shading_lambert = false;
+  shading_gouraud = false;
+  shading_blinn_phong = false;
+}
+
+void Interface::onShadingBlinnPhongChanged(bool& enabled) {
+  if (!enabled) return;
+  shading_selected = 3;
+  shading_lambert = false;
+  shading_gouraud = false;
+  shading_phong = false;
 }
 
 void Interface::onTranslateModeChanged(bool& enabled) {

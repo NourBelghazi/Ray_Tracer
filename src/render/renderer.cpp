@@ -24,6 +24,11 @@ void Renderer::setup()
     "scene_effects_330_vs.glsl",
     "scene_effects_330_fs.glsl");
 
+  Model::lighting_shader = std::make_shared<ofShader>();
+  Model::lighting_shader->load(
+    "lighting_330_vs.glsl",
+    "lighting_330_fs.glsl");
+
   // lumiere ponctuelle pour la 3D : en haut, a droite, devant la scene
   light.setup();
   light.setPointLight();
@@ -194,6 +199,10 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 	const ofCamera& camera = scene.camera;
 	light.setGlobalPosition(camera.getGlobalPosition()
 		+ camera.getSideDir() * 100.0f + camera.getUpDir() * 100.0f);
+
+	Model::lighting_shader->begin();
+	Model::lighting_shader->setUniform1i("shading_model", shading_model);
+	Model::lighting_shader->end();
 
 	ofEnableLighting();
 	if (light_ambient_on)

@@ -102,6 +102,7 @@ struct SceneSettings {
 	bool light_directional = true;
 	bool light_point = true;
 	bool light_spot = true;
+	int shading_model = 3;
 };
 
 class SettingsAction : public Action {
