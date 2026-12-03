@@ -69,6 +69,7 @@ public:
   ofxButton add_textured_plane_button;
   ofxButton add_curve_button;
   ofxButton ray_trace_button;
+  ofxButton ray_march_button;
   ofxButton histogram_button;
   ofxToggle light_ambient;
   ofxToggle light_directional;

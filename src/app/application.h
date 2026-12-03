@@ -20,6 +20,7 @@
 #include "tools/primitivetool.h"
 #include "tools/curvetool.h"
 #include "render/raytracer.h"
+#include "render/raymarcher.h"
 #include "tools/vectortool.h"
 #include "tools/cameracontroller.h"
 #include "app/history.h"
@@ -50,6 +51,8 @@ public:
   PrimitiveTool primitive_tool;
   CurveTool curve_tool;
   RayTracer ray_tracer;
+  RayMarcher ray_marcher;
+  int ray_marched_version = 0;
   ofImage ray_traced_image;
   bool ray_traced_visible = false;
   glm::mat4 ray_traced_camera;
@@ -115,6 +118,8 @@ private:
   void onAddTexturedPlaneClicked();
   void onAddCurveClicked();
   void onRayTraceClicked();
+  void onRayMarchClicked();
+  void hideRayMarch(const std::string & message = "Retour à la scène");
   void hideRayTrace(const std::string & message = "Retour à la scène");
   void onHistogramClicked();
   void changeSettings(const std::function<void()> & change);

@@ -177,6 +177,14 @@ en bougeant la caméra ou dès que la scène est modifiée. Dans l'inspecteur du
 plan texturé, la texture et l'enveloppement se changent maintenant avec des
 boutons.
 
+* Colombe : Critère 10.4 (raymarching) : bouton Raymarching dans le menu Rendu.
+Une sphère, une boîte et un tore définis par des fonctions de distance signée
+(SDF) sont affichés en temps réel sur un sol en damier, avec des ombres douces
+et un léger brouillard. Le rayon de chaque pixel est reconstruit avec l'inverse
+de la matrice vue-projection, ce qui fonctionne aussi en projection orthogonale.
+La vue se ferme avec Échap, Ctrl+Z ou dès que la scène est modifiée, comme pour
+le lancer de rayons.
+
 * Sasha :
 
 * Nour :

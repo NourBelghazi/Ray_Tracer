@@ -21,6 +21,7 @@ void Application::setup()
   ofLog() << "<app::setup>";
 
   renderer.setup();
+  ray_marcher.setup();
   recorder.setup();
   cursor_manager.setup();
   gui.setup({ &select_tool, &crop_tool, &transform_tool, &primitive_tool, &vector_tool, &curve_tool });
@@ -68,6 +69,7 @@ void Application::setup()
   gui.add_textured_plane_button.addListener(this, &Application::onAddTexturedPlaneClicked);
   gui.add_curve_button.addListener(this, &Application::onAddCurveClicked);
   gui.ray_trace_button.addListener(this, &Application::onRayTraceClicked);
+  gui.ray_march_button.addListener(this, &Application::onRayMarchClicked);
   gui.histogram_button.addListener(this, &Application::onHistogramClicked);
   gui.vector_next_button.addListener(this, &Application::onVectorNextClicked);
   gui.sky_preset_button.addListener(this, &Application::onSkyPresetClicked);
@@ -126,6 +128,8 @@ void Application::update()
     hideRayTrace();
   else if (ray_traced_visible && history.getVersion() != ray_traced_version)
     hideRayTrace("Scène modifiée : relancez le lancer de rayons pour voir le nouveau rendu");
+  if (ray_marcher.visible && history.getVersion() != ray_marched_version)
+    hideRayMarch("Scène modifiée : retour à la scène");
   updateSceneEffects();
   renderer.show_grid = gui.camera_grid;
   renderer.show_floor = gui.camera_floor;
@@ -162,6 +166,8 @@ void Application::draw()
     ray_traced_image.draw(0, 0, ofGetWidth(), ofGetHeight());
     ofPopStyle();
   }
+  if (ray_marcher.visible)
+    ray_marcher.draw(scene.camera);
   recorder.capture(); // capture la scene seulement, avant l'interface
   histogram_panel.capture();
   active_tool->drawOverlay();
@@ -228,6 +234,10 @@ void Application::keyPressed(int key)
   if (letter == 'z' && ray_traced_visible)
   {
 	  hideRayTrace();
+  }
+  else if (letter == 'z' && ray_marcher.visible)
+  {
+	  hideRayMarch();
   }
   else if (letter == 'z') 
   {
@@ -305,6 +315,8 @@ void Application::keyReleased(int key) {
   // raccourcis d'outils : Q selection, W transformation, E decoupage, echap selection
   if (key == OF_KEY_ESC && ray_traced_visible)
     hideRayTrace();
+  if (key == OF_KEY_ESC && ray_marcher.visible)
+    hideRayMarch();
   if (key == 'q' || key == 'Q' || key == OF_KEY_ESC)
     gui.toolbar.select(&select_tool);
   if (key == 'b' || key == 'B')
@@ -783,6 +795,7 @@ void Application::onRayTraceClicked() {
 		return;
 	}
 
+	ray_marcher.visible = false;
 	const uint64_t start = ofGetElapsedTimeMillis();
 	ray_tracer.collect(scene);
 	ofPixels pixels;
@@ -799,6 +812,22 @@ void Application::onRayTraceClicked() {
 
 void Application::hideRayTrace(const std::string & message) {
 	ray_traced_visible = false;
+	gui.showMessage(message);
+}
+
+void Application::onRayMarchClicked() {
+	if (ray_marcher.visible) {
+		hideRayMarch();
+		return;
+	}
+	ray_traced_visible = false;
+	ray_marched_version = history.getVersion();
+	ray_marcher.visible = true;
+	gui.showMessage("Raymarching : sphère, boîte et tore définis par SDF (Échap ou Ctrl+Z pour revenir)");
+}
+
+void Application::hideRayMarch(const std::string & message) {
+	ray_marcher.visible = false;
 	gui.showMessage(message);
 }
 
