@@ -30,6 +30,8 @@ std::string Model::getFinishName(int finish) {
 		return "Mat";
 	case 2:
 		return "Brillant";
+	case 3:
+		return "Miroir";
 	default:
 		return "Satiné";
 	}
@@ -53,6 +55,10 @@ void Model::applyFinish(ofMaterial & material, int finish) {
 	case 2:
 		material.setSpecularColor(ofColor(255));
 		material.setShininess(48);
+		break;
+	case 3:
+		material.setSpecularColor(ofColor(255));
+		material.setShininess(128);
 		break;
 	default:
 		material.setSpecularColor(ofColor(90));
@@ -324,6 +330,22 @@ void Model::drawVariant(bool picking) const {
 	model->enableColors();
 	model->enableMaterials();
 	model->enableTextures();
+}
+
+std::vector<glm::vec3> Model::collectMeshTriangles(unsigned int mesh_index) const {
+	std::vector<glm::vec3> triangles;
+	if (mesh_index >= model->getNumMeshes())
+		return triangles;
+
+	const ofMesh mesh = model->getCurrentAnimatedMesh(mesh_index);
+	const glm::mat4 matrix = model->getMeshHelper(mesh_index).matrix;
+	if (mesh.hasIndices())
+		for (ofIndexType i : mesh.getIndices())
+			triangles.push_back(glm::vec3(matrix * glm::vec4(mesh.getVertex(i), 1.0f)));
+	else
+		for (ofIndexType k = 0; k < mesh.getNumVertices(); k++)
+			triangles.push_back(glm::vec3(matrix * glm::vec4(mesh.getVertex(k), 1.0f)));
+	return triangles;
 }
 
 std::vector<glm::vec3> Model::collectTriangles(std::vector<ofFloatColor> * colors) const {

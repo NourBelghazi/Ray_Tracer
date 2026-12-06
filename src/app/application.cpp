@@ -4,6 +4,7 @@
 #include "scene/3d/primitive.h"
 #include "scene/3d/texturedplane.h"
 #include "scene/3d/parametriccurve.h"
+#include "scene/3d/beziersurface.h"
 #include "scene/2d/image.h"
 #include "color/convolution.h"
 #include "ofAppGLFWWindow.h"
@@ -32,7 +33,7 @@ void Application::setup()
     tree->visible = false;   // masque au demarrage : clic droit dans le panneau Scene pour l'afficher
   }
 
-  select_tool.setup(&scene);
+  select_tool.setup(&scene, &history);
   crop_tool.setup(&scene, &gui, &history);
   transform_tool.setup(&scene, &gui, &history);
   primitive_tool.setup(&scene, &gui, &history);
@@ -68,6 +69,8 @@ void Application::setup()
   gui.next_shape_button.addListener(this, &Application::onNextShapeClicked);
   gui.add_textured_plane_button.addListener(this, &Application::onAddTexturedPlaneClicked);
   gui.add_curve_button.addListener(this, &Application::onAddCurveClicked);
+  gui.add_bezier_surface_button.addListener(this, &Application::onAddBezierSurfaceClicked);
+  gui.add_mirror_button.addListener(this, &Application::onAddMirrorClicked);
   gui.ray_trace_button.addListener(this, &Application::onRayTraceClicked);
   gui.ray_march_button.addListener(this, &Application::onRayMarchClicked);
   gui.histogram_button.addListener(this, &Application::onHistogramClicked);
@@ -124,7 +127,7 @@ void Application::update()
   // mode vol (Sasha) : W/A/S/D deplacent la camera ; mode orbite : CameraController
   scene.camera.update();
   camera_controller.update();
-  if (ray_traced_visible && scene.camera.getGlobalTransformMatrix() != ray_traced_camera)
+  if (ray_traced_visible && cameraMovedSinceRayTrace())
     hideRayTrace();
   else if (ray_traced_visible && history.getVersion() != ray_traced_version)
     hideRayTrace("Scène modifiée : relancez le lancer de rayons pour voir le nouveau rendu");
@@ -789,6 +792,27 @@ void Application::onAddCurveClicked() {
 	history.push(std::make_unique<AddAction>(added));
 }
 
+void Application::onAddMirrorClicked() {
+	SceneObject * added = scene.loadModel(ofToDataPath("mirror/mirror.obj"));
+	if (!added) {
+		gui.showMessage("Miroir : impossible de charger mirror/mirror.obj", true);
+		return;
+	}
+	Model * mirror = dynamic_cast<Model *>(added);
+	if (mirror)
+		mirror->mirror_mesh = 0;
+	history.push(std::make_unique<AddAction>(added));
+}
+
+void Application::onAddBezierSurfaceClicked() {
+	auto surface = std::make_unique<BezierSurface>();
+	surface->camera = &scene.camera;
+	surface->setup();
+	surface->setPosition(0, 40, 0);
+	SceneObject * added = scene.add(std::move(surface));
+	history.push(std::make_unique<AddAction>(added));
+}
+
 void Application::onRayTraceClicked() {
 	if (ray_traced_visible) {
 		hideRayTrace();
@@ -808,6 +832,15 @@ void Application::onRayTraceClicked() {
 	const float seconds = (ofGetElapsedTimeMillis() - start) / 1000.0f;
 	gui.showMessage("Lancer de rayons : " + ofToString(ray_tracer.getTargetCount()) + " objet(s), "
 		+ ofToString(seconds, 1) + " s (Échap, Ctrl+Z ou bouger la caméra pour revenir)");
+}
+
+bool Application::cameraMovedSinceRayTrace() const {
+	const glm::mat4 now = scene.camera.getGlobalTransformMatrix();
+	for (int column = 0; column < 4; column++)
+		for (int row = 0; row < 4; row++)
+			if (std::abs(now[column][row] - ray_traced_camera[column][row]) > 0.001f)
+				return true;
+	return false;
 }
 
 void Application::hideRayTrace(const std::string & message) {

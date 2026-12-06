@@ -16,6 +16,7 @@ struct RayHit
   glm::vec3 normal;
   ofColor color;
   bool lit = true;
+  float reflectivity = 0.0f;
   const SceneObject * object = nullptr;
 };
 
@@ -25,9 +26,11 @@ public:
 
   glm::vec3 light_position = glm::vec3(150.0f, 200.0f, 250.0f);
   ofColor background = ofColor(30, 30, 34);
+  int max_depth = 4;
 
   void collect(const Scene & scene);
   bool trace(const Ray & ray, RayHit & hit) const;
+  ofColor shade(const Ray & ray, int depth) const;
   void render(const ofCamera & camera, int width, int height, ofPixels & pixels);
   size_t getTargetCount() const;
 
@@ -48,6 +51,16 @@ private:
     Mesh
   };
 
+  struct BvhNode
+  {
+    glm::vec3 low;
+    glm::vec3 high;
+    int left = -1;
+    int right = -1;
+    int first = 0;
+    int count = 0;
+  };
+
   struct Target
   {
     Kind kind;
@@ -60,6 +73,8 @@ private:
     glm::vec3 low;
     glm::vec3 high;
     std::vector<glm::vec3> triangles;
+    std::vector<BvhNode> nodes;
+    std::vector<ofColor> triangle_colors;
     const ofPixels * pixels = nullptr;
     glm::vec3 u_map;
     glm::vec3 v_map;
@@ -67,11 +82,15 @@ private:
     glm::vec2 uv_offset = glm::vec2(0.0f);
     float tile = 1.0f;
     int wrap = 0;
+    float reflectivity = 0.0f;
   };
 
   std::vector<Target> targets;
 
   void addTarget(Kind kind, const SceneObject & object, const glm::mat4 & to_world);
-  bool intersectTarget(const Target & target, const Ray & world_ray, float & t, glm::vec3 & normal, glm::vec3 & local_point) const;
+  bool intersectTarget(const Target & target, const Ray & world_ray, float & t, glm::vec3 & normal, glm::vec3 & local_point, int & triangle) const;
   static ofColor sampleTexture(const Target & target, const glm::vec3 & local_point);
+  static void buildBvh(Target & target);
+  static int buildNode(Target & target, std::vector<int> & order, const std::vector<glm::vec3> & centers, int first, int count);
+  static bool hitsBounds(const Ray & ray, const glm::vec3 & low, const glm::vec3 & high, float max_t);
 };

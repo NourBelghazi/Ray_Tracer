@@ -2,6 +2,7 @@
 #include "scene/3d/primitive.h"
 #include "scene/3d/texturedplane.h"
 #include "scene/3d/parametriccurve.h"
+#include "scene/3d/beziersurface.h"
 #include <algorithm>
 #include <cmath>
 
@@ -207,9 +208,31 @@ void RayTracer::collect(const Scene & scene)
         targets.back().triangles = primitive->collectTriangles();
         break;
       }
+      if (primitive->finish == 3)
+        targets.back().reflectivity = 0.85f;
     } else if (const Model * model = dynamic_cast<const Model *>(&object)) {
-      addTarget(Kind::Mesh, object, world * model->getLocalMatrix());
-      targets.back().triangles = model->collectTriangles();
+      if (model->mirror_mesh >= 0) {
+        for (unsigned int m = 0; m < model->model->getNumMeshes(); m++) {
+          addTarget(Kind::Mesh, object, world * model->getLocalMatrix());
+          targets.back().triangles = model->collectMeshTriangles(m);
+          if (static_cast<int>(m) == model->mirror_mesh)
+            targets.back().reflectivity = 0.9f;
+        }
+      } else {
+        addTarget(Kind::Mesh, object, world * model->getLocalMatrix());
+        Target & target = targets.back();
+        std::vector<ofFloatColor> colors;
+        target.triangles = model->collectTriangles(&colors);
+        if (model->color_mode != 2 && colors.size() == target.triangles.size()) {
+          const ofFloatColor fill = model->getFillColor();
+          for (size_t i = 0; i + 2 < colors.size(); i += 3) {
+            ofFloatColor color = (colors[i] + colors[i + 1] + colors[i + 2]) / 3.0f;
+            if (model->color_mode == 1)
+              color *= fill;
+            target.triangle_colors.push_back(ofColor(color));
+          }
+        }
+      }
     } else if (const TexturedPlane * plane = dynamic_cast<const TexturedPlane *>(&object)) {
       addTarget(Kind::Rectangle, object, world);
       Target & target = targets.back();
@@ -239,6 +262,11 @@ void RayTracer::collect(const Scene & scene)
       const ofMesh tube = ParametricCurve::buildTube(curve->sample(), curve->thickness);
       for (ofIndexType index : tube.getIndices())
         targets.back().triangles.push_back(tube.getVertex(index));
+    } else if (const BezierSurface * surface = dynamic_cast<const BezierSurface *>(&object)) {
+      addTarget(Kind::Mesh, object, world);
+      const ofMesh mesh = surface->buildMesh();
+      for (ofIndexType index : mesh.getIndices())
+        targets.back().triangles.push_back(mesh.getVertex(index));
     }
   });
 
@@ -251,11 +279,111 @@ void RayTracer::collect(const Scene & scene)
       target.low = glm::min(target.low, p);
       target.high = glm::max(target.high, p);
     }
+    buildBvh(target);
   }
 }
 
-bool RayTracer::intersectTarget(const Target & target, const Ray & world_ray, float & t, glm::vec3 & normal, glm::vec3 & local_point) const
+void RayTracer::buildBvh(Target & target)
 {
+  target.nodes.clear();
+  const int count = static_cast<int>(target.triangles.size() / 3);
+  if (count == 0)
+    return;
+
+  std::vector<int> order(count);
+  std::vector<glm::vec3> centers(count);
+  for (int i = 0; i < count; i++) {
+    order[i] = i;
+    centers[i] = (target.triangles[i * 3] + target.triangles[i * 3 + 1] + target.triangles[i * 3 + 2]) / 3.0f;
+  }
+
+  buildNode(target, order, centers, 0, count);
+
+  std::vector<glm::vec3> sorted;
+  sorted.reserve(count * 3);
+  for (int i = 0; i < count; i++)
+    for (int k = 0; k < 3; k++)
+      sorted.push_back(target.triangles[order[i] * 3 + k]);
+  target.triangles = sorted;
+
+  if (static_cast<int>(target.triangle_colors.size()) == count) {
+    std::vector<ofColor> sorted_colors;
+    sorted_colors.reserve(count);
+    for (int i = 0; i < count; i++)
+      sorted_colors.push_back(target.triangle_colors[order[i]]);
+    target.triangle_colors = sorted_colors;
+  }
+}
+
+int RayTracer::buildNode(Target & target, std::vector<int> & order, const std::vector<glm::vec3> & centers, int first, int count)
+{
+  const int index = static_cast<int>(target.nodes.size());
+  target.nodes.push_back(BvhNode());
+
+  glm::vec3 low = target.triangles[order[first] * 3];
+  glm::vec3 high = low;
+  glm::vec3 center_low = centers[order[first]];
+  glm::vec3 center_high = center_low;
+  for (int i = first; i < first + count; i++) {
+    for (int k = 0; k < 3; k++) {
+      low = glm::min(low, target.triangles[order[i] * 3 + k]);
+      high = glm::max(high, target.triangles[order[i] * 3 + k]);
+    }
+    center_low = glm::min(center_low, centers[order[i]]);
+    center_high = glm::max(center_high, centers[order[i]]);
+  }
+  target.nodes[index].low = low;
+  target.nodes[index].high = high;
+
+  if (count <= 4) {
+    target.nodes[index].first = first;
+    target.nodes[index].count = count;
+    return index;
+  }
+
+  const glm::vec3 size = center_high - center_low;
+  int axis = 0;
+  if (size.y > size[axis])
+    axis = 1;
+  if (size.z > size[axis])
+    axis = 2;
+
+  const int half = count / 2;
+  std::nth_element(order.begin() + first, order.begin() + first + half, order.begin() + first + count,
+    [&centers, axis](int a, int b) { return centers[a][axis] < centers[b][axis]; });
+
+  const int left = buildNode(target, order, centers, first, half);
+  const int right = buildNode(target, order, centers, first + half, count - half);
+  target.nodes[index].left = left;
+  target.nodes[index].right = right;
+  return index;
+}
+
+bool RayTracer::hitsBounds(const Ray & ray, const glm::vec3 & low, const glm::vec3 & high, float max_t)
+{
+  float t_near = 0.0f;
+  float t_far = max_t;
+  for (int axis = 0; axis < 3; axis++) {
+    if (std::abs(ray.direction[axis]) < 1e-8f) {
+      if (ray.origin[axis] < low[axis] || ray.origin[axis] > high[axis])
+        return false;
+      continue;
+    }
+    float t1 = (low[axis] - ray.origin[axis]) / ray.direction[axis];
+    float t2 = (high[axis] - ray.origin[axis]) / ray.direction[axis];
+    if (t1 > t2)
+      std::swap(t1, t2);
+    t_near = std::max(t_near, t1);
+    t_far = std::min(t_far, t2);
+    if (t_near > t_far)
+      return false;
+  }
+  return true;
+}
+
+bool RayTracer::intersectTarget(const Target & target, const Ray & world_ray, float & t, glm::vec3 & normal, glm::vec3 & local_point, int & triangle) const
+{
+  triangle = -1;
   Ray ray;
   ray.origin = glm::vec3(target.to_local * glm::vec4(world_ray.origin, 1.0f));
   ray.direction = glm::vec3(target.to_local * glm::vec4(world_ray.direction, 0.0f));
@@ -283,19 +411,31 @@ bool RayTracer::intersectTarget(const Target & target, const Ray & world_ray, fl
     }
     break;
   case Kind::Mesh: {
-    float box_t;
-    glm::vec3 box_normal;
-    if (target.triangles.size() < 3 || !intersectBox(ray, target.low, target.high, box_t, box_normal))
+    if (target.nodes.empty())
       return false;
     float best = std::numeric_limits<float>::max();
-    for (size_t i = 0; i + 2 < target.triangles.size(); i += 3) {
-      float candidate;
-      glm::vec3 candidate_normal;
-      if (intersectTriangle(ray, target.triangles[i], target.triangles[i + 1], target.triangles[i + 2], candidate, candidate_normal)
-        && candidate < best) {
-        best = candidate;
-        local_normal = candidate_normal;
-        found = true;
+    int pending[64];
+    int stack_size = 0;
+    pending[stack_size++] = 0;
+    while (stack_size > 0) {
+      const BvhNode & node = target.nodes[pending[--stack_size]];
+      if (!hitsBounds(ray, node.low, node.high, best))
+        continue;
+      if (node.left < 0) {
+        for (int k = node.first; k < node.first + node.count; k++) {
+          float candidate;
+          glm::vec3 candidate_normal;
+          if (intersectTriangle(ray, target.triangles[k * 3], target.triangles[k * 3 + 1], target.triangles[k * 3 + 2], candidate, candidate_normal)
+            && candidate < best) {
+            best = candidate;
+            local_normal = candidate_normal;
+            triangle = k;
+            found = true;
+          }
+        }
+      } else if (stack_size + 2 <= 64) {
+        pending[stack_size++] = node.left;
+        pending[stack_size++] = node.right;
       }
     }
     if (found)
@@ -345,14 +485,19 @@ bool RayTracer::trace(const Ray & ray, RayHit & hit) const
     float t;
     glm::vec3 normal;
     glm::vec3 local_point;
-    if (intersectTarget(target, ray, t, normal, local_point) && t < hit.t) {
+    int triangle;
+    if (intersectTarget(target, ray, t, normal, local_point, triangle) && t < hit.t) {
       hit.t = t;
       hit.point = ray.origin + t * ray.direction;
       hit.normal = normal;
       hit.object = target.object;
+      hit.reflectivity = target.reflectivity;
       if (target.pixels) {
         hit.color = sampleTexture(target, local_point);
         hit.lit = false;
+      } else if (triangle >= 0 && triangle < static_cast<int>(target.triangle_colors.size())) {
+        hit.color = target.triangle_colors[triangle];
+        hit.lit = true;
       } else {
         hit.color = target.color;
         hit.lit = true;
@@ -385,15 +530,28 @@ void RayTracer::render(const ofCamera & camera, int width, int height, ofPixels 
       ray.origin = near_point;
       ray.direction = glm::normalize(far_point - near_point);
 
-      RayHit hit;
-      ofColor color = background;
-      if (trace(ray, hit)) {
-        const glm::vec3 to_light = glm::normalize(light_position - hit.point);
-        const float diffuse = std::max(0.0f, glm::dot(hit.normal, to_light));
-        const float intensity = hit.lit ? 0.2f + 0.8f * diffuse : 1.0f;
-        color = ofColor(hit.color.r * intensity, hit.color.g * intensity, hit.color.b * intensity);
-      }
-      pixels.setColor(x, y, color);
+      pixels.setColor(x, y, shade(ray, 0));
     }
   }
+}
+
+ofColor RayTracer::shade(const Ray & ray, int depth) const
+{
+  RayHit hit;
+  if (!trace(ray, hit))
+    return background;
+
+  const glm::vec3 to_light = glm::normalize(light_position - hit.point);
+  const float diffuse = std::max(0.0f, glm::dot(hit.normal, to_light));
+  const float intensity = hit.lit ? 0.2f + 0.8f * diffuse : 1.0f;
+  ofColor color(hit.color.r * intensity, hit.color.g * intensity, hit.color.b * intensity);
+
+  if (hit.reflectivity > 0.0f && depth < max_depth) {
+    Ray bounce;
+    bounce.direction = glm::normalize(glm::reflect(ray.direction, hit.normal));
+    bounce.origin = hit.point + hit.normal * 0.05f;
+    const ofColor reflected = shade(bounce, depth + 1);
+    color = color.getLerped(reflected, hit.reflectivity);
+  }
+  return color;
 }

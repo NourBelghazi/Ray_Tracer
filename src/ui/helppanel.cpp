@@ -56,13 +56,16 @@ void HelpPanel::setup()
     { "C", "Mode de couleur suivant" },
     { "Filtrage", "Texture capturée : bilinéaire, trilinéaire, anisotrope" },
     { "L", "Boîte de délimitation (modèles et formes 3D)" },
+    { "Miroir", "Ajouter le miroir (reflète dans le lancer de rayons)" },
     { "Inspecteur", "Position, rotation, échelle, opacité" } });
 
   add("Formes 3D", {
     { "B", "Outil Formes 3D" },
     { "Glisser", "Dessiner la forme sur le sol (viser le sol)" },
     { "Clic", "Forme suivante : cube, pyramide, sphère, cylindre" },
-    { "F", "Finition : mat, satiné, brillant" } });
+    { "F", "Finition : mat, satiné, brillant, miroir" },
+    { "Surface de Bézier", "Ajouter une surface bicubique (4 x 4 points)" },
+    { "Glisser un point", "Surface sélectionnée : déplacer un point de contrôle" } });
 
   add("Caméra", {
     { "1 / 3 / 7", "Vue de face / de côté / de dessus" },

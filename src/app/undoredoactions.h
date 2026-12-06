@@ -49,6 +49,7 @@ struct TransformState
 	std::vector<glm::vec3> curve_points;
 	float curve_thickness = -1.0f;
 	bool curve_show_points = true;
+	std::vector<glm::vec3> surface_points;
 	std::string name;
 };
 

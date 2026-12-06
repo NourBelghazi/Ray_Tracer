@@ -2,6 +2,7 @@
 #include "scene/3d/model.h"
 #include "scene/3d/texturedplane.h"
 #include "scene/3d/parametriccurve.h"
+#include "scene/3d/beziersurface.h"
 #include "scene/2d/vectorshape.h"
 #include "scene/2d/image.h"
 
@@ -61,6 +62,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			state.curve_thickness = curve->thickness;
 			state.curve_show_points = curve->show_points;
 		}
+		if (const BezierSurface * surface = dynamic_cast<const BezierSurface *>(&element))
+			state.surface_points = surface->points;
 		state.name = element.name;
 		return state;
 	}
@@ -98,6 +101,7 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
             a.curve_points == b.curve_points &&
             a.curve_thickness == b.curve_thickness &&
             a.curve_show_points == b.curve_show_points &&
+            a.surface_points == b.surface_points &&
             a.name == b.name;
   }
 
@@ -152,6 +156,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			  curve->thickness = state.curve_thickness;
 			  curve->show_points = state.curve_show_points;
 		  }
+		  if (BezierSurface * surface = dynamic_cast<BezierSurface *>(element))
+			  surface->points = state.surface_points;
 		  element->name = state.name;
 	  }
   }

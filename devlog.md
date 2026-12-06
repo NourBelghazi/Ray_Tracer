@@ -185,6 +185,25 @@ de la matrice vue-projection, ce qui fonctionne aussi en projection orthogonale.
 La vue se ferme avec Échap, Ctrl+Z ou dès que la scène est modifiée, comme pour
 le lancer de rayons.
 
-* Sasha :
+* Sasha : Critère 8.3 (surface paramétrique) : surface de Bézier bicubique
+définie par une grille de 4 x 4 points de contrôle. Chaque point de la
+surface est calculé avec les polynômes de Bernstein cubiques en u et en v,
+et la normale avec le produit vectoriel des dérivées partielles, ce qui
+permet l'éclairage avec les quatre modèles d'illumination. La surface est
+échantillonnée en un maillage de triangles, qui est aussi rendu par le
+lancer de rayons. Le bouton Surface de Bézier dans le menu Formes 3D en
+ajoute une. Quand elle est sélectionnée, sa grille de contrôle s'affiche et
+on peut glisser ses points avec l'outil Sélection pour déformer la surface
+(dans le plan face à la caméra). L'ajout et chaque déplacement de point sont
+annulables (Ctrl+Z), et c'est indiqué dans l'Aide.
+
+* Sasha : Critère 9.2 (réflexion) : le lancer de rayons suit maintenant les
+reflets. Quand un rayon touche une surface réfléchissante, un rayon réfléchi
+est lancé (r = d - 2(d.n)n) depuis le point touché, jusqu'à 4 rebonds, et sa
+couleur est mélangée à celle de la surface. Deux éléments réfléchissent : la
+vitre du miroir (bouton Miroir dans le menu Modèles 3D, modèle
+mirror/mirror.obj, seul le verre réfléchit, pas le cadre) et les formes 3D
+avec la nouvelle finition Miroir (touche F), par exemple une sphère chromée.
+Ajout et changement de finition annulables (Ctrl+Z), indiqués dans l'Aide.
 
 * Nour :

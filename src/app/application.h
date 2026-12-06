@@ -117,10 +117,13 @@ private:
   void onNextShapeClicked();
   void onAddTexturedPlaneClicked();
   void onAddCurveClicked();
+  void onAddBezierSurfaceClicked();
+  void onAddMirrorClicked();
   void onRayTraceClicked();
   void onRayMarchClicked();
   void hideRayMarch(const std::string & message = "Retour à la scène");
   void hideRayTrace(const std::string & message = "Retour à la scène");
+  bool cameraMovedSinceRayTrace() const;
   void onHistogramClicked();
   void changeSettings(const std::function<void()> & change);
   void onSkyPresetClicked();

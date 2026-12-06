@@ -21,7 +21,8 @@ public:
 	int color_mode = 0;
 	float opacity = 0.55f;
 	int finish = 1;   // finition du materiau (2.2) : 0 mat, 1 satine, 2 brillant
-	static const int finish_count = 3;
+	static const int finish_count = 4;
+	int mirror_mesh = -1;
 	static std::string getFinishName(int finish);
 	static void applyFinish(ofMaterial & material, int finish);
 	int texture_filter = 0;
@@ -50,6 +51,7 @@ protected:
 	virtual glm::mat4 getLocalMatrix() const;
 	virtual void getLocalBounds(glm::vec3 & min, glm::vec3 & max) const;
 	virtual std::vector<glm::vec3> collectTriangles(std::vector<ofFloatColor> * colors = nullptr) const;
+	std::vector<glm::vec3> collectMeshTriangles(unsigned int mesh_index) const;
 	mutable ofMaterial material;
 	void resetMaterial() const;
 

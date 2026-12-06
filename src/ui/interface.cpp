@@ -59,6 +59,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
   finish_button.setup(label("Finition suivante (F)"));
   add_textured_plane_button.setup(label("Plan texturé"));
   add_curve_button.setup(label("Courbe par défaut"));
+  add_bezier_surface_button.setup(label("Surface de Bézier"));
+  add_mirror_button.setup(label("Miroir"));
   ray_trace_button.setup(label("Lancer de rayons"));
   ray_march_button.setup(label("Raymarching"));
 
@@ -111,8 +113,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
     &rename_button, &move_up_button, &move_down_button, &group_button, &ungroup_button, &convolution_button };
   section_controls[Files] = { &import_image_button, &import_model_button, &capture_button,
     &record_button, &record_duration, &record_frame_rate };
-  section_controls[Models] = { &variant_button, &color_mode_button, &texture_filter_button, &show_bounding_box };
-  section_controls[Shapes] = { &next_shape_button, &finish_button, &add_textured_plane_button };
+  section_controls[Models] = { &variant_button, &color_mode_button, &texture_filter_button, &show_bounding_box, &add_mirror_button };
+  section_controls[Shapes] = { &next_shape_button, &finish_button, &add_textured_plane_button, &add_bezier_surface_button };
   section_controls[Camera] = { &camera_active_name, &camera_next_button, &camera_add_button,
     &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
     &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
