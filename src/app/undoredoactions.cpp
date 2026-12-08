@@ -200,6 +200,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  settings.light_point = gui.light_point;
 	  settings.light_spot = gui.light_spot;
 	  settings.shading_model = gui.getShadingModel();
+	  settings.environment_map = gui.environment_map;
+	  settings.environment_exposure = gui.environment_exposure;
 	  return settings;
   }
 
@@ -228,7 +230,9 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 		  && a.light_directional == b.light_directional
 		  && a.light_point == b.light_point
 		  && a.light_spot == b.light_spot
-		  && a.shading_model == b.shading_model;
+		  && a.shading_model == b.shading_model
+		  && a.environment_map == b.environment_map
+		  && a.environment_exposure == b.environment_exposure;
   }
 
   void SettingsAction::apply(const SceneSettings & settings) {
@@ -258,6 +262,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  gui->light_point = settings.light_point;
 	  gui->light_spot = settings.light_spot;
 	  gui->setShadingModel(settings.shading_model);
+	  gui->environment_map = settings.environment_map;
+	  gui->environment_exposure = settings.environment_exposure;
   }
 
   

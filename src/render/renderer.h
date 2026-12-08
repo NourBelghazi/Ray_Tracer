@@ -61,12 +61,15 @@ public:
   bool light_point_on = true;
   bool light_spot_on = true;
   int shading_model = 3;
+  int environment_index = 0;
+  float environment_exposure = 1.0f;
 
   void setup();
   void draw(Scene& scene);
   void drawOnly(Scene& scene, const Filter& filter);
   void imageExport(const string name, const string extension) const;
   bool readDistanceAt(int x, int y, const ofCamera& camera, float& distance);
+  std::string getEnvironmentName() const;
 
   void drawBoundingBoxes(const Scene & scene);
 
@@ -79,6 +82,10 @@ private:
   ofLight ambient_light;
   ofLight directional_light;
   ofLight spot_light;
+
+  std::vector<ofFloatImage> environments;
+  std::vector<std::string> environment_names;
+  ofShader environment_shader;
 
   ofFbo scene_fbo;
   ofShader effects_shader;
@@ -95,6 +102,9 @@ private:
   void drawGrid(const ofCamera& camera);
   void drawFloor(const ofCamera& camera);
   void drawBackground(const ofCamera& camera);
+  void loadEnvironments();
+  bool hasEnvironment() const;
+  void drawEnvironment(const ofCamera& camera);
   // zone du sol sous le regard, partagee par la grille et le sol : centre, espacement, rayon
   void groundArea(const ofCamera& camera, glm::vec3& center, float& spacing, float& extent) const;
   void drawElements(const Scene& scene, bool screen_space, const Filter& filter = nullptr);

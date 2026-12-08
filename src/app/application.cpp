@@ -144,6 +144,11 @@ void Application::update()
   renderer.light_point_on = gui.light_point;
   renderer.light_spot_on = gui.light_spot;
   renderer.shading_model = gui.getShadingModel();
+  renderer.environment_index = gui.environment_map;
+  renderer.environment_exposure = gui.environment_exposure;
+  const std::string environment_label = style::label(renderer.getEnvironmentName());
+  if (gui.environment_name.getParameter().toString() != environment_label)
+    gui.environment_name = environment_label;
   transform_tool.update();
 
   inspector_panel.inspect(scene.getSingleSelection());

@@ -29,6 +29,11 @@ void Renderer::setup()
     "lighting_330_vs.glsl",
     "lighting_330_fs.glsl");
 
+  environment_shader.load(
+    "environment_330_vs.glsl",
+    "environment_330_fs.glsl");
+  loadEnvironments();
+
   // lumiere ponctuelle pour la 3D : en haut, a droite, devant la scene
   light.setup();
   light.setPointLight();
@@ -202,7 +207,14 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 
 	Model::lighting_shader->begin();
 	Model::lighting_shader->setUniform1i("shading_model", shading_model);
+	Model::lighting_shader->setUniform1i("environment_on", hasEnvironment() ? 1 : 0);
+	Model::lighting_shader->setUniform1i("environment_map", 5);
+	Model::lighting_shader->setUniform1f("environment_exposure", environment_exposure);
+	Model::lighting_shader->setUniformMatrix3f("view_to_world", glm::mat3_cast(camera.getGlobalOrientation()));
 	Model::lighting_shader->end();
+
+	if (hasEnvironment())
+		environments[environment_index - 1].getTexture().bind(5);
 
 	ofEnableLighting();
 	if (light_ambient_on)
@@ -214,6 +226,8 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 	if (light_spot_on)
 		spot_light.enable();
 	drawElements(scene, false, filter);
+	if (hasEnvironment())
+		environments[environment_index - 1].getTexture().unbind(5);
 	ambient_light.disable();
 	directional_light.disable();
 	light.disable();
@@ -313,6 +327,11 @@ void Renderer::drawBackground(const ofCamera& camera) {
   // fond en degrade, comme un ciel : couleur du ciel en haut de l'ecran, couleur de fond
   // a la ligne d'horizon, puis couleur de fond en dessous (le sol au loin).
   // Il est dessine dans l'image de la scene : les filtres s'y appliquent aussi.
+  if (hasEnvironment()) {
+    drawEnvironment(camera);
+    return;
+  }
+
   if (!background_gradient)
     return;
 
@@ -354,6 +373,70 @@ void Renderer::drawBackground(const ofCamera& camera) {
   ofPushStyle();
   ofDisableDepthTest();
   mesh.draw();
+  ofPopStyle();
+}
+
+void Renderer::loadEnvironments() {
+  ofDirectory directory("hdri");
+  if (!directory.exists())
+    return;
+  directory.allowExt("hdr");
+  directory.listDir();
+  directory.sort();
+
+  environments.resize(directory.size());
+  for (size_t i = 0; i < directory.size(); i++) {
+    environment_names.push_back(directory.getName(i));
+    if (!environments[i].load(directory.getPath(i)))
+      continue;
+    ofTexture& texture = environments[i].getTexture();
+    texture.generateMipmap();
+    texture.setTextureMinMagFilter(GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR);
+    texture.setTextureWrap(GL_REPEAT, GL_CLAMP_TO_EDGE);
+  }
+}
+
+bool Renderer::hasEnvironment() const {
+  if (environment_index < 1 || environment_index > static_cast<int>(environments.size()))
+    return false;
+  return environments[environment_index - 1].isAllocated();
+}
+
+std::string Renderer::getEnvironmentName() const {
+  if (environment_index < 1)
+    return "Aucun";
+  if (!hasEnvironment())
+    return "Introuvable (data/hdri)";
+  return environment_names[environment_index - 1];
+}
+
+void Renderer::drawEnvironment(const ofCamera& camera) {
+  const float width = ofGetWidth();
+  const float height = ofGetHeight();
+  const float tan_half = std::tan(ofDegToRad(camera.getFov() * 0.5f));
+  const float aspect = width / height;
+  const glm::vec3 forward = camera.getLookAtDir();
+  const glm::vec3 side = camera.getSideDir();
+  const glm::vec3 up = camera.getUpDir();
+
+  ofMesh mesh;
+  mesh.setMode(OF_PRIMITIVE_TRIANGLE_STRIP);
+  for (int row = 0; row < 2; row++) {
+    for (int column = 0; column < 2; column++) {
+      const float sx = column * 2.0f - 1.0f;
+      const float sy = 1.0f - row * 2.0f;
+      mesh.addVertex(glm::vec3(column * width, row * height, 0.0f));
+      mesh.addNormal(forward + side * (sx * tan_half * aspect) + up * (sy * tan_half));
+    }
+  }
+
+  ofPushStyle();
+  ofDisableDepthTest();
+  environment_shader.begin();
+  environment_shader.setUniformTexture("environment_map", environments[environment_index - 1].getTexture(), 5);
+  environment_shader.setUniform1f("environment_exposure", environment_exposure);
+  mesh.draw();
+  environment_shader.end();
   ofPopStyle();
 }
 

@@ -207,3 +207,21 @@ avec la nouvelle finition Miroir (touche F), par exemple une sphère chromée.
 Ajout et changement de finition annulables (Ctrl+Z), indiqués dans l'Aide.
 
 * Nour :
+
+## Semaine du 7 décembre 2026
+
+* Colombe :
+
+* Sasha : Critère 10.3 (éclairage environnemental) : deux images HDRI
+(cloître et ruines de l'abbaye de Bellapais, fichiers .hdr dans
+bin/data/hdri) éclairent la scène. Le curseur Environnement HDRI du menu
+Rendu choisit l'image (0 pour aucune) et le curseur Exposition HDRI règle son
+intensité. L'image, en projection équirectangulaire, est affichée comme fond
+qui tourne avec la caméra. Dans le shader d'illumination, chaque surface
+reçoit la lumière de l'environnement : un terme diffus lu dans la direction
+de la normale sur un niveau de mipmap flou, et un reflet lu dans la direction
+réfléchie, plus ou moins flou selon la brillance de la finition (net pour
+Miroir, flou pour Mat). Le résultat passe par un mappage de tons
+exponentiel, comme le fond. Les deux réglages sont annulables (Ctrl+Z).
+
+* Nour :

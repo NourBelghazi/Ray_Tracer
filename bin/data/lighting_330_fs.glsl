@@ -1,6 +1,7 @@
 #version 330
 
 #pragma include "lighting_330_functions.glsl"
+#pragma include "environment_330_functions.glsl"
 
 uniform sampler2D src_tex_unit0;
 uniform float usingTexture;
@@ -10,6 +11,8 @@ uniform vec4 mat_diffuse;
 uniform vec4 mat_specular;
 uniform vec4 mat_emissive;
 uniform int shading_model;
+uniform int environment_on;
+uniform mat3 view_to_world;
 
 in vec3 surface_position;
 in vec3 surface_normal;
@@ -65,5 +68,18 @@ void main()
   }
 
   vec3 result = ambient * ambient_base + diffuse * base.rgb + specular * mat_specular.rgb + mat_emissive.rgb;
+
+  if (environment_on == 1)
+  {
+    vec3 n = normalize(surface_normal);
+    vec3 r = reflect(normalize(surface_position), n);
+    vec3 reflectance = vec3(0.0);
+    if (shading_model != 0)
+      reflectance = mat_specular.rgb;
+    result += sampleEnvironment(view_to_world * n, 1.0) * base.rgb * (vec3(1.0) - reflectance);
+    float blur = 1.0 - clamp(log2(max(mat_shininess, 1.0)) / 7.0, 0.0, 1.0);
+    result += sampleEnvironment(view_to_world * r, blur) * reflectance;
+    result = toneMap(result);
+  }
   fragment_color = vec4(clamp(result, 0.0, 1.0), alpha);
 }

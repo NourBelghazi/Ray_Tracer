@@ -104,6 +104,8 @@ struct SceneSettings {
 	bool light_point = true;
 	bool light_spot = true;
 	int shading_model = 3;
+	int environment_map = 0;
+	float environment_exposure = 1.0f;
 };
 
 class SettingsAction : public Action {

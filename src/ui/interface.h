@@ -81,6 +81,9 @@ public:
   ofxToggle shading_gouraud;
   ofxToggle shading_phong;
   ofxToggle shading_blinn_phong;
+  ofxIntSlider environment_map;
+  ofxLabel environment_name;
+  ofxFloatSlider environment_exposure;
   ofxLabel filter_name;
 
   ofxToggle show_bounding_box;

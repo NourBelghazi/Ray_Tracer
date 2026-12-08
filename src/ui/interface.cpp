@@ -104,6 +104,9 @@ void Interface::setup(const std::vector<Tool*>& tools)
   shading_gouraud.setup(label("Illumination : Gouraud"), false);
   shading_phong.setup(label("Illumination : Phong"), false);
   shading_blinn_phong.setup(label("Illumination : Blinn-Phong"), true);
+  environment_map.setup(label("Environnement HDRI"), 0, 0, 2);
+  environment_name.setup(label("HDRI actif"), label("Aucun"));
+  environment_exposure.setup(label("Exposition HDRI"), 1.0f, 0.1f, 4.0f);
 
   // ---- contenu de chaque section (Outils et Dessin sont construits dans rebuildFlyout)
   section_names = { label("Outils"), label("Édition"), label("Fichiers"), label("Dessin"),
@@ -120,7 +123,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
     &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
     &camera_fly, &camera_touchpad, &camera_grid, &camera_floor, &floor_color, &camera_gizmo };
   section_controls[Render] = { &ray_trace_button, &ray_march_button, &light_ambient, &light_directional, &light_point, &light_spot,
-    &shading_lambert, &shading_gouraud, &shading_phong, &shading_blinn_phong, &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
+    &shading_lambert, &shading_gouraud, &shading_phong, &shading_blinn_phong,
+    &environment_map, &environment_name, &environment_exposure, &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
     &dof_blur, &dof_show_focus, &dof_focus_selection, &scene_filter, &filter_name, &histogram_button };
 
   rail.setup(section_names, label("Aide"));
