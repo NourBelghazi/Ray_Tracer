@@ -20,8 +20,8 @@ public:
 	static std::string getVariantName(int variant);
 	int color_mode = 0;
 	float opacity = 0.55f;
-	int finish = 1;   // finition du materiau (2.2) : 0 mat, 1 satine, 2 brillant
-	static const int finish_count = 4;
+	int finish = 1;   // finition du materiau (2.2) : 0 mat, 1 satine, 2 brillant, 3 miroir (9.2), 4 verre (9.3)
+	static const int finish_count = 5;
 	int mirror_mesh = -1;
 	static std::string getFinishName(int finish);
 	static void applyFinish(ofMaterial & material, int finish);

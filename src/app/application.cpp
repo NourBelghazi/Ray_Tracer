@@ -826,6 +826,7 @@ void Application::onRayTraceClicked() {
 
 	ray_marcher.visible = false;
 	const uint64_t start = ofGetElapsedTimeMillis();
+	ray_tracer.glass_ior = gui.glass_ior;
 	ray_tracer.collect(scene);
 	ofPixels pixels;
 	ray_tracer.render(scene.camera, std::max(1, ofGetWidth() / 4), std::max(1, ofGetHeight() / 4), pixels);

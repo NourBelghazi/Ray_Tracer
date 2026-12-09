@@ -32,6 +32,8 @@ std::string Model::getFinishName(int finish) {
 		return "Brillant";
 	case 3:
 		return "Miroir";
+	case 4:
+		return "Verre";
 	default:
 		return "Satiné";
 	}
@@ -59,6 +61,11 @@ void Model::applyFinish(ofMaterial & material, int finish) {
 	case 3:
 		material.setSpecularColor(ofColor(255));
 		material.setShininess(128);
+		break;
+	case 4:
+		// verre : reflet tres serre ; la refraction est calculee par le lancer de rayons (9.3)
+		material.setSpecularColor(ofColor(255));
+		material.setShininess(96);
 		break;
 	default:
 		material.setSpecularColor(ofColor(90));

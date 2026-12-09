@@ -17,6 +17,8 @@ struct RayHit
   ofColor color;
   bool lit = true;
   float reflectivity = 0.0f;
+  float transparency = 0.0f;   // verre (9.3) : part de la lumiere qui traverse la surface
+  bool front_face = true;      // vrai si le rayon entre dans l'objet, faux s'il en sort
   const SceneObject * object = nullptr;
 };
 
@@ -26,7 +28,8 @@ public:
 
   glm::vec3 light_position = glm::vec3(150.0f, 200.0f, 250.0f);
   ofColor background = ofColor(30, 30, 34);
-  int max_depth = 4;
+  int max_depth = 4;           // le verre demande au moins 2 rebonds : entree et sortie
+  float glass_ior = 1.5f;      // indice de refraction du verre (9.3), l'air vaut 1
 
   void collect(const Scene & scene);
   bool trace(const Ray & ray, RayHit & hit) const;
@@ -83,12 +86,14 @@ private:
     float tile = 1.0f;
     int wrap = 0;
     float reflectivity = 0.0f;
+    float transparency = 0.0f;
   };
 
   std::vector<Target> targets;
 
   void addTarget(Kind kind, const SceneObject & object, const glm::mat4 & to_world);
-  bool intersectTarget(const Target & target, const Ray & world_ray, float & t, glm::vec3 & normal, glm::vec3 & local_point, int & triangle) const;
+  bool intersectTarget(const Target & target, const Ray & world_ray, float & t, glm::vec3 & normal, glm::vec3 & local_point, int & triangle, bool & front_face) const;
+  ofColor refract(const Ray & ray, const RayHit & hit, int depth) const;
   static ofColor sampleTexture(const Target & target, const glm::vec3 & local_point);
   static void buildBvh(Target & target);
   static int buildNode(Target & target, std::vector<int> & order, const std::vector<glm::vec3> & centers, int first, int count);
