@@ -18,6 +18,7 @@ void HelpPanel::setup()
     { "Entrée", "Terminer la courbe (au moins 5 points)" },
     { "Retour arrière", "Retirer le dernier point de la courbe" },
     { "Courbe par défaut", "Ajouter une courbe de 6 points" },
+    { "Animer sur la courbe", "Les objets 3D sélectionnés suivent la courbe (re-cliquer pour arrêter)" },
     { "Inspecteur", "Courbe : type, épaisseur, couleur, points" },
     { "Échap", "Revenir à la sélection (annule la courbe en cours)" } });
 

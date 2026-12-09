@@ -56,6 +56,8 @@ void EditTracker::commit() {
 	std::vector<TransformState> after;
 
 	for (size_t i = 0; i < snapshot_elements.size(); i++) {
+		if (ignore && ignore(snapshot_elements[i]))
+			continue;
 		TransformState now = TransformAction::capture(*snapshot_elements[i]);
 		if (!TransformAction::isSame(now, snapshot_states[i])) {
 			changed.push_back(snapshot_elements[i]);

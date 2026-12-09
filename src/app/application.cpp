@@ -41,6 +41,7 @@ void Application::setup()
   vector_tool.setup(&scene, &gui, &history);
   camera_controller.setup(&scene, &gui);
   edit_tracker.setup(&scene, &gui, &palette, &history);
+  edit_tracker.ignore = [this](const SceneObject * object) { return curve_animator.isAnimated(object); };
 
   ofAddListener(gui.toolbar.tool_selected, this, &Application::onToolSelected);
   gui.import_image_button.addListener(this, &Application::onImportImageClicked);
@@ -69,6 +70,7 @@ void Application::setup()
   gui.next_shape_button.addListener(this, &Application::onNextShapeClicked);
   gui.add_textured_plane_button.addListener(this, &Application::onAddTexturedPlaneClicked);
   gui.add_curve_button.addListener(this, &Application::onAddCurveClicked);
+  gui.animate_curve_button.addListener(this, &Application::onAnimateCurveClicked);
   gui.add_bezier_surface_button.addListener(this, &Application::onAddBezierSurfaceClicked);
   gui.add_mirror_button.addListener(this, &Application::onAddMirrorClicked);
   gui.ray_trace_button.addListener(this, &Application::onRayTraceClicked);
@@ -150,6 +152,8 @@ void Application::update()
   if (gui.environment_name.getParameter().toString() != environment_label)
     gui.environment_name = environment_label;
   transform_tool.update();
+  curve_animator.duration = gui.animate_duration;
+  curve_animator.update(scene);
 
   inspector_panel.inspect(scene.getSingleSelection());
   gui.update();
@@ -795,6 +799,48 @@ void Application::onAddCurveClicked() {
 	curve->setPosition(0, 40, 0);
 	SceneObject * added = scene.add(std::move(curve));
 	history.push(std::make_unique<AddAction>(added));
+}
+
+void Application::onAnimateCurveClicked() {
+	if (curve_animator.isRunning()) {
+		curve_animator.stop();
+		gui.showMessage("Animation arrêtée : les objets reprennent leur place");
+		return;
+	}
+
+	// la courbe : celle de la selection, sinon la premiere de la scene
+	ParametricCurve * curve = nullptr;
+	std::vector<SceneObject *> riders;
+	for (SceneObject * object : scene.getSelection()) {
+		if (ParametricCurve * selected = dynamic_cast<ParametricCurve *>(object)) {
+			if (!curve)
+				curve = selected;
+		} else if (dynamic_cast<Element3D *>(object)) {
+			riders.push_back(object);
+		}
+	}
+	if (!curve)
+		scene.forEach([&curve](SceneObject & object, int) {
+			if (!curve)
+				curve = dynamic_cast<ParametricCurve *>(&object);
+		});
+	if (!curve) {
+		gui.showMessage("Ajoutez d'abord une courbe (Outils : Courbe par défaut)", true);
+		return;
+	}
+
+	// aucun objet choisi : une petite pyramide suit la courbe
+	if (riders.empty()) {
+		auto pyramid = std::make_unique<Primitive>(PrimitiveShape::Pyramid, 14.0f);
+		pyramid->camera = &scene.camera;
+		pyramid->finish = 2;
+		SceneObject * added = scene.add(std::move(pyramid));
+		history.push(std::make_unique<AddAction>(added));
+		riders.push_back(added);
+	}
+
+	curve_animator.start(curve, riders);
+	gui.showMessage(ofToString(riders.size()) + " objet(s) suivent la courbe (re-cliquer pour arrêter)");
 }
 
 void Application::onAddMirrorClicked() {

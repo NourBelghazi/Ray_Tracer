@@ -68,6 +68,8 @@ public:
   ofxButton next_shape_button;
   ofxButton add_textured_plane_button;
   ofxButton add_curve_button;
+  ofxButton animate_curve_button;   // courbe d'animation (8.5)
+  ofxFloatSlider animate_duration;
   ofxButton add_bezier_surface_button;
   ofxButton add_mirror_button;
   ofxButton ray_trace_button;
