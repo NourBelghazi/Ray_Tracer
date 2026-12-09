@@ -59,6 +59,7 @@ public:
   ofxButton texture_filter_button;
   ofxButton convolution_button;
   ofxButton finish_button;
+  ofxButton material_button;   // materiaux (7.2)
   ofxButton group_button;
   ofxButton ungroup_button;
   ofxButton capture_button;

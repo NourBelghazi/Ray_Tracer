@@ -39,6 +39,44 @@ std::string Model::getFinishName(int finish) {
 	}
 }
 
+// materiaux classiques (7.2) : reflectances ambiante, diffuse et speculaire
+// et exposant de brillance, d'apres la table de materiaux OpenGL classique
+struct MaterialPreset {
+	const char * name;
+	float ambient[3];
+	float diffuse[3];
+	float specular[3];
+	float shininess;   // fraction de 128
+};
+
+static const MaterialPreset material_presets[] = {
+	{ "Aucun",            { 0, 0, 0 },                   { 0, 0, 0 },                   { 0, 0, 0 },                      0 },
+	{ "Or",               { 0.247f, 0.200f, 0.075f },    { 0.752f, 0.606f, 0.226f },    { 0.628f, 0.556f, 0.366f },       0.4f },
+	{ "Cuivre",           { 0.191f, 0.074f, 0.023f },    { 0.704f, 0.270f, 0.083f },    { 0.257f, 0.138f, 0.086f },       0.1f },
+	{ "Chrome",           { 0.250f, 0.250f, 0.250f },    { 0.400f, 0.400f, 0.400f },    { 0.775f, 0.775f, 0.775f },       0.6f },
+	{ "Jade",             { 0.135f, 0.223f, 0.158f },    { 0.540f, 0.890f, 0.630f },    { 0.316f, 0.316f, 0.316f },       0.1f },
+	{ "Perle",            { 0.250f, 0.207f, 0.207f },    { 1.000f, 0.829f, 0.829f },    { 0.297f, 0.297f, 0.297f },       0.088f },
+	{ "Plastique rouge",  { 0.050f, 0.000f, 0.000f },    { 0.500f, 0.000f, 0.000f },    { 0.700f, 0.600f, 0.600f },       0.25f },
+	{ "Caoutchouc noir",  { 0.020f, 0.020f, 0.020f },    { 0.060f, 0.060f, 0.060f },    { 0.400f, 0.400f, 0.400f },       0.078f },
+};
+
+std::string Model::getMaterialName(int preset) {
+	return material_presets[std::max(0, std::min(preset, material_count - 1))].name;
+}
+
+void Model::applyMaterial(ofMaterial & material, int preset) {
+	const MaterialPreset & m = material_presets[std::max(0, std::min(preset, material_count - 1))];
+	material.setAmbientColor(ofFloatColor(m.ambient[0], m.ambient[1], m.ambient[2]));
+	material.setDiffuseColor(ofFloatColor(m.diffuse[0], m.diffuse[1], m.diffuse[2]));
+	material.setSpecularColor(ofFloatColor(m.specular[0], m.specular[1], m.specular[2]));
+	material.setShininess(std::max(1.0f, m.shininess * 128.0f));
+}
+
+ofColor Model::getMaterialColor(int preset) {
+	const MaterialPreset & m = material_presets[std::max(0, std::min(preset, material_count - 1))];
+	return ofFloatColor(m.diffuse[0], m.diffuse[1], m.diffuse[2]);
+}
+
 std::string Model::getTextureFilterName(int filter) {
 	if (filter == 1)
 		return "Trilinéaire";
@@ -192,7 +230,7 @@ void Model::drawForPicking() const {
 	ofPopMatrix();
 }
 void Model::drawVariant(bool picking) const {
-	if (variant == 0 && !picking) {
+	if (variant == 0 && !picking && material_preset == 0) {
 		drawOriginal();
 		return;
 	}
@@ -230,6 +268,9 @@ void Model::drawVariant(bool picking) const {
 			applyFinish(material, finish);
 			break;
 		}
+		// un materiau choisi (7.2) remplace la couleur et la finition des variantes simples
+		if (material_preset > 0 && (variant == 0 || variant == 1))
+			applyMaterial(material, material_preset);
 		material.begin();
 	}
 

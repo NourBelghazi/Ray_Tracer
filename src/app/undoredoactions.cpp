@@ -33,6 +33,7 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			state.color_mode = model->color_mode;
 			state.opacity = model->opacity;
 			state.finish = model->finish;
+			state.material_preset = model->material_preset;
 			state.texture_filter = model->texture_filter;
 			state.convolution = model->convolution;
 		}
@@ -81,6 +82,7 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
             a.color_mode == b.color_mode &&
             a.opacity == b.opacity &&
             a.finish == b.finish &&
+            a.material_preset == b.material_preset &&
             a.texture_filter == b.texture_filter &&
             a.convolution == b.convolution &&
             a.stroke_color == b.stroke_color &&
@@ -126,6 +128,7 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 			  model->color_mode = state.color_mode;
 			  model->opacity = state.opacity;
 			  model->finish = state.finish;
+			  model->material_preset = state.material_preset;
 			  model->texture_filter = state.texture_filter;
 			  model->convolution = state.convolution;
 		  }

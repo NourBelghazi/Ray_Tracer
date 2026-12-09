@@ -15,6 +15,7 @@ void InspectorPanel::setup()
   variant_name.setup(label("Variante"), "-");
   color_mode_name.setup(label("Mode de couleur"), "-");
   finish_name.setup(label("Finition"), label("Satiné"));
+  material_name.setup(label("Matériau"), label("Aucun"));
   texture_filter_name.setup(label("Filtrage"), label("Bilinéaire"));
   convolution_name.setup(label("Convolution"), label("Aucune"));
   texture_name.setup(label("Type"), label("Brique"));
@@ -116,6 +117,7 @@ void InspectorPanel::rebuildPanel(TargetKind kind)
   if (kind == TargetKind::Model3D || kind == TargetKind::Primitive3D) {
     panel.add(opacity);
     panel.add(&variant_name);
+    panel.add(&material_name);
     panel.add(&color_mode_name);
     panel.add(&texture_filter_name);
     panel.add(&convolution_name);
@@ -212,6 +214,7 @@ void InspectorPanel::loadFromTarget()
 	  setText(variant_name, style::label(Model::getVariantName(model->variant)));
 	  setText(color_mode_name, style::label(Model::getColorModeName(model->color_mode)));
 	  setText(finish_name, style::label(Model::getFinishName(model->finish)));
+	  setText(material_name, style::label(Model::getMaterialName(model->material_preset)));
 	  setText(texture_filter_name, style::label(Model::getTextureFilterName(model->texture_filter)));
 	  setText(convolution_name, style::label(getConvolutionName(model->convolution)));
   } else {
