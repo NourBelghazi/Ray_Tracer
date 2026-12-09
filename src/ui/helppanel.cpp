@@ -64,7 +64,7 @@ void HelpPanel::setup()
     { "B", "Outil Formes 3D" },
     { "Glisser", "Dessiner la forme sur le sol (viser le sol)" },
     { "Clic", "Forme suivante : cube, pyramide, sphère, cylindre" },
-    { "F", "Finition : mat, satiné, brillant, miroir" },
+    { "F", "Finition : mat, satiné, brillant, miroir, verre" },
     { "Matériau suivant", "Or, cuivre, chrome, jade, perle, plastique rouge, caoutchouc noir" },
     { "Surface de Bézier", "Ajouter une surface bicubique (4 x 4 points)" },
     { "Glisser un point", "Surface sélectionnée : déplacer un point de contrôle" } });
