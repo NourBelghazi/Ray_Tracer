@@ -146,6 +146,7 @@ void Application::update()
   renderer.light_directional_on = gui.light_directional;
   renderer.light_point_on = gui.light_point;
   renderer.light_spot_on = gui.light_spot;
+  updateMultiLights();
   renderer.shading_model = gui.getShadingModel();
   renderer.environment_index = gui.environment_map;
   renderer.environment_exposure = gui.environment_exposure;
@@ -791,6 +792,25 @@ void Application::onAddTexturedPlaneClicked() {
 	surface->setPosition(0, 40, 0);
 	SceneObject * added = scene.add(std::move(surface));
 	history.push(std::make_unique<AddAction>(added));
+}
+
+void Application::updateMultiLights() {
+	// lumieres multiples (7.4) : reglages du panneau Rendu vers le rendu
+	renderer.multi_lights_on = gui.multi_lights;
+	renderer.multi_lights_orbit = gui.multi_lights_orbit;
+	renderer.multi_lights_radius = gui.multi_lights_radius;
+	renderer.multi_lights_height = gui.multi_lights_height;
+	renderer.multi_lights_attenuation = gui.multi_lights_attenuation;
+
+	// le selecteur choisit la lumiere ; la couleur affichee est la sienne, et la modifier la change
+	const int index = ofClamp(static_cast<int>(gui.multi_light_index) - 1, 0, Renderer::multi_light_count - 1);
+	if (index != multi_light_shown) {
+		multi_light_shown = index;
+		gui.multi_light_color = renderer.multi_light_colors[index];
+	} else {
+		renderer.multi_light_colors[index] = gui.multi_light_color;
+	}
+	renderer.updateMultiLights(static_cast<float>(ofGetLastFrameTime()));
 }
 
 void Application::onAddCurveClicked() {

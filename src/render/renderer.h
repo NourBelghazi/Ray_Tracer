@@ -60,6 +60,17 @@ public:
   bool light_directional_on = true;
   bool light_point_on = true;
   bool light_spot_on = true;
+
+  // lumieres multiples (7.4) : 4 lumieres colorees qui tournent autour de la scene
+  static constexpr int multi_light_count = 4;
+  bool multi_lights_on = false;
+  bool multi_lights_orbit = true;
+  float multi_lights_radius = 110.0f;
+  float multi_lights_height = 70.0f;
+  float multi_lights_attenuation = 0.004f;   // terme lineaire : 1 / (1 + k d)
+  std::array<ofColor, multi_light_count> multi_light_colors = { {
+    ofColor(255, 60, 60), ofColor(60, 255, 90), ofColor(70, 110, 255), ofColor(255, 220, 50) } };
+  void updateMultiLights(float dt);
   int shading_model = 3;
   int environment_index = 0;
   float environment_exposure = 1.0f;
@@ -82,6 +93,9 @@ private:
   ofLight ambient_light;
   ofLight directional_light;
   ofLight spot_light;
+  std::array<ofLight, multi_light_count> multi_lights;
+  float multi_lights_angle = 0.0f;
+  void drawMultiLightMarkers() const;
 
   std::vector<ofFloatImage> environments;
   std::vector<std::string> environment_names;
