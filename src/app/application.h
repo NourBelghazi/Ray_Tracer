@@ -122,6 +122,8 @@ private:
   void onAddCurveClicked();
   void onAnimateCurveClicked();
   void onAddBezierSurfaceClicked();
+  void onAddTriangulationClicked();
+  void onNewPointsClicked();
   void onAddMirrorClicked();
   void onRayTraceClicked();
   void onRayMarchClicked();

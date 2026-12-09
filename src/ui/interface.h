@@ -72,6 +72,8 @@ public:
   ofxButton animate_curve_button;   // courbe d'animation (8.5)
   ofxFloatSlider animate_duration;
   ofxButton add_bezier_surface_button;
+  ofxButton add_triangulation_button;   // triangulation de Delaunay (8.1)
+  ofxButton new_points_button;
   ofxButton add_mirror_button;
   ofxButton ray_trace_button;
   ofxFloatSlider glass_ior;   // indice de refraction du verre (9.3)
