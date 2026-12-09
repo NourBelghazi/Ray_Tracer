@@ -98,6 +98,9 @@ public:
   ofxToggle shading_gouraud;
   ofxToggle shading_phong;
   ofxToggle shading_blinn_phong;
+  ofxToggle deferred;                 // rendu en differe (10.2)
+  ofxIntSlider deferred_lights;
+  ofxToggle deferred_buffers;
   ofxToggle shading_toon;    // rendu non realiste (7.5) : ombrage en aplats
   ofxToggle shading_gooch;   // rendu non realiste (7.5) : tons chauds et froids
   ofxIntSlider environment_map;

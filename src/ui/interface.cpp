@@ -120,6 +120,9 @@ void Interface::setup(const std::vector<Tool*>& tools)
   shading_gouraud.setup(label("Illumination : Gouraud"), false);
   shading_phong.setup(label("Illumination : Phong"), false);
   shading_blinn_phong.setup(label("Illumination : Blinn-Phong"), true);
+  deferred.setup(label("Rendu en différé"), false);
+  deferred_lights.setup(label("Différé : nombre de lumières"), 32, 0, 64);
+  deferred_buffers.setup(label("Différé : afficher le G-buffer"), false);
   shading_toon.setup(label("Illumination : Cartoon"), false);
   shading_gooch.setup(label("Illumination : Gooch"), false);
   environment_map.setup(label("Environnement HDRI"), 0, 0, 2);
@@ -146,6 +149,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
     &multi_lights, &multi_lights_orbit, &multi_lights_radius, &multi_lights_height, &multi_lights_attenuation,
     &multi_light_index, &multi_light_color,
     &shading_lambert, &shading_gouraud, &shading_phong, &shading_blinn_phong, &shading_toon, &shading_gooch,
+    &deferred, &deferred_lights, &deferred_buffers,
     &environment_map, &environment_name, &environment_exposure, &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
     &dof_blur, &dof_show_focus, &dof_focus_selection, &scene_filter, &filter_name, &histogram_button };
 
