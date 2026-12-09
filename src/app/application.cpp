@@ -5,6 +5,7 @@
 #include "scene/3d/texturedplane.h"
 #include "scene/3d/parametriccurve.h"
 #include "scene/3d/beziersurface.h"
+#include "scene/3d/triangulation.h"
 #include "scene/2d/image.h"
 #include "color/convolution.h"
 #include "ofAppGLFWWindow.h"
@@ -73,6 +74,8 @@ void Application::setup()
   gui.add_curve_button.addListener(this, &Application::onAddCurveClicked);
   gui.animate_curve_button.addListener(this, &Application::onAnimateCurveClicked);
   gui.add_bezier_surface_button.addListener(this, &Application::onAddBezierSurfaceClicked);
+  gui.add_triangulation_button.addListener(this, &Application::onAddTriangulationClicked);
+  gui.new_points_button.addListener(this, &Application::onNewPointsClicked);
   gui.add_mirror_button.addListener(this, &Application::onAddMirrorClicked);
   gui.ray_trace_button.addListener(this, &Application::onRayTraceClicked);
   gui.ray_march_button.addListener(this, &Application::onRayMarchClicked);
@@ -854,6 +857,38 @@ void Application::onAddMirrorClicked() {
 	if (mirror)
 		mirror->mirror_mesh = 0;
 	history.push(std::make_unique<AddAction>(added));
+}
+
+void Application::onAddTriangulationClicked() {
+	auto triangulation = std::make_unique<Triangulation>();
+	triangulation->camera = &scene.camera;
+	triangulation->setup();
+	SceneObject * added = scene.add(std::move(triangulation));
+	history.push(std::make_unique<AddAction>(added));
+	const Triangulation * created = static_cast<Triangulation *>(added);
+	gui.showMessage("Triangulation de Delaunay : " + ofToString(created->points.size()) + " points, "
+		+ ofToString(created->triangles.size()) + " triangles");
+}
+
+void Application::onNewPointsClicked() {
+	// nouveau nuage de points pour les triangulations selectionnees (ou la premiere de la scene)
+	std::vector<Triangulation *> targets;
+	for (SceneObject * object : scene.getSelection())
+		if (Triangulation * triangulation = dynamic_cast<Triangulation *>(object))
+			targets.push_back(triangulation);
+	if (targets.empty())
+		scene.forEach([&targets](SceneObject & object, int) {
+			if (targets.empty())
+				if (Triangulation * triangulation = dynamic_cast<Triangulation *>(&object))
+					targets.push_back(triangulation);
+		});
+	if (targets.empty()) {
+		gui.showMessage("Ajoutez d'abord une triangulation de Delaunay", true);
+		return;
+	}
+	for (Triangulation * triangulation : targets)
+		triangulation->generate();
+	gui.showMessage("Nouveaux points : " + ofToString(targets.front()->triangles.size()) + " triangles");
 }
 
 void Application::onAddBezierSurfaceClicked() {

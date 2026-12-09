@@ -63,6 +63,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
   animate_curve_button.setup(label("Animer sur la courbe"));
   animate_duration.setup(label("Durée d'un aller (s)"), 4.0f, 0.5f, 15.0f);
   add_bezier_surface_button.setup(label("Surface de Bézier"));
+  add_triangulation_button.setup(label("Triangulation de Delaunay"));
+  new_points_button.setup(label("Nouveaux points (triangulation)"));
   add_mirror_button.setup(label("Miroir"));
   ray_trace_button.setup(label("Lancer de rayons"));
   glass_ior.setup(label("Indice du verre"), 1.5f, 1.0f, 2.5f);
@@ -123,7 +125,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
   section_controls[Files] = { &import_image_button, &import_model_button, &capture_button,
     &record_button, &record_duration, &record_frame_rate };
   section_controls[Models] = { &variant_button, &material_button, &color_mode_button, &texture_filter_button, &show_bounding_box, &add_mirror_button };
-  section_controls[Shapes] = { &next_shape_button, &finish_button, &material_button, &add_textured_plane_button, &add_bezier_surface_button };
+  section_controls[Shapes] = { &next_shape_button, &finish_button, &material_button, &add_textured_plane_button, &add_bezier_surface_button,
+    &add_triangulation_button, &new_points_button };
   section_controls[Camera] = { &camera_active_name, &camera_next_button, &camera_add_button,
     &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
     &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,

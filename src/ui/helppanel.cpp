@@ -67,6 +67,7 @@ void HelpPanel::setup()
     { "F", "Finition : mat, satiné, brillant, miroir, verre" },
     { "Matériau suivant", "Or, cuivre, chrome, jade, perle, plastique rouge, caoutchouc noir" },
     { "Surface de Bézier", "Ajouter une surface bicubique (4 x 4 points)" },
+    { "Triangulation de Delaunay", "Nuage de 60 points relié en triangles (Nouveaux points : regénérer)" },
     { "Glisser un point", "Surface sélectionnée : déplacer un point de contrôle" } });
 
   add("Caméra", {
