@@ -26,6 +26,7 @@
 #include "app/history.h"
 #include "app/undoredoactions.h"
 #include "app/edittracker.h"
+#include "app/curveanimator.h"
 #include <set>
 
 class Application : public ofBaseApp
@@ -34,6 +35,7 @@ public:
 
   History history;
 	EditTracker edit_tracker;
+	CurveAnimator curve_animator;   // courbe d'animation (8.5)
   Scene scene;
   Renderer renderer;
   Recorder recorder;
@@ -117,6 +119,7 @@ private:
   void onNextShapeClicked();
   void onAddTexturedPlaneClicked();
   void onAddCurveClicked();
+  void onAnimateCurveClicked();
   void onAddBezierSurfaceClicked();
   void onAddMirrorClicked();
   void onRayTraceClicked();

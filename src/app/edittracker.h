@@ -16,6 +16,9 @@ public:
 	void update(bool mouse_over_interface);
 	void rename(SceneObject & target, const std::string & new_name);
 
+	// objets a ne pas inscrire dans l'historique (ex. animes par une courbe, 8.5)
+	std::function<bool(const SceneObject *)> ignore;
+
 private:
 	Scene * scene = nullptr;
 	Interface * gui = nullptr;

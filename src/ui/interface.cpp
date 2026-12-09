@@ -59,6 +59,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
   finish_button.setup(label("Finition suivante (F)"));
   add_textured_plane_button.setup(label("Plan texturé"));
   add_curve_button.setup(label("Courbe par défaut"));
+  animate_curve_button.setup(label("Animer sur la courbe"));
+  animate_duration.setup(label("Durée d'un aller (s)"), 4.0f, 0.5f, 15.0f);
   add_bezier_surface_button.setup(label("Surface de Bézier"));
   add_mirror_button.setup(label("Miroir"));
   ray_trace_button.setup(label("Lancer de rayons"));
@@ -269,6 +271,8 @@ void Interface::rebuildFlyout()
     // outils, puis les options de l'outil actif juste en dessous
     toolbar.addTogglesTo(flyout);
     flyout.add(&add_curve_button);
+    flyout.add(&animate_curve_button);
+    flyout.add(&animate_duration);
     if (show_saturation)
       flyout.add(&saturation);
     if (show_transform) {
