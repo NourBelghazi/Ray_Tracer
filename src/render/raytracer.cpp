@@ -208,6 +208,8 @@ void RayTracer::collect(const Scene & scene)
         targets.back().triangles = primitive->collectTriangles();
         break;
       }
+      if (primitive->material_preset > 0)
+        targets.back().color = Model::getMaterialColor(primitive->material_preset);
       if (primitive->finish == 3)
         targets.back().reflectivity = 0.85f;
     } else if (const Model * model = dynamic_cast<const Model *>(&object)) {
@@ -223,7 +225,9 @@ void RayTracer::collect(const Scene & scene)
         Target & target = targets.back();
         std::vector<ofFloatColor> colors;
         target.triangles = model->collectTriangles(&colors);
-        if (model->color_mode != 2 && colors.size() == target.triangles.size()) {
+        if (model->material_preset > 0)
+          target.color = Model::getMaterialColor(model->material_preset);   // materiau (7.2)
+        else if (model->color_mode != 2 && colors.size() == target.triangles.size()) {
           const ofFloatColor fill = model->getFillColor();
           for (size_t i = 0; i + 2 < colors.size(); i += 3) {
             ofFloatColor color = (colors[i] + colors[i + 1] + colors[i + 2]) / 3.0f;

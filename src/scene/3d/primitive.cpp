@@ -48,6 +48,8 @@ void Primitive::drawOriginal() const
   material.setDiffuseColor(getFillColor());
   material.setAmbientColor(getFillColor() * 0.3f);
   applyFinish(material, finish);
+  if (material_preset > 0)
+    applyMaterial(material, material_preset);   // materiau classique (7.2)
 
   material.begin();
   mesh.draw();

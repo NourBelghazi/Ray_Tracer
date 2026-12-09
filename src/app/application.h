@@ -100,6 +100,7 @@ private:
   void onColorModeClicked();
   void onFinishClicked();
   void cycleFinish();
+  void onMaterialClicked();
   void onTextureFilterClicked();
   void cycleTextureFilter();
   void onConvolutionClicked();

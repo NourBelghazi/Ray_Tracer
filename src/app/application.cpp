@@ -59,6 +59,7 @@ void Application::setup()
   gui.texture_filter_button.addListener(this, &Application::onTextureFilterClicked);
   gui.convolution_button.addListener(this, &Application::onConvolutionClicked);
   gui.finish_button.addListener(this, &Application::onFinishClicked);
+  gui.material_button.addListener(this, &Application::onMaterialClicked);
   gui.group_button.addListener(this, &Application::onGroupClicked);
   gui.ungroup_button.addListener(this, &Application::onUngroupClicked);
   gui.capture_button.addListener(this, &Application::onCaptureClicked);
@@ -955,6 +956,31 @@ void Application::cycleFinish() {
 
 	if (!changed.empty())
 		history.push(std::make_unique<TransformAction>(changed, before, after));
+}
+
+void Application::onMaterialClicked() {
+	// materiaux (7.2) : formes creees et modeles importes de la selection
+	std::vector<SceneObject *> changed;
+	std::vector<TransformState> before;
+	std::vector<TransformState> after;
+
+	for (SceneObject * object : scene.getSelection()) {
+		Model * model = dynamic_cast<Model *>(object);
+		if (!model)
+			continue;
+		changed.push_back(model);
+		before.push_back(TransformAction::capture(*model));
+		model->material_preset = (model->material_preset + 1) % Model::material_count;
+		after.push_back(TransformAction::capture(*model));
+	}
+
+	if (changed.empty()) {
+		gui.showMessage("Sélectionnez une forme ou un modèle 3D", true);
+		return;
+	}
+	history.push(std::make_unique<TransformAction>(changed, before, after));
+	if (changed.size() == 1)
+		gui.showMessage("Matériau : " + Model::getMaterialName(static_cast<Model *>(changed.front())->material_preset));
 }
 
 void Application::renameSelection() {

@@ -50,6 +50,7 @@ private:
   ofxButton change_wrap_button;
   ofxLabel wrap_name;
   ofxLabel finish_name;
+  ofxLabel material_name;   // materiau (7.2)
   ofxLabel variant_name;
   ofxLabel color_mode_name;
   ofxLabel texture_filter_name;

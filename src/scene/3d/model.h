@@ -25,6 +25,12 @@ public:
 	int mirror_mesh = -1;
 	static std::string getFinishName(int finish);
 	static void applyFinish(ofMaterial & material, int finish);
+	// materiaux (7.2) : 0 = aucun (couleur de remplissage + finition), puis 7 materiaux classiques
+	int material_preset = 0;
+	static const int material_count = 8;
+	static std::string getMaterialName(int preset);
+	static void applyMaterial(ofMaterial & material, int preset);
+	static ofColor getMaterialColor(int preset);
 	int texture_filter = 0;
 	static const int texture_filter_count = 3;
 	static std::string getTextureFilterName(int filter);

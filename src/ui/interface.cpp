@@ -57,6 +57,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   // ---- Formes 3D (4.2) : la finition ne concerne que les formes creees
   next_shape_button.setup(label("Forme suivante (clic)"));
   finish_button.setup(label("Finition suivante (F)"));
+  material_button.setup(label("Matériau suivant"));
   add_textured_plane_button.setup(label("Plan texturé"));
   add_curve_button.setup(label("Courbe par défaut"));
   add_bezier_surface_button.setup(label("Surface de Bézier"));
@@ -116,8 +117,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
     &rename_button, &move_up_button, &move_down_button, &group_button, &ungroup_button, &convolution_button };
   section_controls[Files] = { &import_image_button, &import_model_button, &capture_button,
     &record_button, &record_duration, &record_frame_rate };
-  section_controls[Models] = { &variant_button, &color_mode_button, &texture_filter_button, &show_bounding_box, &add_mirror_button };
-  section_controls[Shapes] = { &next_shape_button, &finish_button, &add_textured_plane_button, &add_bezier_surface_button };
+  section_controls[Models] = { &variant_button, &material_button, &color_mode_button, &texture_filter_button, &show_bounding_box, &add_mirror_button };
+  section_controls[Shapes] = { &next_shape_button, &finish_button, &material_button, &add_textured_plane_button, &add_bezier_surface_button };
   section_controls[Camera] = { &camera_active_name, &camera_next_button, &camera_add_button,
     &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
     &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
