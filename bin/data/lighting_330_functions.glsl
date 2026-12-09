@@ -71,3 +71,49 @@ void computeLighting(vec3 normal, vec3 surface, int specular_model, out vec3 amb
     }
   }
 }
+
+// ---- rendu non realiste (critere 7.5) ----
+
+// direction moyenne vers les lumieres actives, ponderee par leur intensite diffuse
+vec3 mainLightDirection(vec3 surface)
+{
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < 8; i++)
+  {
+    if (lights[i].enabled < 0.5 || lights[i].type < -0.5)
+      continue;
+    vec3 l = lights[i].type > 0.5 && lights[i].type < 1.5 ? lights[i].position.xyz : lights[i].position.xyz - surface;
+    float weight = dot(lights[i].diffuse.rgb, vec3(0.333));
+    if (length(l) > 0.0001)
+      sum += normalize(l) * weight;
+  }
+  return length(sum) > 0.0001 ? normalize(sum) : vec3(0.0, 0.0, 1.0);
+}
+
+// contour : assombrit les pixels dont la normale est presque perpendiculaire a la vue
+float silhouette(vec3 normal, vec3 surface)
+{
+  float facing = abs(dot(normalize(normal), normalize(-surface)));
+  return smoothstep(0.06, 0.14, facing);
+}
+
+// cartoon (cel shading) : l'eclairage diffus est ramene a 4 paliers, le reflet a un aplat blanc
+vec3 toonShade(vec3 normal, vec3 surface, vec3 base, vec3 ambient, vec3 diffuse, vec3 specular)
+{
+  float intensity = dot(diffuse, vec3(0.333));
+  float level = intensity > 0.85 ? 1.0 : intensity > 0.5 ? 0.75 : intensity > 0.2 ? 0.5 : 0.3;
+  float highlight = step(0.5, dot(specular, vec3(0.333)));
+  vec3 color = base * (level + 0.25 * dot(ambient, vec3(0.333))) + vec3(highlight * 0.6);
+  return mix(base * 0.08, color, silhouette(normal, surface));
+}
+
+// Gooch : le cote eclaire tire vers le jaune chaud, le cote ombre vers le bleu froid
+vec3 goochShade(vec3 normal, vec3 surface, vec3 base, vec3 specular)
+{
+  vec3 n = normalize(normal);
+  float t = (1.0 + dot(n, mainLightDirection(surface))) * 0.5;
+  vec3 cool = vec3(0.0, 0.0, 0.55) + 0.25 * base;
+  vec3 warm = vec3(0.3, 0.3, 0.0) + 0.5 * base;
+  vec3 color = mix(cool, warm, t) + specular * 0.5;
+  return mix(vec3(0.05), color, silhouette(normal, surface));
+}
