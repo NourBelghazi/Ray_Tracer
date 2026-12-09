@@ -874,6 +874,15 @@ void Application::onRayTraceClicked() {
 	ray_marcher.visible = false;
 	const uint64_t start = ofGetElapsedTimeMillis();
 	ray_tracer.glass_ior = gui.glass_ior;
+	ray_tracer.shadows = gui.ray_shadows;
+	ray_tracer.light_radius = gui.ray_light_size;
+	// la lumiere tourne autour de la scene a hauteur fixe ; 59 degres redonne la position d'origine (150, 200, 250)
+	const float light_angle = ofDegToRad(gui.ray_light_angle);
+	const float light_distance = std::sqrt(150.0f * 150.0f + 250.0f * 250.0f);
+	ray_tracer.light_position = glm::vec3(light_distance * std::cos(light_angle), 200.0f, light_distance * std::sin(light_angle));
+	ray_tracer.floor_enabled = gui.camera_floor;   // le sol (J) recoit les ombres
+	const ofColor floor_color = gui.floor_color;
+	ray_tracer.floor_color = ofColor(floor_color.r, floor_color.g, floor_color.b);
 	ray_tracer.collect(scene);
 	ofPixels pixels;
 	ray_tracer.render(scene.camera, std::max(1, ofGetWidth() / 4), std::max(1, ofGetHeight() / 4), pixels);

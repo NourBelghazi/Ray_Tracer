@@ -74,6 +74,9 @@ public:
   ofxButton add_bezier_surface_button;
   ofxButton add_mirror_button;
   ofxButton ray_trace_button;
+  ofxToggle ray_shadows;              // ombrage (9.4)
+  ofxFloatSlider ray_light_size;
+  ofxFloatSlider ray_light_angle;
   ofxFloatSlider glass_ior;   // indice de refraction du verre (9.3)
   ofxButton ray_march_button;
   ofxButton histogram_button;

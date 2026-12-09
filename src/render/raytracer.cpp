@@ -516,7 +516,67 @@ bool RayTracer::trace(const Ray & ray, RayHit & hit) const
       found = true;
     }
   }
+
+  // sol (9.4) : plan y = 0 en damier, pour recevoir les ombres
+  float t;
+  if (floor_enabled && intersectPlane(ray, glm::vec3(0.0f), glm::vec3(0.0f, 1.0f, 0.0f), t) && t < hit.t) {
+    hit.t = t;
+    hit.point = ray.origin + t * ray.direction;
+    hit.normal = ray.direction.y < 0.0f ? glm::vec3(0.0f, 1.0f, 0.0f) : glm::vec3(0.0f, -1.0f, 0.0f);
+    hit.object = nullptr;
+    hit.reflectivity = 0.0f;
+    hit.transparency = 0.0f;
+    hit.front_face = true;
+    const bool dark = (static_cast<int>(std::floor(hit.point.x / 40.0f)) + static_cast<int>(std::floor(hit.point.z / 40.0f))) & 1;
+    hit.color = dark ? floor_color * 0.8f : floor_color;
+    hit.lit = true;
+    found = true;
+  }
   return found;
+}
+
+float RayTracer::visibility(const glm::vec3 & point, const glm::vec3 & normal) const
+{
+  // fraction de la lumiere visible depuis le point (1 : eclaire, 0 : ombre complete).
+  // La lumiere est un disque de rayon light_radius, face au point : chaque echantillon
+  // lance un rayon d'ombre vers un point du disque. Un rayon bloque avant d'atteindre
+  // la lumiere ne compte pas ; les objets en verre laissent passer une partie de la lumiere.
+  if (!shadows)
+    return 1.0f;
+
+  const glm::vec3 origin = point + normal * 0.05f;
+  const glm::vec3 axis = glm::normalize(light_position - origin);
+  const glm::vec3 helper = std::abs(axis.y) < 0.9f ? glm::vec3(0.0f, 1.0f, 0.0f) : glm::vec3(1.0f, 0.0f, 0.0f);
+  const glm::vec3 u = glm::normalize(glm::cross(axis, helper));
+  const glm::vec3 v = glm::cross(axis, u);
+
+  const int samples = light_radius > 0.0f ? std::max(1, shadow_samples) : 1;
+  // rotation pseudo-aleatoire du motif d'echantillons pour chaque point : du bruit fin plutot que des bandes
+  const float jitter = glm::fract(std::sin(glm::dot(point, glm::vec3(12.9898f, 78.233f, 37.719f))) * 43758.5453f) * TWO_PI;
+  const float golden_angle = 2.39996323f;
+
+  float lit = 0.0f;
+  for (int i = 0; i < samples; i++) {
+    glm::vec3 target = light_position;
+    if (samples > 1) {
+      const float r = light_radius * std::sqrt((i + 0.5f) / samples);   // repartition uniforme sur le disque
+      const float angle = jitter + i * golden_angle;
+      target += u * (r * std::cos(angle)) + v * (r * std::sin(angle));
+    }
+    Ray shadow_ray;
+    shadow_ray.origin = origin;
+    const glm::vec3 to_target = target - origin;
+    const float distance = glm::length(to_target);
+    shadow_ray.direction = to_target / distance;
+
+    RayHit blocker;
+    blocker.t = distance;   // seuls les objets entre le point et la lumiere comptent
+    if (!trace(shadow_ray, blocker) || blocker.t >= distance)
+      lit += 1.0f;
+    else if (blocker.transparency > 0.0f)
+      lit += 0.6f * blocker.transparency;
+  }
+  return lit / samples;
 }
 
 size_t RayTracer::getTargetCount() const
@@ -554,7 +614,10 @@ ofColor RayTracer::shade(const Ray & ray, int depth) const
 
   const glm::vec3 to_light = glm::normalize(light_position - hit.point);
   const float diffuse = std::max(0.0f, glm::dot(hit.normal, to_light));
-  const float intensity = hit.lit ? 0.2f + 0.8f * diffuse : 1.0f;
+  // ombrage (9.4) : la part diffuse est multipliee par la fraction visible de la lumiere ;
+  // les surfaces non eclairees (images) sont seulement assombries dans l'ombre
+  const float shadow = (diffuse > 0.0f || !hit.lit) ? visibility(hit.point, hit.normal) : 0.0f;
+  const float intensity = hit.lit ? 0.2f + 0.8f * diffuse * shadow : 0.4f + 0.6f * shadow;
   ofColor color(hit.color.r * intensity, hit.color.g * intensity, hit.color.b * intensity);
 
   if (hit.reflectivity > 0.0f && depth < max_depth) {
