@@ -89,6 +89,7 @@ void HelpPanel::setup()
 
   add("Rendu", {
     { "Lancer de rayons", "Image calculée par rayons depuis la caméra" },
+    { "Ombres", "Rayons d'ombre vers la lumière ; taille de la lumière > 0 : ombres douces ; sol (J) inclus" },
     { "Échap ou Ctrl+Z", "Revenir à la scène (ou bouger la caméra)" },
     { "Raymarching", "Sphère, boîte et tore définis par SDF, en temps réel (Échap ou Ctrl+Z pour revenir)" },
     { "D", "Profondeur de champ" },

@@ -67,6 +67,9 @@ void Interface::setup(const std::vector<Tool*>& tools)
   new_points_button.setup(label("Nouveaux points (triangulation)"));
   add_mirror_button.setup(label("Miroir"));
   ray_trace_button.setup(label("Lancer de rayons"));
+  ray_shadows.setup(label("Ombres (lancer de rayons)"), true);
+  ray_light_size.setup(label("Ombres douces : taille lumière"), 30.0f, 0.0f, 100.0f);
+  ray_light_angle.setup(label("Ombres : direction lumière (°)"), 59.0f, 0.0f, 360.0f);
   glass_ior.setup(label("Indice du verre"), 1.5f, 1.0f, 2.5f);
   ray_march_button.setup(label("Raymarching"));
 
@@ -138,7 +141,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
     &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
     &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
     &camera_fly, &camera_touchpad, &camera_grid, &camera_floor, &floor_color, &camera_gizmo };
-  section_controls[Render] = { &ray_trace_button, &glass_ior, &ray_march_button, &light_ambient, &light_directional, &light_point, &light_spot,
+  section_controls[Render] = { &ray_trace_button, &ray_shadows, &ray_light_size, &ray_light_angle, &glass_ior, &ray_march_button,
+    &light_ambient, &light_directional, &light_point, &light_spot,
     &multi_lights, &multi_lights_orbit, &multi_lights_radius, &multi_lights_height, &multi_lights_attenuation,
     &multi_light_index, &multi_light_color,
     &shading_lambert, &shading_gouraud, &shading_phong, &shading_blinn_phong, &shading_toon, &shading_gooch,

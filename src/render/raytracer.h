@@ -29,6 +29,13 @@ public:
   glm::vec3 light_position = glm::vec3(150.0f, 200.0f, 250.0f);
   ofColor background = ofColor(30, 30, 34);
   int max_depth = 4;           // le verre demande au moins 2 rebonds : entree et sortie
+  // ombrage (9.4) : rayons d'ombre vers la lumiere ; une lumiere de taille non nulle donne des ombres douces
+  bool shadows = true;
+  float light_radius = 30.0f;
+  int shadow_samples = 16;
+  bool floor_enabled = false;              // sol (plan y = 0) qui recoit les ombres
+  ofColor floor_color = ofColor(150, 150, 160);
+  float visibility(const glm::vec3 & point, const glm::vec3 & normal) const;
   float glass_ior = 1.5f;      // indice de refraction du verre (9.3), l'air vaut 1
 
   void collect(const Scene & scene);
