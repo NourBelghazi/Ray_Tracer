@@ -852,7 +852,7 @@ void Application::onAnimateCurveClicked() {
 				curve = dynamic_cast<ParametricCurve *>(&object);
 		});
 	if (!curve) {
-		gui.showMessage("Ajoutez d'abord une courbe (Outils : Courbe par défaut)", true);
+		gui.showMessage("Ajoutez d'abord une courbe (Créer en 3D : Ajouter une courbe)", true);
 		return;
 	}
 
@@ -909,8 +909,16 @@ void Application::onNewPointsClicked() {
 		gui.showMessage("Ajoutez d'abord une triangulation de Delaunay", true);
 		return;
 	}
-	for (Triangulation * triangulation : targets)
+	std::vector<SceneObject *> changed;
+	std::vector<TransformState> before;
+	std::vector<TransformState> after;
+	for (Triangulation * triangulation : targets) {
+		changed.push_back(triangulation);
+		before.push_back(TransformAction::capture(*triangulation));
 		triangulation->generate();
+		after.push_back(TransformAction::capture(*triangulation));
+	}
+	history.push(std::make_unique<TransformAction>(changed, before, after));
 	gui.showMessage("Nouveaux points : " + ofToString(targets.front()->triangles.size()) + " triangles");
 }
 

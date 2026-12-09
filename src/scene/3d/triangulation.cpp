@@ -27,6 +27,13 @@ void Triangulation::generate()
   buildMeshes();
 }
 
+void Triangulation::setPoints(const std::vector<glm::vec3> & new_points)
+{
+  points = new_points;
+  triangles = delaunay(points);
+  buildMeshes();
+}
+
 namespace {
 
 struct Circle

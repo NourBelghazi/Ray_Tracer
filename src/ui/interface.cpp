@@ -59,19 +59,19 @@ void Interface::setup(const std::vector<Tool*>& tools)
   finish_button.setup(label("Finition suivante (F)"));
   material_button.setup(label("Matériau suivant"));
   add_textured_plane_button.setup(label("Plan texturé"));
-  add_curve_button.setup(label("Courbe par défaut"));
+  add_curve_button.setup(label("Ajouter une courbe"));
   animate_curve_button.setup(label("Animer sur la courbe"));
   animate_duration.setup(label("Durée d'un aller (s)"), 4.0f, 0.5f, 15.0f);
   add_bezier_surface_button.setup(label("Surface de Bézier"));
   add_triangulation_button.setup(label("Triangulation de Delaunay"));
   new_points_button.setup(label("Nouveaux points (triangulation)"));
-  add_mirror_button.setup(label("Miroir"));
-  ray_trace_button.setup(label("Lancer de rayons"));
-  ray_shadows.setup(label("Ombres (lancer de rayons)"), true);
-  ray_light_size.setup(label("Ombres douces : taille lumière"), 30.0f, 0.0f, 100.0f);
-  ray_light_angle.setup(label("Ombres : direction lumière (°)"), 59.0f, 0.0f, 360.0f);
+  add_mirror_button.setup(label("Miroir (lancer de rayons)"));
+  ray_trace_button.setup(label("Calculer l'image"));
+  ray_shadows.setup(label("Ombres"), true);
+  ray_light_size.setup(label("Ombres douces : taille de la lumière"), 30.0f, 0.0f, 100.0f);
+  ray_light_angle.setup(label("Direction de la lumière (°)"), 59.0f, 0.0f, 360.0f);
   glass_ior.setup(label("Indice du verre"), 1.5f, 1.0f, 2.5f);
-  ray_march_button.setup(label("Raymarching"));
+  ray_march_button.setup(label("Afficher le raymarching"));
 
   // ---- Caméra (5.1, 5.2)
   camera_active_name.setup(label("Caméra active"), label("Caméra 1"));
@@ -95,7 +95,7 @@ void Interface::setup(const std::vector<Tool*>& tools)
   camera_gizmo.setup(label("Repère XYZ (A)"), true);
 
   // ---- Rendu (5.5, filtres, histogramme)
-  dof_enabled.setup(label("Profondeur de champ (D)"), false);
+  dof_enabled.setup(label("Activer (D)"), false);
   dof_follow_target.setup(label("Mise au point sur le point visé"), true);
   dof_focus.setup(label("Distance nette"), 120.0f, 1.0f, 3000.0f);
   dof_range.setup(label("Plage nette"), 40.0f, 1.0f, 500.0f);
@@ -109,49 +109,71 @@ void Interface::setup(const std::vector<Tool*>& tools)
   light_directional.setup(label("Lumière directionnelle"), true);
   light_point.setup(label("Lumière ponctuelle"), true);
   light_spot.setup(label("Projecteur"), true);
-  multi_lights.setup(label("Lumières multiples (4)"), false);
-  multi_lights_orbit.setup(label("Lumières : rotation"), true);
-  multi_lights_radius.setup(label("Lumières : rayon"), 110.0f, 30.0f, 300.0f);
-  multi_lights_height.setup(label("Lumières : hauteur"), 70.0f, 5.0f, 250.0f);
-  multi_lights_attenuation.setup(label("Lumières : atténuation"), 0.004f, 0.0f, 0.03f);
+  multi_lights.setup(label("Activer (4 lumières)"), false);
+  multi_lights_orbit.setup(label("Rotation"), true);
+  multi_lights_radius.setup(label("Rayon"), 110.0f, 30.0f, 300.0f);
+  multi_lights_height.setup(label("Hauteur"), 70.0f, 5.0f, 250.0f);
+  multi_lights_attenuation.setup(label("Atténuation"), 0.004f, 0.0f, 0.03f);
   multi_light_index.setup(label("Lumière à régler"), 1, 1, 4);
   multi_light_color.setup(label("Couleur de la lumière"), ofColor(255, 60, 60), ofColor(0, 0), ofColor(255, 255));
-  shading_lambert.setup(label("Illumination : Lambert"), false);
-  shading_gouraud.setup(label("Illumination : Gouraud"), false);
-  shading_phong.setup(label("Illumination : Phong"), false);
-  shading_blinn_phong.setup(label("Illumination : Blinn-Phong"), true);
-  deferred.setup(label("Rendu en différé"), false);
-  deferred_lights.setup(label("Différé : nombre de lumières"), 32, 0, 64);
-  deferred_buffers.setup(label("Différé : afficher le G-buffer"), false);
-  shading_toon.setup(label("Illumination : Cartoon"), false);
-  shading_gooch.setup(label("Illumination : Gooch"), false);
-  environment_map.setup(label("Environnement HDRI"), 0, 0, 2);
+  shading_lambert.setup(label("Lambert"), false);
+  shading_gouraud.setup(label("Gouraud"), false);
+  shading_phong.setup(label("Phong"), false);
+  shading_blinn_phong.setup(label("Blinn-Phong"), true);
+  deferred.setup(label("Activer"), false);
+  deferred_lights.setup(label("Nombre de lumières"), 32, 0, 64);
+  deferred_buffers.setup(label("Afficher le G-buffer"), false);
+  shading_toon.setup(label("Cartoon"), false);
+  shading_gooch.setup(label("Gooch"), false);
+  environment_map.setup(label("Environnement"), 0, 0, 2);
   environment_name.setup(label("HDRI actif"), label("Aucun"));
-  environment_exposure.setup(label("Exposition HDRI"), 1.0f, 0.1f, 4.0f);
+  environment_exposure.setup(label("Exposition"), 1.0f, 0.1f, 4.0f);
 
-  // ---- contenu de chaque section (Outils et Dessin sont construits dans rebuildFlyout)
-  section_names = { label("Outils"), label("Édition"), label("Fichiers"), label("Dessin"),
-    label("Modèles 3D"), label("Formes 3D"), label("Caméra"), label("Rendu") };
-  section_controls.assign(SectionCount, {});
-  section_controls[Edit] = { &undo_button, &redo_button, &delete_button, &duplicate_button,
-    &rename_button, &move_up_button, &move_down_button, &group_button, &ungroup_button, &convolution_button };
-  section_controls[Files] = { &import_image_button, &import_model_button, &capture_button,
-    &record_button, &record_duration, &record_frame_rate };
-  section_controls[Models] = { &variant_button, &material_button, &color_mode_button, &texture_filter_button, &show_bounding_box, &add_mirror_button };
-  section_controls[Shapes] = { &next_shape_button, &finish_button, &material_button, &add_textured_plane_button, &add_bezier_surface_button,
-    &add_triangulation_button, &new_points_button };
-  section_controls[Camera] = { &camera_active_name, &camera_next_button, &camera_add_button,
-    &camera_show_others, &view_front_button, &view_side_button, &view_top_button,
-    &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
-    &camera_fly, &camera_touchpad, &camera_grid, &camera_floor, &floor_color, &camera_gizmo };
-  section_controls[Render] = { &ray_trace_button, &ray_shadows, &ray_light_size, &ray_light_angle, &glass_ior, &ray_march_button,
-    &light_ambient, &light_directional, &light_point, &light_spot,
-    &multi_lights, &multi_lights_orbit, &multi_lights_radius, &multi_lights_height, &multi_lights_attenuation,
-    &multi_light_index, &multi_light_color,
-    &shading_lambert, &shading_gouraud, &shading_phong, &shading_blinn_phong, &shading_toon, &shading_gooch,
-    &deferred, &deferred_lights, &deferred_buffers,
-    &environment_map, &environment_name, &environment_exposure, &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
-    &dof_blur, &dof_show_focus, &dof_focus_selection, &scene_filter, &filter_name, &histogram_button };
+  // ---- contenu de chaque section, en blocs avec un sous-titre (Outils et Dessin 2D sont construits dans rebuildFlyout)
+  section_names = { label("Outils"), label("Édition"), label("Fichiers"), label("Dessin 2D"),
+    label("Créer en 3D"), label("Apparence"), label("Caméra"), label("Lumières"), label("Rendu") };
+  section_blocks.assign(SectionCount, {});
+  section_blocks[Edit] = {
+    { label("Historique"), { &undo_button, &redo_button } },
+    { label("Sélection"), { &delete_button, &duplicate_button, &rename_button } },
+    { label("Ordre et groupes"), { &move_up_button, &move_down_button, &group_button, &ungroup_button } } };
+  section_blocks[Files] = {
+    { label("Importer"), { &import_image_button, &import_model_button } },
+    { label("Exporter"), { &capture_button, &record_button, &record_duration, &record_frame_rate } } };
+  section_blocks[Create] = {
+    { label("Formes"), { &next_shape_button, &add_textured_plane_button, &add_bezier_surface_button,
+      &add_triangulation_button, &new_points_button, &add_mirror_button } },
+    { label("Courbe"), { &add_curve_button, &animate_curve_button, &animate_duration } } };
+  section_blocks[Appearance] = {
+    { label("Modèle importé"), { &variant_button, &color_mode_button } },
+    { label("Surface"), { &material_button, &finish_button, &glass_ior } },
+    { label("Texture"), { &texture_filter_button, &convolution_button } },
+    { label("Affichage"), { &show_bounding_box } } };
+  section_blocks[Camera] = {
+    { label("Caméras"), { &camera_active_name, &camera_next_button, &camera_add_button, &camera_show_others } },
+    { label("Vues"), { &view_front_button, &view_side_button, &view_top_button, &camera_focus_button, &camera_reset_button } },
+    { label("Projection"), { &camera_fov, &camera_near, &camera_far, &camera_ortho } },
+    { label("Navigation"), { &camera_fly, &camera_touchpad } },
+    { label("Affichage"), { &camera_grid, &camera_floor, &floor_color, &camera_gizmo } } };
+  section_blocks[Lights] = {
+    { label("Lumières de base"), { &light_ambient, &light_directional, &light_point, &light_spot } },
+    { label("Lumières multiples"), { &multi_lights, &multi_lights_orbit, &multi_lights_radius, &multi_lights_height,
+      &multi_lights_attenuation, &multi_light_index, &multi_light_color } },
+    { label("Illumination"), { &shading_lambert, &shading_gouraud, &shading_phong, &shading_blinn_phong,
+      &shading_toon, &shading_gooch } },
+    { label("Environnement HDRI"), { &environment_map, &environment_name, &environment_exposure } } };
+  section_blocks[Render] = {
+    { label("Lancer de rayons"), { &ray_trace_button, &ray_shadows, &ray_light_size, &ray_light_angle } },
+    { label("Raymarching"), { &ray_march_button } },
+    { label("Rendu en différé"), { &deferred, &deferred_lights, &deferred_buffers } },
+    { label("Profondeur de champ"), { &dof_enabled, &dof_follow_target, &dof_focus, &dof_range, &dof_blur,
+      &dof_show_focus, &dof_focus_selection } },
+    { label("Image"), { &scene_filter, &filter_name, &histogram_button } } };
+
+  for (ofxGuiGroup& block : blocks) {
+    block.setup("");
+    block.unregisterMouseEvents();
+  }
 
   rail.setup(section_names, label("Aide"));
   help_panel.setup();
@@ -296,9 +318,6 @@ void Interface::rebuildFlyout()
   if (open_item == Tools) {
     // outils, puis les options de l'outil actif juste en dessous
     toolbar.addTogglesTo(flyout);
-    flyout.add(&add_curve_button);
-    flyout.add(&animate_curve_button);
-    flyout.add(&animate_duration);
     if (show_saturation)
       flyout.add(&saturation);
     if (show_transform) {
@@ -324,8 +343,16 @@ void Interface::rebuildFlyout()
       sky_color.addTo(flyout, mode);
     flyout.add(&sky_preset_button);
   } else {
-    for (ofxBaseGui* control : section_controls[open_item])
-      flyout.add(control);
+    const std::vector<Block>& section = section_blocks[open_item];
+    for (std::size_t i = 0; i < section.size() && i < blocks.size(); i++) {
+      blocks[i].clear();
+      blocks[i].setName(section[i].title);
+      if (blocks[i].isMinimized())
+        blocks[i].maximize();
+      for (ofxBaseGui* control : section[i].controls)
+        blocks[i].add(control);
+      flyout.add(&blocks[i]);
+    }
   }
 
   // memes couleurs pour tous : les controles membres ont ete construits avant le theme

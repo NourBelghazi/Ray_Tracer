@@ -51,6 +51,7 @@ struct TransformState
 	float curve_thickness = -1.0f;
 	bool curve_show_points = true;
 	std::vector<glm::vec3> surface_points;
+	std::vector<glm::vec3> triangulation_points;
 	std::string name;
 };
 
@@ -107,6 +108,21 @@ struct SceneSettings {
 	int shading_model = 3;
 	int environment_map = 0;
 	float environment_exposure = 1.0f;
+	bool multi_lights = false;
+	bool multi_lights_orbit = true;
+	float multi_lights_radius = 110.0f;
+	float multi_lights_height = 70.0f;
+	float multi_lights_attenuation = 0.004f;
+	int multi_light_index = 1;
+	ofColor multi_light_color;
+	bool deferred = false;
+	int deferred_lights = 32;
+	bool deferred_buffers = false;
+	bool ray_shadows = true;
+	float ray_light_size = 30.0f;
+	float ray_light_angle = 59.0f;
+	float glass_ior = 1.5f;
+	float animate_duration = 4.0f;
 };
 
 class SettingsAction : public Action {

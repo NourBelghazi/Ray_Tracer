@@ -24,9 +24,9 @@ std::string VectorTool::getName() const
 std::string VectorTool::getUsageHint() const
 {
   if (type == VectorType::Point)
-    return "Glisser : poser un point   Clic : forme suivante   Couleur et épaisseur : section Dessin";
+    return "Glisser : poser un point   Clic : forme suivante   Couleur et épaisseur : section Dessin 2D";
   return "Glisser : dessiner (" + VectorShape::typeName(type)
-    + ")   Clic : forme suivante   Couleurs et épaisseur : section Dessin";
+    + ")   Clic : forme suivante   Couleurs et épaisseur : section Dessin 2D";
 }
 
 CursorType VectorTool::getCursor(int x, int y) const

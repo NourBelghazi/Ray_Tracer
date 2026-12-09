@@ -188,7 +188,7 @@ void Renderer::deferredLight(int index, float time, glm::vec3 & position, ofFloa
   const float spread = std::fmod(index * 0.618034f, 1.0f);
   const float angle = time * (0.35f + 0.25f * spread) + index * 2.39996f;
   const float radius = 25.0f + 120.0f * spread;
-  const float height = 12.0f + 45.0f * (0.5f + 0.5f * std::sin(time * 0.9f + index * 1.7f));
+  const float height = 12.0f + 90.0f * (0.5f + 0.5f * std::sin(time * 0.9f + index * 1.7f));
   position = glm::vec3(radius * std::cos(angle), height, radius * std::sin(angle));
   color = ofFloatColor::fromHsb(std::fmod(index * 0.137f, 1.0f), 0.75f, 1.0f);
 }

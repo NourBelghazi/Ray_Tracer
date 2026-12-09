@@ -77,7 +77,7 @@ public:
   bool deferred_on = false;
   int deferred_light_count = 32;
   bool deferred_show_buffers = false;
-  float deferred_light_radius = 60.0f;
+  float deferred_light_radius = 90.0f;
   int shading_model = 3;
   int environment_index = 0;
   float environment_exposure = 1.0f;

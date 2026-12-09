@@ -138,12 +138,18 @@ public:
 private:
 
   // barre de gauche : survoler une section ouvre son panneau, cliquer l'epingle
-  enum Section { Tools, Edit, Files, Drawing, Models, Shapes, Camera, Render, SectionCount };
+  enum Section { Tools, Edit, Files, Drawing, Create, Appearance, Camera, Lights, Render, SectionCount };
+  struct Block
+  {
+    std::string title;
+    std::vector<ofxBaseGui*> controls;
+  };
   Rail rail;
   HelpPanel help_panel;
   ofxGuiGroup flyout;
+  std::array<ofxGuiGroup, 6> blocks;   // sous-titres du panneau ouvert
   std::vector<std::string> section_names;
-  std::vector<std::vector<ofxBaseGui*>> section_controls;
+  std::vector<std::vector<Block>> section_blocks;
   int open_item = -1;
   bool pinned = false;
   float leave_time = -1.0f;

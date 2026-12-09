@@ -23,6 +23,7 @@ public:
 
   void setup();
   void generate();   // nouveau nuage de points, puis triangulation
+  void setPoints(const std::vector<glm::vec3> & new_points);
 
   // triangulation de Delaunay des points (dans le plan x-z) par Bowyer-Watson
   static std::vector<std::array<int, 3>> delaunay(const std::vector<glm::vec3> & points);

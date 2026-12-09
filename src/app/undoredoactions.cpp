@@ -3,6 +3,7 @@
 #include "scene/3d/texturedplane.h"
 #include "scene/3d/parametriccurve.h"
 #include "scene/3d/beziersurface.h"
+#include "scene/3d/triangulation.h"
 #include "scene/2d/vectorshape.h"
 #include "scene/2d/image.h"
 
@@ -65,6 +66,8 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 		}
 		if (const BezierSurface * surface = dynamic_cast<const BezierSurface *>(&element))
 			state.surface_points = surface->points;
+		if (const Triangulation * triangulation = dynamic_cast<const Triangulation *>(&element))
+			state.triangulation_points = triangulation->points;
 		state.name = element.name;
 		return state;
 	}
@@ -104,6 +107,7 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
             a.curve_thickness == b.curve_thickness &&
             a.curve_show_points == b.curve_show_points &&
             a.surface_points == b.surface_points &&
+            a.triangulation_points == b.triangulation_points &&
             a.name == b.name;
   }
 
@@ -161,6 +165,9 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 		  }
 		  if (BezierSurface * surface = dynamic_cast<BezierSurface *>(element))
 			  surface->points = state.surface_points;
+		  if (Triangulation * triangulation = dynamic_cast<Triangulation *>(element))
+			  if (triangulation->points != state.triangulation_points)
+				  triangulation->setPoints(state.triangulation_points);
 		  element->name = state.name;
 	  }
   }
@@ -205,6 +212,21 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  settings.shading_model = gui.getShadingModel();
 	  settings.environment_map = gui.environment_map;
 	  settings.environment_exposure = gui.environment_exposure;
+	  settings.multi_lights = gui.multi_lights;
+	  settings.multi_lights_orbit = gui.multi_lights_orbit;
+	  settings.multi_lights_radius = gui.multi_lights_radius;
+	  settings.multi_lights_height = gui.multi_lights_height;
+	  settings.multi_lights_attenuation = gui.multi_lights_attenuation;
+	  settings.multi_light_index = gui.multi_light_index;
+	  settings.multi_light_color = gui.multi_light_color;
+	  settings.deferred = gui.deferred;
+	  settings.deferred_lights = gui.deferred_lights;
+	  settings.deferred_buffers = gui.deferred_buffers;
+	  settings.ray_shadows = gui.ray_shadows;
+	  settings.ray_light_size = gui.ray_light_size;
+	  settings.ray_light_angle = gui.ray_light_angle;
+	  settings.glass_ior = gui.glass_ior;
+	  settings.animate_duration = gui.animate_duration;
 	  return settings;
   }
 
@@ -235,7 +257,22 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 		  && a.light_spot == b.light_spot
 		  && a.shading_model == b.shading_model
 		  && a.environment_map == b.environment_map
-		  && a.environment_exposure == b.environment_exposure;
+		  && a.environment_exposure == b.environment_exposure
+		  && a.multi_lights == b.multi_lights
+		  && a.multi_lights_orbit == b.multi_lights_orbit
+		  && a.multi_lights_radius == b.multi_lights_radius
+		  && a.multi_lights_height == b.multi_lights_height
+		  && a.multi_lights_attenuation == b.multi_lights_attenuation
+		  && a.multi_light_index == b.multi_light_index
+		  && a.multi_light_color == b.multi_light_color
+		  && a.deferred == b.deferred
+		  && a.deferred_lights == b.deferred_lights
+		  && a.deferred_buffers == b.deferred_buffers
+		  && a.ray_shadows == b.ray_shadows
+		  && a.ray_light_size == b.ray_light_size
+		  && a.ray_light_angle == b.ray_light_angle
+		  && a.glass_ior == b.glass_ior
+		  && a.animate_duration == b.animate_duration;
   }
 
   void SettingsAction::apply(const SceneSettings & settings) {
@@ -267,6 +304,21 @@ TransformAction::TransformAction(std::vector<SceneObject *> elements,
 	  gui->setShadingModel(settings.shading_model);
 	  gui->environment_map = settings.environment_map;
 	  gui->environment_exposure = settings.environment_exposure;
+	  gui->multi_lights = settings.multi_lights;
+	  gui->multi_lights_orbit = settings.multi_lights_orbit;
+	  gui->multi_lights_radius = settings.multi_lights_radius;
+	  gui->multi_lights_height = settings.multi_lights_height;
+	  gui->multi_lights_attenuation = settings.multi_lights_attenuation;
+	  gui->multi_light_index = settings.multi_light_index;
+	  gui->multi_light_color = settings.multi_light_color;
+	  gui->deferred = settings.deferred;
+	  gui->deferred_lights = settings.deferred_lights;
+	  gui->deferred_buffers = settings.deferred_buffers;
+	  gui->ray_shadows = settings.ray_shadows;
+	  gui->ray_light_size = settings.ray_light_size;
+	  gui->ray_light_angle = settings.ray_light_angle;
+	  gui->glass_ior = settings.glass_ior;
+	  gui->animate_duration = settings.animate_duration;
   }
 
   

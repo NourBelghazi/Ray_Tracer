@@ -2,7 +2,7 @@
 //   glisser au clic gauche : dessiner la forme courante dans le rectangle glisse
 //   clic sans glisser       : forme suivante (point, ligne, carre, rectangle, triangle, cercle, ellipse)
 // La forme courante est dessinee en petit sous le curseur.
-// Couleurs de contour et de remplissage, et epaisseur : section Dessin.
+// Couleurs de contour et de remplissage, et epaisseur : section Dessin 2D.
 
 #pragma once
 

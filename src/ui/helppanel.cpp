@@ -17,8 +17,6 @@ void HelpPanel::setup()
     { "4", "Dessiner une courbe : clic pour poser un point" },
     { "Entrée", "Terminer la courbe (au moins 5 points)" },
     { "Retour arrière", "Retirer le dernier point de la courbe" },
-    { "Courbe par défaut", "Ajouter une courbe de 6 points" },
-    { "Animer sur la courbe", "Les objets 3D sélectionnés suivent la courbe (re-cliquer pour arrêter)" },
     { "Inspecteur", "Courbe : type, épaisseur, couleur, points" },
     { "Échap", "Revenir à la sélection (annule la courbe en cours)" } });
 
@@ -30,16 +28,15 @@ void HelpPanel::setup()
     { "N", "Renommer (Entrée : valider, Échap : annuler)" },
     { "Haut / Bas", "Avancer / reculer un élément 2D" },
     { "G", "Grouper la sélection (éléments de même type)" },
-    { "U", "Dégrouper le groupe sélectionné" },
-    { "Convolution", "Images et textures capturées : flou, netteté, relief" } });
+    { "U", "Dégrouper le groupe sélectionné" } });
 
   add("Fichiers", {
     { "I", "Importer une image" },
-    { "M", "Importer un modèle 3D" },
+    { "M", "Importer un modèle 3D (posé sur le sol)" },
     { "Espace", "Capture d'écran (dossier bin/data)" },
     { "R", "Enregistrer une séquence d'images" } });
 
-  add("Dessin", {
+  add("Dessin 2D", {
     { "Couleurs : RGB", "Cliquer pour passer en HSB et inversement" },
     { "Contour", "Couleur et épaisseur du contour" },
     { "Remplissage", "Couleur de l'intérieur des formes" },
@@ -48,27 +45,29 @@ void HelpPanel::setup()
     { "Ambiance suivante", "Jour, coucher de soleil, soirée, nuit" },
     { "2", "Outil Formes 2D : glisser pour dessiner" },
     { "Clic", "Forme suivante : point, ligne, carré, rectangle," },
-    { "", "triangle, cercle, ellipse (dessinée sous le curseur)" },
-    { "Forme 2D suivante", "Bouton de la section Dessin" } });
+    { "", "triangle, cercle, ellipse (dessinée sous le curseur)" } });
 
-  add("Modèles 3D", {
-    { "M", "Importer un modèle (posé sur le sol)" },
-    { "V", "Variante : originale, or, cristal, voxel" },
+  add("Créer en 3D", {
+    { "B", "Outil Formes 3D : glisser sur le sol (viser le sol)" },
+    { "Forme suivante", "Cube, pyramide, sphère, cylindre" },
+    { "Plan texturé", "Plan avec coordonnées de texture" },
+    { "Surface de Bézier", "Surface bicubique (4 x 4 points)" },
+    { "Glisser un point", "Surface sélectionnée : déplacer un point de contrôle" },
+    { "Triangulation", "Nuage de 60 points relié en triangles (Nouveaux points : regénérer)" },
+    { "Miroir", "Reflète la scène dans le lancer de rayons" },
+    { "Ajouter une courbe", "Courbe de 6 points" },
+    { "Animer sur la courbe", "Les objets 3D sélectionnés suivent la courbe (re-cliquer pour arrêter)" } });
+
+  add("Apparence", {
+    { "V", "Variante d'un modèle : originale, or, cristal, voxel" },
     { "C", "Mode de couleur suivant" },
-    { "Filtrage", "Texture capturée : bilinéaire, trilinéaire, anisotrope" },
-    { "L", "Boîte de délimitation (modèles et formes 3D)" },
-    { "Miroir", "Ajouter le miroir (reflète dans le lancer de rayons)" },
-    { "Inspecteur", "Position, rotation, échelle, opacité" } });
-
-  add("Formes 3D", {
-    { "B", "Outil Formes 3D" },
-    { "Glisser", "Dessiner la forme sur le sol (viser le sol)" },
-    { "Clic", "Forme suivante : cube, pyramide, sphère, cylindre" },
-    { "F", "Finition : mat, satiné, brillant, miroir, verre" },
     { "Matériau suivant", "Or, cuivre, chrome, jade, perle, plastique rouge, caoutchouc noir" },
-    { "Surface de Bézier", "Ajouter une surface bicubique (4 x 4 points)" },
-    { "Triangulation de Delaunay", "Nuage de 60 points relié en triangles (Nouveaux points : regénérer)" },
-    { "Glisser un point", "Surface sélectionnée : déplacer un point de contrôle" } });
+    { "F", "Finition : mat, satiné, brillant, miroir, verre" },
+    { "Indice du verre", "Réfraction de la finition Verre" },
+    { "Filtrage", "Texture capturée : bilinéaire, trilinéaire, anisotrope" },
+    { "Convolution", "Images et textures capturées : flou, netteté, relief" },
+    { "L", "Boîte de délimitation (modèles et formes 3D)" },
+    { "Inspecteur", "Position, rotation, échelle, opacité" } });
 
   add("Caméra", {
     { "1 / 3 / 7", "Vue de face / de côté / de dessus" },
@@ -87,16 +86,20 @@ void HelpPanel::setup()
     { "Vol : molette", "Avancer / reculer, sans clic droit" },
     { "P", "Pavé tactile ou souris" } });
 
+  add("Lumières", {
+    { "Lumières de base", "Ambiante, directionnelle, ponctuelle, projecteur" },
+    { "Lumières multiples", "4 lumières colorées (2 ponctuelles, 2 projecteurs) : rotation, rayon, hauteur, atténuation, couleur" },
+    { "Illumination", "Lambert, Gouraud, Phong, Blinn-Phong, Cartoon ou Gooch (un seul actif)" },
+    { "Environnement HDRI", "Image d'environnement et exposition" } });
+
   add("Rendu", {
     { "Lancer de rayons", "Image calculée par rayons depuis la caméra" },
     { "Ombres", "Rayons d'ombre vers la lumière ; taille de la lumière > 0 : ombres douces ; sol (J) inclus" },
     { "Échap ou Ctrl+Z", "Revenir à la scène (ou bouger la caméra)" },
     { "Raymarching", "Sphère, boîte et tore définis par SDF, en temps réel (Échap ou Ctrl+Z pour revenir)" },
+    { "Rendu en différé", "G-buffer (couleur, position, normale) puis éclairage par pixel avec jusqu'à 64 lumières" },
     { "D", "Profondeur de champ" },
     { "Alt+clic", "Mise au point sur le point cliqué" },
-    { "Rendu en différé", "G-buffer (couleur, position, normale) puis éclairage par pixel avec jusqu'à 64 lumières" },
-    { "Lumières multiples", "4 lumières colorées (2 ponctuelles, 2 projecteurs) : rotation, rayon, hauteur, atténuation, couleur" },
-    { "Illumination", "Lambert, Gouraud, Phong, Blinn-Phong, Cartoon ou Gooch (un seul actif)" },
     { "Filtre", "Noir et blanc, sépia, inversion" },
     { "H", "Histogramme" } });
 

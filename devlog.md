@@ -210,7 +210,26 @@ Ajout et changement de finition annulables (Ctrl+Z), indiqués dans l'Aide.
 
 ## Semaine du 7 décembre 2026
 
-* Colombe :
+* Colombe : réorganisation de l'interface. Avec les ajouts du TP2, le menu
+Rendu regroupait près de 40 réglages et certains boutons étaient mal placés
+(Matériau en double, Convolution dans Édition, courbe dans Outils). La barre
+de gauche compte maintenant neuf sections : Outils, Édition, Fichiers,
+Dessin 2D, Créer en 3D, Apparence, Caméra, Lumières et Rendu. Dans chaque
+panneau, les réglages sont rangés sous des sous-titres (par exemple Lancer de
+rayons, Rendu en différé et Profondeur de champ dans Rendu), qu'on peut
+replier. Les libellés répétitifs ont été raccourcis et l'Aide suit les
+mêmes sections. Ajout au projet Visual Studio des fichiers curveanimator,
+beziersurface, triangulation et raymarcher, qui n'y étaient pas inscrits.
+Annuler / rétablir : les réglages des lumières multiples (7.4), du rendu
+en différé (10.2), des ombres (9.4), de l'indice du verre (9.3) et la durée
+de l'animation sur courbe (8.5) sont maintenant inscrits dans l'historique,
+comme les autres réglages. Le bouton Nouveaux points de la triangulation
+(8.1) est aussi annulable (Ctrl+Z redonne le nuage de points précédent).
+La triangulation apparaît maintenant dans le lancer de rayons. Les petites
+lumières du rendu en différé montent plus haut et portent plus loin, pour
+éclairer aussi les objets placés au-dessus du sol. Le .gitignore excluait
+tous les fichiers .obj, y compris les modèles 3D de bin/data (miroir, arbre) :
+une exception les garde maintenant dans le dépôt.
 
 * Sasha : Critère 10.3 (éclairage environnemental) : deux images HDRI
 (cloître et ruines de l'abbaye de Bellapais, fichiers .hdr dans

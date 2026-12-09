@@ -3,6 +3,7 @@
 #include "scene/3d/texturedplane.h"
 #include "scene/3d/parametriccurve.h"
 #include "scene/3d/beziersurface.h"
+#include "scene/3d/triangulation.h"
 #include <algorithm>
 #include <cmath>
 
@@ -273,6 +274,11 @@ void RayTracer::collect(const Scene & scene)
       const ofMesh mesh = surface->buildMesh();
       for (ofIndexType index : mesh.getIndices())
         targets.back().triangles.push_back(mesh.getVertex(index));
+    } else if (const Triangulation * triangulation = dynamic_cast<const Triangulation *>(&object)) {
+      addTarget(Kind::Mesh, object, world);
+      for (const std::array<int, 3> & triangle : triangulation->triangles)
+        for (int corner : triangle)
+          targets.back().triangles.push_back(triangulation->points[corner]);
     }
   });
 
