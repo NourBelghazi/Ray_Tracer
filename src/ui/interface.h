@@ -81,6 +81,8 @@ public:
   ofxToggle shading_gouraud;
   ofxToggle shading_phong;
   ofxToggle shading_blinn_phong;
+  ofxToggle shading_toon;    // rendu non realiste (7.5) : ombrage en aplats
+  ofxToggle shading_gooch;   // rendu non realiste (7.5) : tons chauds et froids
   ofxIntSlider environment_map;
   ofxLabel environment_name;
   ofxFloatSlider environment_exposure;
@@ -147,6 +149,9 @@ private:
   void onShadingGouraudChanged(bool & enabled);
   void onShadingPhongChanged(bool & enabled);
   void onShadingBlinnPhongChanged(bool & enabled);
+  void onShadingToonChanged(bool & enabled);
+  void onShadingGoochChanged(bool & enabled);
+  void selectShading(int model);
   void onTranslateModeChanged(bool & enabled);
   void onRotateXModeChanged(bool & enabled);
   void onRotateYModeChanged(bool & enabled);

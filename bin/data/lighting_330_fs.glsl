@@ -43,6 +43,8 @@ void main()
       specular_model = 1;
     if (shading_model == 3)
       specular_model = 2;
+    if (shading_model >= 4)
+      specular_model = 2;
     computeLighting(surface_normal, surface_position, specular_model, ambient, diffuse, specular);
   }
 
@@ -68,6 +70,12 @@ void main()
   }
 
   vec3 result = ambient * ambient_base + diffuse * base.rgb + specular * mat_specular.rgb + mat_emissive.rgb;
+
+  // rendu non realiste (7.5)
+  if (shading_model == 4)
+    result = toonShade(surface_normal, surface_position, base.rgb, ambient, diffuse, specular);
+  else if (shading_model == 5)
+    result = goochShade(surface_normal, surface_position, base.rgb, specular);
 
   if (environment_on == 1)
   {
