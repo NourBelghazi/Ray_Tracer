@@ -93,6 +93,7 @@ void HelpPanel::setup()
     { "Raymarching", "Sphère, boîte et tore définis par SDF, en temps réel (Échap ou Ctrl+Z pour revenir)" },
     { "D", "Profondeur de champ" },
     { "Alt+clic", "Mise au point sur le point cliqué" },
+    { "Lumières multiples", "4 lumières colorées (2 ponctuelles, 2 projecteurs) : rotation, rayon, hauteur, atténuation, couleur" },
     { "Illumination", "Lambert, Gouraud, Phong, Blinn-Phong, Cartoon ou Gooch (un seul actif)" },
     { "Filtre", "Noir et blanc, sépia, inversion" },
     { "H", "Histogramme" } });

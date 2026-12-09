@@ -120,6 +120,8 @@ private:
   void onNextShapeClicked();
   void onAddTexturedPlaneClicked();
   void onAddCurveClicked();
+  void updateMultiLights();
+  int multi_light_shown = 0;   // lumiere multiple (7.4) affichee dans le selecteur de couleur
   void onAnimateCurveClicked();
   void onAddBezierSurfaceClicked();
   void onAddTriangulationClicked();

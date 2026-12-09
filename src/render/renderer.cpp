@@ -60,7 +60,52 @@ void Renderer::setup()
   spot_light.setPosition(0, 160, 40);
   spot_light.lookAt(glm::vec3(0, 0, 0));
 
+  // lumieres multiples (7.4) : ponctuelles (0 et 2) et projecteurs (1 et 3) en alternance
+  for (int i = 0; i < multi_light_count; i++) {
+    multi_lights[i].setup();
+    if (i % 2 == 0)
+      multi_lights[i].setPointLight();
+    else
+      multi_lights[i].setSpotlight(28.0f, 6.0f);
+  }
+  updateMultiLights(0.0f);
+
   ofSetGlobalAmbientColor(ofColor(15));
+}
+
+void Renderer::updateMultiLights(float dt)
+{
+  // dynamiques : position sur un cercle qui tourne, projecteurs orientes vers le centre,
+  // couleur et attenuation reprises des reglages a chaque image
+  if (multi_lights_orbit)
+    multi_lights_angle += 35.0f * dt;
+  for (int i = 0; i < multi_light_count; i++) {
+    ofLight & l = multi_lights[i];
+    const float angle = ofDegToRad(multi_lights_angle + 90.0f * i);
+    l.setPosition(multi_lights_radius * std::cos(angle), multi_lights_height, multi_lights_radius * std::sin(angle));
+    if (l.getIsSpotlight())
+      l.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
+    l.setDiffuseColor(multi_light_colors[i]);
+    l.setSpecularColor(multi_light_colors[i]);
+    l.setAmbientColor(ofColor(0));
+    l.setAttenuation(1.0f, multi_lights_attenuation, 0.0f);
+  }
+}
+
+void Renderer::drawMultiLightMarkers() const
+{
+  // une petite sphere de la couleur de chaque lumiere ; un trait montre ou visent les projecteurs
+  ofPushStyle();
+  for (int i = 0; i < multi_light_count; i++) {
+    const glm::vec3 position = multi_lights[i].getGlobalPosition();
+    ofSetColor(multi_light_colors[i]);
+    ofDrawSphere(position, 3.5f);
+    if (multi_lights[i].getIsSpotlight()) {
+      ofSetColor(multi_light_colors[i], 150);
+      ofDrawLine(position, position + multi_lights[i].getLookAtDir() * 40.0f);
+    }
+  }
+  ofPopStyle();
 }
 
 void Renderer::draw(Scene& scene)
@@ -225,6 +270,9 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 		light.enable();
 	if (light_spot_on)
 		spot_light.enable();
+	if (multi_lights_on)
+		for (ofLight & l : multi_lights)
+			l.enable();
 	drawElements(scene, false, filter);
 	if (hasEnvironment())
 		environments[environment_index - 1].getTexture().unbind(5);
@@ -232,7 +280,11 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 	directional_light.disable();
 	light.disable();
 	spot_light.disable();
+	for (ofLight & l : multi_lights)
+		l.disable();
 	ofDisableLighting();
+	if (multi_lights_on && !filter)
+		drawMultiLightMarkers();
 
 	if (!filter && with_selections)
 		drawSelections(scene, false);

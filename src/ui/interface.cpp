@@ -106,6 +106,13 @@ void Interface::setup(const std::vector<Tool*>& tools)
   light_directional.setup(label("Lumière directionnelle"), true);
   light_point.setup(label("Lumière ponctuelle"), true);
   light_spot.setup(label("Projecteur"), true);
+  multi_lights.setup(label("Lumières multiples (4)"), false);
+  multi_lights_orbit.setup(label("Lumières : rotation"), true);
+  multi_lights_radius.setup(label("Lumières : rayon"), 110.0f, 30.0f, 300.0f);
+  multi_lights_height.setup(label("Lumières : hauteur"), 70.0f, 5.0f, 250.0f);
+  multi_lights_attenuation.setup(label("Lumières : atténuation"), 0.004f, 0.0f, 0.03f);
+  multi_light_index.setup(label("Lumière à régler"), 1, 1, 4);
+  multi_light_color.setup(label("Couleur de la lumière"), ofColor(255, 60, 60), ofColor(0, 0), ofColor(255, 255));
   shading_lambert.setup(label("Illumination : Lambert"), false);
   shading_gouraud.setup(label("Illumination : Gouraud"), false);
   shading_phong.setup(label("Illumination : Phong"), false);
@@ -132,6 +139,8 @@ void Interface::setup(const std::vector<Tool*>& tools)
     &camera_focus_button, &camera_reset_button, &camera_fov, &camera_near, &camera_far, &camera_ortho,
     &camera_fly, &camera_touchpad, &camera_grid, &camera_floor, &floor_color, &camera_gizmo };
   section_controls[Render] = { &ray_trace_button, &glass_ior, &ray_march_button, &light_ambient, &light_directional, &light_point, &light_spot,
+    &multi_lights, &multi_lights_orbit, &multi_lights_radius, &multi_lights_height, &multi_lights_attenuation,
+    &multi_light_index, &multi_light_color,
     &shading_lambert, &shading_gouraud, &shading_phong, &shading_blinn_phong, &shading_toon, &shading_gooch,
     &environment_map, &environment_name, &environment_exposure, &dof_enabled, &dof_follow_target, &dof_focus, &dof_range,
     &dof_blur, &dof_show_focus, &dof_focus_selection, &scene_filter, &filter_name, &histogram_button };

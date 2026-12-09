@@ -83,6 +83,14 @@ public:
   ofxToggle light_directional;
   ofxToggle light_point;
   ofxToggle light_spot;
+  // lumieres multiples (7.4)
+  ofxToggle multi_lights;
+  ofxToggle multi_lights_orbit;
+  ofxFloatSlider multi_lights_radius;
+  ofxFloatSlider multi_lights_height;
+  ofxFloatSlider multi_lights_attenuation;
+  ofxIntSlider multi_light_index;
+  ofxColorSlider multi_light_color;
   ofxToggle shading_lambert;
   ofxToggle shading_gouraud;
   ofxToggle shading_phong;
