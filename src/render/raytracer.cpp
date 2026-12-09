@@ -210,6 +210,8 @@ void RayTracer::collect(const Scene & scene)
       }
       if (primitive->finish == 3)
         targets.back().reflectivity = 0.85f;
+      else if (primitive->finish == 4)
+        targets.back().transparency = 0.92f;
     } else if (const Model * model = dynamic_cast<const Model *>(&object)) {
       if (model->mirror_mesh >= 0) {
         for (unsigned int m = 0; m < model->model->getNumMeshes(); m++) {
@@ -381,7 +383,7 @@ bool RayTracer::hitsBounds(const Ray & ray, const glm::vec3 & low, const glm::ve
   return true;
 }
 
-bool RayTracer::intersectTarget(const Target & target, const Ray & world_ray, float & t, glm::vec3 & normal, glm::vec3 & local_point, int & triangle) const
+bool RayTracer::intersectTarget(const Target & target, const Ray & world_ray, float & t, glm::vec3 & normal, glm::vec3 & local_point, int & triangle, bool & front_face) const
 {
   triangle = -1;
   Ray ray;
@@ -447,7 +449,9 @@ bool RayTracer::intersectTarget(const Target & target, const Ray & world_ray, fl
   if (found) {
     local_point = ray.origin + t * ray.direction;
     normal = glm::normalize(target.normal_to_world * local_normal);
-    if (glm::dot(normal, world_ray.direction) > 0.0f)
+    // la normale exterieure fait face au rayon quand il entre dans l'objet (utile pour la refraction)
+    front_face = glm::dot(normal, world_ray.direction) <= 0.0f;
+    if (!front_face)
       normal = -normal;
   }
   return found;
@@ -486,12 +490,15 @@ bool RayTracer::trace(const Ray & ray, RayHit & hit) const
     glm::vec3 normal;
     glm::vec3 local_point;
     int triangle;
-    if (intersectTarget(target, ray, t, normal, local_point, triangle) && t < hit.t) {
+    bool front_face;
+    if (intersectTarget(target, ray, t, normal, local_point, triangle, front_face) && t < hit.t) {
       hit.t = t;
       hit.point = ray.origin + t * ray.direction;
       hit.normal = normal;
       hit.object = target.object;
       hit.reflectivity = target.reflectivity;
+      hit.transparency = target.transparency;
+      hit.front_face = front_face;
       if (target.pixels) {
         hit.color = sampleTexture(target, local_point);
         hit.lit = false;
@@ -553,5 +560,58 @@ ofColor RayTracer::shade(const Ray & ray, int depth) const
     const ofColor reflected = shade(bounce, depth + 1);
     color = color.getLerped(reflected, hit.reflectivity);
   }
+
+  if (hit.transparency > 0.0f && depth < max_depth) {
+    // le verre est legerement teinte par sa couleur : 70 % blanc, 30 % couleur de l'objet
+    const ofColor through = refract(ray, hit, depth);
+    const glm::vec3 tint = glm::mix(glm::vec3(1.0f), glm::vec3(hit.color.r, hit.color.g, hit.color.b) / 255.0f, 0.3f);
+    ofColor glass(through.r * tint.r, through.g * tint.g, through.b * tint.b);
+
+    // petit reflet speculaire (Blinn-Phong) pour qu'on devine la surface du verre
+    if (hit.front_face) {
+      const glm::vec3 half_vector = glm::normalize(to_light - ray.direction);
+      const float specular = std::pow(std::max(0.0f, glm::dot(hit.normal, half_vector)), 80.0f);
+      glass = ofColor(
+        std::min(255.0f, glass.r + 255.0f * specular),
+        std::min(255.0f, glass.g + 255.0f * specular),
+        std::min(255.0f, glass.b + 255.0f * specular));
+    }
+    color = color.getLerped(glass, hit.transparency);
+  }
   return color;
+}
+
+ofColor RayTracer::refract(const Ray & ray, const RayHit & hit, int depth) const
+{
+  // rapport des indices n1 / n2 : de l'air (1) vers le verre en entrant, du verre vers l'air en sortant
+  const float eta = hit.front_face ? 1.0f / glass_ior : glass_ior;
+  const glm::vec3 & n = hit.normal;   // toujours tournee vers le rayon incident
+  const float cos_i = std::min(1.0f, -glm::dot(ray.direction, n));
+  const float sin2_t = eta * eta * (1.0f - cos_i * cos_i);   // loi de Snell : sin t = eta sin i
+
+  Ray mirror_ray;
+  mirror_ray.direction = glm::normalize(glm::reflect(ray.direction, n));
+  mirror_ray.origin = hit.point + n * 0.05f;
+
+  // reflexion totale interne : au-dela de l'angle critique, aucune lumiere ne traverse
+  if (sin2_t > 1.0f)
+    return shade(mirror_ray, depth + 1);
+
+  const float cos_t = std::sqrt(1.0f - sin2_t);
+  Ray refracted_ray;
+  refracted_ray.direction = glm::normalize(eta * ray.direction + (eta * cos_i - cos_t) * n);
+  refracted_ray.origin = hit.point - n * 0.05f;   // on repart de l'autre cote de la surface
+  const ofColor transmitted = shade(refracted_ray, depth + 1);
+
+  // Fresnel (approximation de Schlick), avec l'angle du cote de l'air
+  const float r0 = std::pow((1.0f - glass_ior) / (1.0f + glass_ior), 2.0f);
+  const float cos_air = hit.front_face ? cos_i : cos_t;
+  const float fresnel = r0 + (1.0f - r0) * std::pow(1.0f - cos_air, 5.0f);
+
+  // les reflets faibles en profondeur coutent cher et se voient a peine
+  if (depth >= 2 && fresnel < 0.1f)
+    return transmitted;
+
+  const ofColor reflected = shade(mirror_ray, depth + 1);
+  return transmitted.getLerped(reflected, fresnel);
 }
