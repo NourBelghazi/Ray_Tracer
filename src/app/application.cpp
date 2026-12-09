@@ -151,6 +151,9 @@ void Application::update()
   renderer.light_spot_on = gui.light_spot;
   updateMultiLights();
   renderer.shading_model = gui.getShadingModel();
+  renderer.deferred_on = gui.deferred;
+  renderer.deferred_light_count = gui.deferred_lights;
+  renderer.deferred_show_buffers = gui.deferred_buffers;
   renderer.environment_index = gui.environment_map;
   renderer.environment_exposure = gui.environment_exposure;
   const std::string environment_label = style::label(renderer.getEnvironmentName());

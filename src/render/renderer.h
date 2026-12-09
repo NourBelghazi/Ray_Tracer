@@ -71,6 +71,13 @@ public:
   std::array<ofColor, multi_light_count> multi_light_colors = { {
     ofColor(255, 60, 60), ofColor(60, 255, 90), ofColor(70, 110, 255), ofColor(255, 220, 50) } };
   void updateMultiLights(float dt);
+
+  // rendu en differe (10.2) : G-buffer (couleur, position, normale) puis eclairage par pixel
+  static constexpr int deferred_max_lights = 64;
+  bool deferred_on = false;
+  int deferred_light_count = 32;
+  bool deferred_show_buffers = false;
+  float deferred_light_radius = 60.0f;
   int shading_model = 3;
   int environment_index = 0;
   float environment_exposure = 1.0f;
@@ -96,6 +103,13 @@ private:
   std::array<ofLight, multi_light_count> multi_lights;
   float multi_lights_angle = 0.0f;
   void drawMultiLightMarkers() const;
+
+  ofFbo gbuffer;
+  std::shared_ptr<ofShader> gbuffer_shader;
+  ofShader deferred_light_shader;
+  void allocateGBuffer();
+  void drawDeferred(Scene & scene);
+  void deferredLight(int index, float time, glm::vec3 & position, ofFloatColor & color) const;
 
   std::vector<ofFloatImage> environments;
   std::vector<std::string> environment_names;

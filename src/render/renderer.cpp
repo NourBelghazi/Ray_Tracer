@@ -24,6 +24,14 @@ void Renderer::setup()
     "scene_effects_330_vs.glsl",
     "scene_effects_330_fs.glsl");
 
+  // rendu en differe (10.2) : meme nuanceur de sommets que l'eclairage, autre nuanceur de fragments
+  gbuffer_shader = std::make_shared<ofShader>();
+  gbuffer_shader->load("lighting_330_vs.glsl", "deferred_gbuffer_330_fs.glsl");
+  gbuffer_shader->begin();
+  gbuffer_shader->setUniform1i("unlit", 0);
+  gbuffer_shader->end();
+  deferred_light_shader.load("deferred_light_330_vs.glsl", "deferred_light_330_fs.glsl");
+
   Model::lighting_shader = std::make_shared<ofShader>();
   Model::lighting_shader->load(
     "lighting_330_vs.glsl",
@@ -115,7 +123,14 @@ void Renderer::draw(Scene& scene)
 
   effects_active = post.dof_enabled || post.filter_mode != 0;
 
-  if (effects_active) {
+  if (deferred_on) {
+    // rendu en differe (10.2) : le fond et la grille restent dessines normalement
+    effects_active = false;
+    drawBackground(scene.camera);
+    drawGridLayer(scene);
+    draw2DBehind(scene);
+    drawDeferred(scene);
+  } else if (effects_active) {
     // 1. la scene 3D est dessinee dans une image invisible (couleur + profondeur)
     allocateSceneFbo();
     scene_fbo.begin();
@@ -145,6 +160,111 @@ void Renderer::draw(Scene& scene)
   // elements 2D devant la 3D (par defaut) et contours de selection 2D
   draw2D(scene);
 
+}
+
+void Renderer::allocateGBuffer()
+{
+  const int width = ofGetWidth();
+  const int height = ofGetHeight();
+  if (gbuffer.isAllocated() && gbuffer.getWidth() == width && gbuffer.getHeight() == height)
+    return;
+
+  // 3 images de la taille de l'ecran : couleur (8 bits), position et normale (flottants 16 bits)
+  ofFboSettings settings;
+  settings.width = width;
+  settings.height = height;
+  settings.textureTarget = GL_TEXTURE_2D;
+  settings.colorFormats = { GL_RGBA, GL_RGBA16F, GL_RGBA16F };
+  settings.useDepth = true;
+  settings.numSamples = 0;
+  settings.minFilter = GL_NEAREST;
+  settings.maxFilter = GL_NEAREST;
+  gbuffer.allocate(settings);
+}
+
+void Renderer::deferredLight(int index, float time, glm::vec3 & position, ofFloatColor & color) const
+{
+  // petites lumieres colorees reparties en spirale, qui tournent et montent et descendent
+  const float spread = std::fmod(index * 0.618034f, 1.0f);
+  const float angle = time * (0.35f + 0.25f * spread) + index * 2.39996f;
+  const float radius = 25.0f + 120.0f * spread;
+  const float height = 12.0f + 45.0f * (0.5f + 0.5f * std::sin(time * 0.9f + index * 1.7f));
+  position = glm::vec3(radius * std::cos(angle), height, radius * std::sin(angle));
+  color = ofFloatColor::fromHsb(std::fmod(index * 0.137f, 1.0f), 0.75f, 1.0f);
+}
+
+void Renderer::drawDeferred(Scene & scene)
+{
+  allocateGBuffer();
+  const ofCamera & camera = scene.camera;
+  const float time = ofGetElapsedTimef();
+  const int count = ofClamp(deferred_light_count, 0, deferred_max_lights);
+
+  // passe 1 : geometrie. Les objets dessinent avec le nuanceur du G-buffer a la place
+  // de celui de l'eclairage, et ecrivent couleur, position et normale dans les 3 images.
+  gbuffer.begin();
+  gbuffer.activateAllDrawBuffers();
+  ofClear(0, 0, 0, 0);
+  // pas de melange : le canal alpha des images sert a stocker des donnees (brillance, reflectance)
+  ofDisableAlphaBlending();
+  scene.camera.begin();
+  ofEnableDepthTest();
+  ofEnableLighting();
+  const std::shared_ptr<ofShader> lighting = Model::lighting_shader;
+  Model::lighting_shader = gbuffer_shader;
+  drawElements(scene, false);
+  Model::lighting_shader = lighting;
+  ofDisableLighting();
+
+  // marqueurs des lumieres : petites spheres non eclairees de leur couleur
+  gbuffer_shader->begin();
+  gbuffer_shader->setUniform1i("unlit", 1);
+  gbuffer_shader->setUniform1f("usingColors", 0.0f);
+  gbuffer_shader->setUniform1f("usingTexture", 0.0f);
+  gbuffer_shader->setUniform4f("mat_emissive", 0.0f, 0.0f, 0.0f, 0.0f);
+  std::vector<glm::vec3> positions(count);
+  std::vector<glm::vec3> colors(count);
+  const glm::mat4 view = camera.getModelViewMatrix();
+  for (int i = 0; i < count; i++) {
+    glm::vec3 world;
+    ofFloatColor color;
+    deferredLight(i, time, world, color);
+    gbuffer_shader->setUniform4f("mat_diffuse", color.r, color.g, color.b, 1.0f);
+    ofDrawSphere(world, 1.8f);
+    positions[i] = glm::vec3(view * glm::vec4(world, 1.0f));
+    colors[i] = glm::vec3(color.r, color.g, color.b) * 0.8f;
+  }
+  gbuffer_shader->setUniform1i("unlit", 0);
+  gbuffer_shader->end();
+
+  ofDisableDepthTest();
+  scene.camera.end();
+  gbuffer.end();
+  ofEnableAlphaBlending();
+
+  // passe 2 : eclairage, une seule fois par pixel de l'ecran
+  deferred_light_shader.begin();
+  deferred_light_shader.setUniformTexture("g_albedo", gbuffer.getTexture(0), 0);
+  deferred_light_shader.setUniformTexture("g_position", gbuffer.getTexture(1), 1);
+  deferred_light_shader.setUniformTexture("g_normal", gbuffer.getTexture(2), 2);
+  deferred_light_shader.setUniform2f("resolution", gbuffer.getWidth(), gbuffer.getHeight());
+  deferred_light_shader.setUniform1i("light_count", count);
+  if (count > 0) {
+    deferred_light_shader.setUniform3fv("light_positions", &positions[0].x, count);
+    deferred_light_shader.setUniform3fv("light_colors", &colors[0].x, count);
+  }
+  deferred_light_shader.setUniform1f("light_radius", deferred_light_radius);
+  deferred_light_shader.setUniform3f("key_direction", glm::normalize(glm::vec3(0.3f, 0.5f, 1.0f)));
+  deferred_light_shader.setUniform1i("show_buffers", deferred_show_buffers ? 1 : 0);
+  ofEnableAlphaBlending();
+  ofSetColor(255);
+  ofDrawRectangle(0, 0, ofGetWidth(), ofGetHeight());
+  deferred_light_shader.end();
+
+  // contours de selection par-dessus
+  scene.camera.begin();
+  drawSelections(scene, false);
+  scene.camera.end();
 }
 
 void Renderer::allocateSceneFbo()
