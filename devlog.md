@@ -126,7 +126,11 @@ la scène tombait à environ 19 images par seconde dès qu'une forme 3D était
 ajoutée, car le matériau recréé à chaque image forçait la recompilation
 de ses shaders ; le matériau est maintenant conservé par objet.
 
-* Nour :
+* Nour : Critère 7.2 (matériaux) : sept matériaux prédéfinis (or, cuivre,
+chrome, jade, perle, plastique rouge et caoutchouc noir) avec leurs
+propriétés ambiante, diffuse, spéculaire et brillance, applicables aux
+formes 3D et aux modèles importés via le bouton Matériau suivant, nom
+affiché dans l'inspecteur et annulable (Ctrl+Z).
 
 ## Semaine du 16 novembre 2026
 
@@ -137,7 +141,13 @@ se désactive dans le menu Rendu, de façon annulable (Ctrl+Z).
 
 * Sasha :
   
-* Nour :
+* Nour : Critère 7.4 (lumières multiples) : quatre lumières dynamiques
+simultanées dans le menu Rendu (Lumières multiples (4)) avec réglages de
+rotation, rayon, hauteur, atténuation, sélection de la lumière à régler et
+couleur modifiable en direct. Critère 7.5 (modèle non réaliste) : deux
+modèles d'illumination non photoréalistes dans le shader GLSL, Cartoon
+(bandes quantifiées et contour de silhouette) et Gooch (dégradé de tons
+chauds vers tons froids), sélectionnables dans le menu Rendu.
 
 ## Semaine du 23 novembre 2026
 
@@ -163,7 +173,13 @@ s'applique aux formes 3D, aux modèles importés et à leurs variantes. Le
 modèle se choisit dans le menu Rendu (un seul actif à la fois, Blinn-Phong
 par défaut), de façon annulable (Ctrl+Z), et il est indiqué dans l'Aide.
 
-* Nour :
+* Nour : Critère 8.1 (triangulation) : triangulation de Delaunay
+(algorithme de Bowyer-Watson) d'un nuage de points en terrain 3D, boutons
+Triangulation de Delaunay et Nouveaux points dans Formes 3D pour régénérer
+le maillage, annulable (Ctrl+Z). Critère 8.5 (courbe d'animation) :
+animation d'objets le long d'une courbe paramétrique (Animer sur la courbe
+dans Outils) avec suivi de position, orientation selon la tangente,
+interpolation de couleur et réglage de la Durée d'un aller (tweening).
 
 ## Semaine du 30 novembre 2026
 
@@ -206,7 +222,13 @@ mirror/mirror.obj, seul le verre réfléchit, pas le cadre) et les formes 3D
 avec la nouvelle finition Miroir (touche F), par exemple une sphère chromée.
 Ajout et changement de finition annulables (Ctrl+Z), indiqués dans l'Aide.
 
-* Nour :
+* Nour : Critère 9.3 (réfraction) : nouvelle finition Verre (touche F) dans
+le lancer de rayons avec loi de Snell-Descartes, réflexion totale interne,
+effet Fresnel de Schlick, curseur Indice du verre dans Rendu et mise à jour
+de l'Aide. Critère 9.4 (ombrage) : ombrage par lancer de rayons avec rayons
+d'ombre, option Ombres (lancer de rayons), ombres dures et ombres douces
+(taille de lumière réglable), direction lumineuse réglable et réception des
+ombres sur le sol (J).
 
 ## Semaine du 7 décembre 2026
 
@@ -240,4 +262,11 @@ réfléchie, plus ou moins flou selon la brillance de la finition (net pour
 Miroir, flou pour Mat). Le résultat passe par un mappage de tons
 exponentiel, comme le fond. Les deux réglages sont annulables (Ctrl+Z).
 
-* Nour :
+* Nour : Critère 10.2 (rendu en différé) : pipeline de rendu en différé
+dans le menu Rendu avec G-buffer (couleur, position, normales, profondeur),
+éclairage par pixel jusqu'à 64 lumières dynamiques et visualisation des
+quatre quadrants du G-buffer (Afficher le G-buffer). Fusion et intégration
+des branches dans main. Vidéo de démonstration du TP2 : découpage, capture
+de l'ensemble des 19 critères, écrans partagés comparatifs, annotations,
+titres, sous-titres en français et montage final en 1080p H.264 avec
+musique libre de droits.
