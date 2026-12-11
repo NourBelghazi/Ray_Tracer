@@ -188,7 +188,8 @@ bool BezierSurface::isInside(const ofRectangle & area) const
     return false;
 
   const glm::mat4 matrix = getGlobalTransformMatrix();
-  for (const glm::vec3 & p : buildMesh().getVertices()) {
+  const ofMesh mesh = buildMesh();   // garder le maillage en vie pendant la boucle
+  for (const glm::vec3 & p : mesh.getVertices()) {
     const glm::vec3 world = glm::vec3(matrix * glm::vec4(p, 1.0f));
     const glm::vec3 screen = camera->worldToScreen(world);
     if (area.inside(screen.x, screen.y))
