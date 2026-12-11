@@ -378,8 +378,12 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 	Model::lighting_shader->setUniformMatrix3f("view_to_world", glm::mat3_cast(camera.getGlobalOrientation()));
 	Model::lighting_shader->end();
 
-	if (hasEnvironment())
-		environments[environment_index - 1].getTexture().bind(5);
+	if (hasEnvironment()) {
+		const ofTextureData & environment_data = environments[environment_index - 1].getTexture().getTextureData();
+		glActiveTexture(GL_TEXTURE5);
+		glBindTexture(environment_data.textureTarget, environment_data.textureID);
+		glActiveTexture(GL_TEXTURE0);
+	}
 
 	ofEnableLighting();
 	if (light_ambient_on)
@@ -394,8 +398,11 @@ void Renderer::draw3D(Scene & scene, const Filter& filter, bool with_selections)
 		for (ofLight & l : multi_lights)
 			l.enable();
 	drawElements(scene, false, filter);
-	if (hasEnvironment())
-		environments[environment_index - 1].getTexture().unbind(5);
+	if (hasEnvironment()) {
+		glActiveTexture(GL_TEXTURE5);
+		glBindTexture(environments[environment_index - 1].getTexture().getTextureData().textureTarget, 0);
+		glActiveTexture(GL_TEXTURE0);
+	}
 	ambient_light.disable();
 	directional_light.disable();
 	light.disable();

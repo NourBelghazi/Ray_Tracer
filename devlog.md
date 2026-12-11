@@ -249,6 +249,8 @@ Tests de l'application après l'intégration des critères du TP2 : compilation
 sous Windows, chaque section de l'interface, annuler / rétablir, lancer de
 rayons (verre et ombres), rendu en différé, raymarching et courbe
 d'animation.
+L'éclairage HDRI (10.3) s'applique aussi aux modèles importés, comme l'arbre
+et le miroir.
 
 * Sasha : Critère 10.3 (éclairage environnemental) : deux images HDRI
 (cloître et ruines de l'abbaye de Bellapais, fichiers .hdr dans
