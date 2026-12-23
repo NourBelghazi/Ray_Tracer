@@ -27,7 +27,7 @@ Projet de session du cours IFT3100 (Infographie) de l'Université Laval, automne
 - [Caméra](#caméra)
 - [Architecture](#architecture)
 - [Compilation](#compilation)
-- [Équipe et contributions](#équipe-et-contributions)
+- [Équipe](#équipe)
 
 ---
 
@@ -291,16 +291,6 @@ L'aide intégrée (bouton **Aide**) liste tous les raccourcis.
 
 ---
 
-## Équipe et contributions
+## Équipe
 
 Projet réalisé par Nour Belghazi, Colombe et Sasha (équipe 10). Le détail semaine par semaine est dans le [devlog](devlog.md).
-
-**Mes contributions (Nour Belghazi)** :
-
-- **Lancer de rayons** : réfraction (Snell-Descartes, réflexion totale interne, Fresnel de Schlick) et ombres dures et douces par rayons d'ombre.
-- **Rendu en différé** : G-buffer, éclairage par pixel jusqu'à 64 lumières, visualisation des tampons.
-- **Éclairage** : lumières multiples dynamiques, rendus non photoréalistes Cartoon et Gooch, sept matériaux.
-- **Géométrie** : triangulation de Delaunay (Bowyer-Watson) et animation d'objets le long d'une courbe paramétrique.
-- **Caméra** : focus automatique sur la sélection.
-- **Éditeur** : graphe de scène et inspecteur, première interface, curseurs dynamiques, palette d'harmonies de couleurs.
-- Création du dépôt, intégration des branches dans `main`, vidéos de démonstration.
