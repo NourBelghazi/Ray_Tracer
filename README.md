@@ -7,6 +7,10 @@ et un **lanceur de rayons CPU** avec réflexions, réfraction et ombres douces.
 
 Projet de session du cours IFT3100 (Infographie) de l'Université Laval, automne 2026, réalisé en équipe de trois.
 
+**[Essayer dans le navigateur](https://nourbelghazi.github.io/games/editor/index.html)** · **[Vidéo de démonstration](https://youtu.be/trX6NhorLJk)**
+
+> **In English:** an interactive 3D scene editor in C++ and OpenGL, with a real-time GLSL pipeline (deferred rendering, HDRI lighting, SDF raymarching) and a CPU ray tracer with reflections, refraction and soft shadows. Team project for a computer graphics course at Université Laval.
+
 ![Lancer de rayons : la sphère passe en finition Miroir puis l'image est calculée](media/raytracing-render.gif)
 
 <p align="center">
